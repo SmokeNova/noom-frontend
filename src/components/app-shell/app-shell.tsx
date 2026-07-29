@@ -1,0 +1,48 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { SidebarContent } from "@/components/app-shell/sidebar-content";
+import { Topbar } from "@/components/app-shell/topbar";
+import { cn } from "@/lib/utils";
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  return (
+    <div className="flex h-dvh max-h-dvh flex-col gap-3.5 overflow-hidden bg-background p-2.5 text-foreground sm:p-4">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden rounded-3xl border border-border bg-card shadow-[0_30px_60px_-40px_rgba(10,10,20,0.35)]">
+        <aside
+          className={cn(
+            "hidden flex-none flex-col border-r border-border bg-background p-4 transition-[width] duration-200 lg:flex",
+            collapsed ? "w-[76px]" : "w-[264px]"
+          )}
+        >
+          <Suspense fallback={null}>
+            <SidebarContent collapsed={collapsed} />
+          </Suspense>
+        </aside>
+
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+          <SheetContent side="left" className="w-[248px] p-4">
+            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <Suspense fallback={null}>
+              <SidebarContent collapsed={false} onNavigate={() => setMobileNavOpen(false)} />
+            </Suspense>
+          </SheetContent>
+        </Sheet>
+
+        <main className="flex min-w-0 flex-1 flex-col">
+          <Topbar
+            onToggleSidebar={() => setCollapsed((c) => !c)}
+            onOpenMobileNav={() => setMobileNavOpen(true)}
+          />
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+            {children}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
