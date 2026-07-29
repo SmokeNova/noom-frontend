@@ -1,0 +1,17 @@
+import { BrandMark, BrandWordmark } from "@/components/brand-mark";
+import { OnboardingProgress } from "@/components/onboarding/onboarding-progress";
+
+export default function OnboardingLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-dvh items-start justify-center bg-muted/40 px-4 py-8 sm:items-center sm:py-10">
+      <div className="flex w-full max-w-[620px] flex-col gap-6 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-3">
+          <BrandMark size={30} />
+          <BrandWordmark />
+        </div>
+        <OnboardingProgress />
+        {children}
+      </div>
+    </div>
+  );
+}
