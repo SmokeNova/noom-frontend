@@ -48,15 +48,15 @@ export function PublicVideoView({
         <div className="flex flex-wrap items-start gap-5">
           <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-4">
             <div className="relative overflow-hidden rounded-[22px] bg-[#0c0c10]">
-              <button
-                type="button"
-                className="bg-scan-dark flex aspect-video w-full items-center justify-center"
+              <Button
+                variant="ghost"
+                className="bg-scan-dark aspect-video h-auto w-full rounded-none hover:bg-scan-dark"
                 aria-label="Play video"
               >
                 <span className="flex size-18.5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
                   <Play className="ml-1 size-6.5 fill-current" />
                 </span>
-              </button>
+              </Button>
             </div>
 
             <div className="flex flex-col gap-3">

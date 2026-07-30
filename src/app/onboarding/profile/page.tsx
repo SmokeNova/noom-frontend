@@ -2,6 +2,7 @@
 
 import { useOnboardingStore, type OnboardingRole } from "@/lib/stores/onboarding-store";
 import { OnboardingNav } from "@/components/onboarding/onboarding-nav";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const ROLES: OnboardingRole[] = ["Founder", "Designer", "Engineer", "Marketer", "Something else"];
@@ -44,19 +45,19 @@ export default function OnboardingProfilePage() {
             {ROLES.map((r) => {
               const active = role === r;
               return (
-                <button
+                <Button
                   key={r}
-                  type="button"
+                  variant="outline"
                   onClick={() => setRole(r)}
                   className={cn(
-                    "h-10 flex-none rounded-full border px-4.5 text-[13.5px] font-bold whitespace-nowrap",
+                    "h-10 rounded-full px-4.5 text-[13.5px] font-bold",
                     active
-                      ? "border-primary bg-primary-soft text-primary"
-                      : "border-border text-muted-foreground"
+                      ? "border-primary bg-primary-soft text-primary hover:bg-primary-soft hover:text-primary"
+                      : "text-muted-foreground"
                   )}
                 >
                   {r}
-                </button>
+                </Button>
               );
             })}
           </div>

@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Search, LayoutGrid, List } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { FILTER_OPTIONS, type LibraryFilter } from "@/lib/library-filters";
 
@@ -37,28 +38,30 @@ export function LibraryControls() {
           />
         </div>
         <div className="flex flex-none gap-[3px] rounded-full bg-muted p-[3px]">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={() => updateParams({ view: null })}
             className={cn(
               "h-9 rounded-full px-3.5 text-[13px] font-bold",
-              view === "grid" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+              view === "grid" ? "bg-card text-foreground shadow-sm hover:bg-card" : "text-muted-foreground"
             )}
             title="Grid view"
+            aria-label="Grid view"
           >
             <LayoutGrid className="size-4" strokeWidth={2.25} />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
             onClick={() => updateParams({ view: "list" })}
             className={cn(
               "h-9 rounded-full px-3.5 text-[13px] font-bold",
-              view === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+              view === "list" ? "bg-card text-foreground shadow-sm hover:bg-card" : "text-muted-foreground"
             )}
             title="List view"
+            aria-label="List view"
           >
             <List className="size-4" strokeWidth={2.25} />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -66,19 +69,20 @@ export function LibraryControls() {
         {FILTER_OPTIONS.map((opt) => {
           const active = filter === opt.id;
           return (
-            <button
+            <Button
               key={opt.id}
-              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => updateParams({ filter: opt.id === "all" ? null : opt.id })}
               className={cn(
-                "h-[34px] rounded-full border px-3.5 text-[13px] font-bold whitespace-nowrap",
+                "h-[34px] rounded-full px-3.5 text-[13px] font-bold",
                 active
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-transparent text-muted-foreground hover:text-foreground"
+                  ? "border-foreground bg-foreground text-background hover:bg-foreground hover:text-background"
+                  : "text-muted-foreground"
               )}
             >
               {opt.label}
-            </button>
+            </Button>
           );
         })}
       </div>

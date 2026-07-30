@@ -2,6 +2,7 @@
 
 import { useOnboardingStore, type OnboardingPrivacy } from "@/lib/stores/onboarding-store";
 import { OnboardingNav } from "@/components/onboarding/onboarding-nav";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const PRIVACY_OPTIONS: { id: OnboardingPrivacy; label: string; hint: string }[] = [
@@ -47,13 +48,13 @@ export default function OnboardingWorkspacePage() {
             {PRIVACY_OPTIONS.map((opt) => {
               const active = defaultPrivacy === opt.id;
               return (
-                <button
+                <Button
                   key={opt.id}
-                  type="button"
+                  variant="outline"
                   onClick={() => setDefaultPrivacy(opt.id)}
                   className={cn(
-                    "flex items-center gap-3.5 rounded-[20px] border-2 px-3.5 py-3.5 text-left",
-                    active ? "border-primary bg-primary-soft" : "border-border"
+                    "h-auto justify-start gap-3.5 rounded-[20px] border-2 px-3.5 py-3.5 text-left whitespace-normal",
+                    active ? "border-primary bg-primary-soft hover:bg-primary-soft" : "border-border"
                   )}
                 >
                   <span
@@ -68,7 +69,7 @@ export default function OnboardingWorkspacePage() {
                     <span className="text-[14.5px] font-bold">{opt.label}</span>
                     <span className="text-[12.5px] text-muted-foreground">{opt.hint}</span>
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>

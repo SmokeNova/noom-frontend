@@ -2,6 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsClient } from "@/hooks/use-is-client";
 
@@ -12,12 +13,13 @@ export function ThemeToggle() {
   const isDark = isClient && resolvedTheme === "dark";
 
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline"
       onClick={() => setTheme(isDark ? "light" : "dark")}
       title={isDark ? "Switch to light" : "Switch to dark"}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       className={cn(
-        "relative flex h-[30px] w-[58px] flex-none items-center rounded-full border border-border bg-muted p-[3px] transition-colors",
+        "relative h-[30px] w-[58px] flex-none rounded-full bg-muted p-[3px] hover:bg-muted",
         isDark ? "justify-end" : "justify-start"
       )}
     >
@@ -35,6 +37,6 @@ export function ThemeToggle() {
           )}
         />
       </span>
-    </button>
+    </Button>
   );
 }

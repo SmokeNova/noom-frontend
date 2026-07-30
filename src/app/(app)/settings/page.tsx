@@ -82,12 +82,12 @@ export default function SettingsPage() {
           {THEME_TILES.map((tile) => {
             const active = mounted && resolvedTheme === tile.id;
             return (
-              <button
+              <Button
                 key={tile.id}
-                type="button"
+                variant="outline"
                 onClick={() => setTheme(tile.id)}
                 className={cn(
-                  "flex flex-col gap-3 rounded-[20px] border-2 p-3.5 text-left",
+                  "h-auto flex-col items-stretch justify-start gap-3 rounded-[20px] border-2 p-3.5 text-left whitespace-normal",
                   active ? "border-primary" : "border-border"
                 )}
               >
@@ -103,7 +103,7 @@ export default function SettingsPage() {
                   </div>
                 </div>
                 <span className="text-sm font-bold">{tile.label}</span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -117,19 +117,19 @@ export default function SettingsPage() {
           {PRIMARY_PRESETS.map((preset) => {
             const active = mounted && primaryColor.toLowerCase() === preset.hex.toLowerCase();
             return (
-              <button
+              <Button
                 key={preset.hex}
-                type="button"
+                variant="outline"
                 onClick={() => setPrimaryColor(preset.hex)}
                 className={cn(
-                  "flex h-11.5 items-center gap-2.5 rounded-full border-2 py-0 pr-4.5 pl-3",
-                  active ? "border-current" : "border-border"
+                  "h-11.5 gap-2.5 rounded-full border-2 py-0 pr-4.5 pl-3",
+                  active ? "border-current hover:bg-transparent" : "border-border"
                 )}
                 style={active ? { color: preset.hex, background: `${preset.hex}1c` } : undefined}
               >
                 <span className="size-5.5 rounded-full" style={{ background: preset.hex }} />
                 <span className="text-[13.5px] font-bold text-foreground">{preset.name}</span>
-              </button>
+              </Button>
             );
           })}
           <label className="flex h-11.5 cursor-pointer items-center gap-2.5 rounded-full border-2 border-border py-0 pr-4.5 pl-3 text-[13.5px] font-bold">

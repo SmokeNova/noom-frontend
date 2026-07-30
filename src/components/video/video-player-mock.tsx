@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Play, Pause } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatClock } from "@/lib/mock-data";
 import type { Chapter } from "@/lib/types";
@@ -52,10 +53,10 @@ export function VideoPlayerMock({
             <span className="font-mono text-[9px] text-white/45">CAM</span>
           </div>
         )}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={() => setPlaying(!playing)}
-          className="absolute inset-0 cursor-pointer"
+          className="absolute inset-0 h-auto w-auto cursor-pointer rounded-none hover:bg-transparent"
           aria-label={playing ? "Pause" : "Play"}
         />
       </div>
@@ -75,17 +76,19 @@ export function VideoPlayerMock({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-sm"
             onClick={() => setPlaying(!playing)}
-            className="flex size-8.5 flex-none items-center justify-center rounded-full bg-white text-[#0c0c10]"
+            aria-label={playing ? "Pause" : "Play"}
+            className="size-8.5 rounded-full bg-white text-[#0c0c10] hover:bg-white/90 hover:text-[#0c0c10]"
           >
             {playing ? (
               <Pause className="size-3.5 fill-current" />
             ) : (
               <Play className="ml-0.5 size-3.5 fill-current" />
             )}
-          </button>
+          </Button>
           <span className="font-mono text-[12.5px] whitespace-nowrap text-white/80">
             {formatClock(t)} / {formatClock(durationSeconds)}
           </span>
