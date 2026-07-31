@@ -54,13 +54,13 @@ export function ShareDialog({
           {PRIVACY_OPTIONS.map((opt) => {
             const active = privacy === opt.id;
             return (
-              <button
+              <Button
                 key={opt.id}
-                type="button"
+                variant="outline"
                 onClick={() => setPrivacy(opt.id)}
                 className={cn(
-                  "flex items-center gap-3 rounded-[20px] border-2 px-3.5 py-3.5 text-left",
-                  active ? "border-primary bg-primary-soft" : "border-border"
+                  "h-auto justify-start gap-3 rounded-[20px] border-2 px-3.5 py-3.5 text-left whitespace-normal",
+                  active ? "border-primary bg-primary-soft hover:bg-primary-soft" : "border-border"
                 )}
               >
                 <span
@@ -75,7 +75,7 @@ export function ShareDialog({
                   <span className="text-[14.5px] font-bold">{opt.label}</span>
                   <span className="text-[12.5px] text-muted-foreground">{opt.hint}</span>
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -92,13 +92,15 @@ export function ShareDialog({
                   className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-card pr-1.5 pl-3.5 text-[12.5px] font-semibold"
                 >
                   {email}
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => setEmails((e) => e.filter((_, j) => j !== i))}
-                    className="flex size-4.5 items-center justify-center rounded-full bg-muted text-[11px] text-muted-foreground"
+                    aria-label={`Remove ${email}`}
+                    className="size-4.5 rounded-full bg-muted text-[11px] text-muted-foreground"
                   >
                     ×
-                  </button>
+                  </Button>
                 </span>
               ))}
             </div>

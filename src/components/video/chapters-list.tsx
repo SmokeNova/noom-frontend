@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatClock } from "@/lib/mock-data";
 import { VideoThumb } from "@/components/library/video-thumb";
@@ -26,30 +27,30 @@ export function ChaptersList({
         const active = isActive(chapter, chapters[i + 1], activeT);
         if (compact) {
           return (
-            <button
+            <Button
               key={i}
-              type="button"
+              variant="ghost"
               onClick={() => onSeek(chapter.t)}
               className={cn(
-                "flex items-center justify-between gap-2.5 rounded-[14px] px-3 py-2.5 text-left",
-                active ? "bg-primary-soft" : "hover:bg-muted"
+                "h-auto justify-between gap-2.5 rounded-[14px] px-3 py-2.5 text-left whitespace-normal",
+                active && "bg-primary-soft hover:bg-primary-soft"
               )}
             >
               <span className="truncate text-[13.5px] font-bold">{chapter.title}</span>
               <span className="flex-none font-mono text-[11.5px] text-muted-foreground">
                 {formatClock(chapter.t)}
               </span>
-            </button>
+            </Button>
           );
         }
         return (
-          <button
+          <Button
             key={i}
-            type="button"
+            variant="outline"
             onClick={() => onSeek(chapter.t)}
             className={cn(
-              "flex items-center gap-3 rounded-2xl border px-2.5 py-2.5 text-left",
-              active ? "border-transparent bg-primary-soft" : "border-border hover:bg-muted"
+              "h-auto justify-start gap-3 rounded-2xl px-2.5 py-2.5 text-left whitespace-normal",
+              active && "border-transparent bg-primary-soft hover:bg-primary-soft"
             )}
           >
             <VideoThumb code="" className="aspect-video w-[62px] flex-none rounded-[9px]" />
@@ -59,7 +60,7 @@ export function ChaptersList({
                 {formatClock(chapter.t)}
               </span>
             </div>
-          </button>
+          </Button>
         );
       })}
     </div>

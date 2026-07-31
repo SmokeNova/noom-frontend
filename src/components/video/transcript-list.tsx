@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatClock } from "@/lib/mock-data";
 import type { TranscriptLine } from "@/lib/types";
@@ -37,13 +38,13 @@ export function TranscriptList({
       {lines.map((line, i) => {
         const active = activeT !== undefined && isActive(line, lines[i + 1], activeT);
         return (
-          <button
+          <Button
             key={i}
-            type="button"
+            variant="ghost"
             onClick={() => onSeek(line.t)}
             className={cn(
-              "grid grid-cols-[46px_1fr] gap-2.5 rounded-[14px] px-2.5 py-2 text-left",
-              active ? "bg-primary-soft" : "hover:bg-muted"
+              "grid h-auto grid-cols-[46px_1fr] gap-2.5 rounded-[14px] px-2.5 py-2 text-left whitespace-normal",
+              active && "bg-primary-soft hover:bg-primary-soft"
             )}
           >
             <span
@@ -62,7 +63,7 @@ export function TranscriptList({
             >
               {line.text}
             </span>
-          </button>
+          </Button>
         );
       })}
     </div>

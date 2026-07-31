@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Video, Link2, Lock, Plus, Settings as SettingsIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { CURRENT_USER, FOLDERS, VIDEOS, videoCountForFolder } from "@/lib/mock-data";
@@ -105,16 +106,15 @@ export function SidebarContent({
                 Folders
               </span>
             )}
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="icon-xs"
               title="New folder"
-              className={cn(
-                "flex size-[22px] flex-none items-center justify-center rounded-full border border-border text-muted-foreground",
-                !showLabel && "mx-auto"
-              )}
+              aria-label="New folder"
+              className={cn("size-[22px] text-muted-foreground", !showLabel && "mx-auto")}
             >
               <Plus className="size-3.5" strokeWidth={2.25} />
-            </button>
+            </Button>
           </div>
           <div className="flex flex-col gap-[3px]">
             {FOLDERS.map((folder) => {
