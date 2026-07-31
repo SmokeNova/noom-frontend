@@ -86,14 +86,23 @@ export async function getDisplayCapture(opts: {
         height: { ideal: height },
         displaySurface: DISPLAY_SURFACE_HINT[opts.source],
       },
-      audio: {
-        suppressLocalAudioPlayback: true,
-      },
+      // Asking for audio at all is what puts the "share tab/system audio" checkbox in the
+      // picker, and `systemAudio: "exclude"` only suppresses *system* audio - a user who
+      // picks a tab could still hand us tab audio. Request none when the toggle is off.
+      audio: opts.systemAudio ? { suppressLocalAudioPlayback: true } : false,
       systemAudio: opts.systemAudio ? "include" : "exclude",
       selfBrowserSurface: "exclude",
       surfaceSwitching: "include",
       preferCurrentTab: false,
     } as DisplayMediaStreamOptions);
+
+    // Belt and braces: whatever the picker did, the toggle stays authoritative.
+    if (!opts.systemAudio) {
+      stream.getAudioTracks().forEach((track) => {
+        track.stop();
+        stream.removeTrack(track);
+      });
+    }
 
     const [videoTrack] = stream.getVideoTracks();
     const resolvedSurface = (videoTrack?.getSettings() as MediaTrackSettings & {

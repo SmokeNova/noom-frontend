@@ -57,7 +57,9 @@ export function useRecordingSession() {
     compositorRef.current = null;
     const mimeType = s.recorder?.mimeType || "video/webm";
     let blob: Blob = new Blob(s.chunks, { type: mimeType });
-    const durationMs = Date.now() - startedAtRef.current;
+    // Stopping while paused: the clock froze at pausedAtRef, and the recorder captured
+    // nothing since. Measuring to `now` would pad the duration with the paused gap.
+    const durationMs = (pausedAtRef.current ?? Date.now()) - startedAtRef.current;
     if (mimeType.includes("webm")) {
       try {
         blob = await fixWebmDuration(blob, durationMs, { logger: false });

@@ -126,10 +126,17 @@ export default function RecordSetupPage() {
       const { mics, cams } = await listDevices();
       setMicDevices(mics);
       setCamDevices(cams);
+      // Without a deviceId constraint the browser picks its own default, which isn't
+      // necessarily mics[0] - the picker's fallback. Seed it from the track we actually
+      // got so the dropdown can't name a different mic than the one being recorded.
+      const grantedId = stream.getAudioTracks()[0]?.getSettings().deviceId;
+      if (grantedId && grantedId !== micDeviceId && mics.some((d) => d.deviceId === grantedId)) {
+        setMicDeviceId(grantedId);
+      }
     } catch {
       setMicPermission("denied");
     }
-  }, [micDeviceId, setMicStream, setMicPermission, setMicDevices, setCamDevices]);
+  }, [micDeviceId, setMicStream, setMicPermission, setMicDevices, setCamDevices, setMicDeviceId]);
 
   const requestCam = useCallback(async () => {
     setCamPermission("requesting");
@@ -145,10 +152,15 @@ export default function RecordSetupPage() {
       const { mics, cams } = await listDevices();
       setMicDevices(mics);
       setCamDevices(cams);
+      // Same as the mic: keep the picker showing the camera actually feeding the bubble.
+      const grantedId = stream.getVideoTracks()[0]?.getSettings().deviceId;
+      if (grantedId && grantedId !== camDeviceId && cams.some((d) => d.deviceId === grantedId)) {
+        setCamDeviceId(grantedId);
+      }
     } catch {
       setCamPermission("denied");
     }
-  }, [camDeviceId, setCamStream, setCamPermission, setMicDevices, setCamDevices]);
+  }, [camDeviceId, setCamStream, setCamPermission, setMicDevices, setCamDevices, setCamDeviceId]);
 
   useEffect(() => {
     if (!supported) return;
