@@ -16,7 +16,6 @@ export interface Video {
   createdAtLabel: string;
   privacy: VideoPrivacy;
   folderId: string;
-  hasCamera: boolean;
   summary: string;
 }
 

@@ -1,25 +1,24 @@
 # Graph Report - noom-frontend  (2026-08-02)
 
 ## Corpus Check
-- 92 files · ~23,196 words
+- 91 files · ~21,115 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 458 nodes · 927 edges · 30 communities (22 shown, 8 thin omitted)
+- 442 nodes · 892 edges · 24 communities (17 shown, 7 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3950b6da`
+- Built from commit: `d99eea5b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- record/page.tsx
+- new-recording-dialog.tsx
 - mock-data.ts
-- utils.ts
 - devDependencies
-- settings/page.tsx
+- button.tsx
 - library-view.tsx
 - compilerOptions
 - dependencies
@@ -27,76 +26,67 @@
 - sidebar-content.tsx
 - components.json
 - dialog.tsx
-- dropdown-menu.tsx
 - sheet.tsx
-- avatar.tsx
-- popover.tsx
-- progress.tsx
-- badge.tsx
+- app/layout.tsx
+- AGENTS.md
 - eslint.config.mjs
 - commit-msg
 - pre-commit
 - next.config.ts
 - postcss.config.mjs
-- tabs.tsx
 - post-commit
 - README.md
 - post-checkout
-- radio-group.tsx
 - CLAUDE.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 121 edges
+1. `cn()` - 114 edges
 2. `Button()` - 29 edges
 3. `compilerOptions` - 16 edges
 4. `formatClock()` - 13 edges
 5. `getFolderById()` - 11 edges
-6. `useIsClient()` - 10 edges
+6. `NewRecordingDialog()` - 10 edges
 7. `useRecorderStore` - 10 edges
-8. `RecordSetupPage()` - 9 edges
-9. `useRecordingSession()` - 9 edges
-10. `Video` - 8 edges
+8. `Video` - 8 edges
+9. `useIsClient()` - 8 edges
+10. `getVideoById()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Avatar()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
-- `AvatarImage()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
-- `AvatarFallback()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
-- `AvatarBadge()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
-- `AvatarGroup()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
+- `DialogOverlay()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `DialogHeader()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `DialogFooter()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `SheetOverlay()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/sheet.tsx → src/lib/utils.ts
+- `SheetHeader()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/sheet.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (30 total, 8 thin omitted)
+## Communities (24 total, 7 thin omitted)
 
-### Community 0 - "record/page.tsx"
-Cohesion: 0.06
-Nodes (50): RecordLayout(), BUBBLE_DOM_SIZE, BUBBLE_SIZE_ORDER, clamp(), clampToFrame(), RecordLivePage(), SURFACE_LABEL, QUALITIES (+42 more)
+### Community 0 - "new-recording-dialog.tsx"
+Cohesion: 0.09
+Nodes (36): SettingsPage(), RecordLayout(), RecordLivePage(), SURFACE_LABEL, formatBytes(), RecordProcessingPage(), NewRecordingDialog(), QUALITIES (+28 more)
 
 ### Community 1 - "mock-data.ts"
-Cohesion: 0.15
-Nodes (26): generateMetadata(), OwnerVideoPage(), generateMetadata(), PublicVideoPage(), ChaptersList(), isActive(), CommentsSection(), OwnerVideoView() (+18 more)
-
-### Community 2 - "utils.ts"
 Cohesion: 0.16
-Nodes (18): OnboardingProfilePage(), ROLES, OnboardingWorkspacePage(), PRIVACY_OPTIONS, PrimaryColorSwatches(), ThemeToggle(), Topbar(), useBreadcrumb() (+10 more)
+Nodes (26): generateMetadata(), OwnerVideoPage(), generateMetadata(), PublicVideoPage(), ChaptersList(), isActive(), CommentsSection(), OwnerVideoView() (+18 more)
 
 ### Community 3 - "devDependencies"
 Cohesion: 0.06
 Nodes (32): @commitlint/cli, @commitlint/config-conventional, eslint, eslint-config-next, husky, devDependencies, @commitlint/cli, @commitlint/config-conventional (+24 more)
 
-### Community 4 - "settings/page.tsx"
-Cohesion: 0.08
-Nodes (25): SettingsPage(), THEME_TILES, TOGGLES, jetbrainsMono, metadata, plusJakartaSans, OnboardingConnectAiPage(), PERKS (+17 more)
+### Community 4 - "button.tsx"
+Cohesion: 0.10
+Nodes (27): THEME_TILES, TOGGLES, OnboardingConnectAiPage(), PERKS, OnboardingProfilePage(), ROLES, OnboardingWorkspacePage(), PRIVACY_OPTIONS (+19 more)
 
 ### Community 5 - "library-view.tsx"
 Cohesion: 0.14
-Nodes (18): generateMetadata(), LibraryFolderPage(), metadata, EmptyState(), LibraryControls(), LibraryView(), PrivacyBadge(), STYLES (+10 more)
+Nodes (19): generateMetadata(), LibraryFolderPage(), metadata, EmptyState(), LibraryControls(), LibraryView(), PrivacyBadge(), STYLES (+11 more)
 
 ### Community 6 - "compilerOptions"
 Cohesion: 0.07
@@ -107,8 +97,8 @@ Cohesion: 0.07
 Nodes (27): @base-ui/react, class-variance-authority, clsx, fix-webm-duration, lucide-react, next, next-themes, dependencies (+19 more)
 
 ### Community 8 - "cn"
-Cohesion: 0.16
-Nodes (16): Input(), Label(), ScrollArea(), ScrollBar(), SelectContent(), SelectGroup(), SelectItem(), SelectLabel() (+8 more)
+Cohesion: 0.05
+Nodes (51): Avatar(), AvatarBadge(), AvatarFallback(), AvatarGroup(), AvatarGroupCount(), AvatarImage(), Badge(), badgeVariants (+43 more)
 
 ### Community 9 - "sidebar-content.tsx"
 Cohesion: 0.15
@@ -122,29 +112,13 @@ Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent 
 Cohesion: 0.17
 Nodes (10): Dialog(), DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogOverlay(), DialogTitle(), DeleteDialog() (+2 more)
 
-### Community 12 - "dropdown-menu.tsx"
-Cohesion: 0.12
-Nodes (9): DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel(), DropdownMenuRadioItem(), DropdownMenuSeparator(), DropdownMenuShortcut(), DropdownMenuSubContent() (+1 more)
-
 ### Community 13 - "sheet.tsx"
 Cohesion: 0.17
 Nodes (8): AppShell(), Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay(), SheetTitle()
 
-### Community 14 - "avatar.tsx"
-Cohesion: 0.29
-Nodes (6): Avatar(), AvatarBadge(), AvatarFallback(), AvatarGroup(), AvatarGroupCount(), AvatarImage()
-
-### Community 15 - "popover.tsx"
-Cohesion: 0.29
-Nodes (4): PopoverContent(), PopoverDescription(), PopoverHeader(), PopoverTitle()
-
-### Community 16 - "progress.tsx"
-Cohesion: 0.33
-Nodes (5): Progress(), ProgressIndicator(), ProgressLabel(), ProgressTrack(), ProgressValue()
-
-### Community 24 - "tabs.tsx"
-Cohesion: 0.40
-Nodes (5): Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger()
+### Community 14 - "app/layout.tsx"
+Cohesion: 0.16
+Nodes (11): jetbrainsMono, metadata, plusJakartaSans, PrimaryColorProvider(), ThemeProvider(), TooltipContent(), TooltipProvider(), contrastForeground() (+3 more)
 
 ### Community 25 - "post-commit"
 Cohesion: 0.40
@@ -159,24 +133,24 @@ Cohesion: 0.50
 Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
 ## Knowledge Gaps
-- **118 isolated node(s):** `graphify`, `Getting Started`, `Codebase map`, `Learn More`, `Deploy on Vercel` (+113 more)
+- **116 isolated node(s):** `THEME_TILES`, `TOGGLES`, `FEATURES`, `SURFACE_LABEL`, `NAV_ITEMS` (+111 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `record/page.tsx`, `mock-data.ts`, `utils.ts`, `settings/page.tsx`, `library-view.tsx`, `sidebar-content.tsx`, `dialog.tsx`, `dropdown-menu.tsx`, `sheet.tsx`, `avatar.tsx`, `popover.tsx`, `progress.tsx`, `badge.tsx`, `tabs.tsx`, `radio-group.tsx`?**
-  _High betweenness centrality (0.261) - this node is a cross-community bridge._
-- **Why does `Button()` connect `utils.ts` to `record/page.tsx`, `mock-data.ts`, `settings/page.tsx`, `library-view.tsx`, `cn`, `sidebar-content.tsx`, `dialog.tsx`, `sheet.tsx`?**
+- **Why does `cn()` connect `cn` to `new-recording-dialog.tsx`, `mock-data.ts`, `button.tsx`, `library-view.tsx`, `sidebar-content.tsx`, `dialog.tsx`, `sheet.tsx`, `app/layout.tsx`?**
+  _High betweenness centrality (0.236) - this node is a cross-community bridge._
+- **Why does `Button()` connect `button.tsx` to `new-recording-dialog.tsx`, `mock-data.ts`, `library-view.tsx`, `cn`, `sidebar-content.tsx`, `dialog.tsx`, `sheet.tsx`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
-- **Why does `useThemeStore` connect `settings/page.tsx` to `utils.ts`?**
+- **Why does `useThemeStore` connect `button.tsx` to `app/layout.tsx`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
-- **What connects `graphify`, `Getting Started`, `Codebase map` to the rest of the system?**
-  _118 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `record/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06246799795186892 - nodes in this community are weakly interconnected._
+- **What connects `THEME_TILES`, `TOGGLES`, `FEATURES` to the rest of the system?**
+  _116 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `new-recording-dialog.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.08792270531400966 - nodes in this community are weakly interconnected._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
-- **Should `settings/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0782051282051282 - nodes in this community are weakly interconnected._
+- **Should `button.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.10121951219512196 - nodes in this community are weakly interconnected._
