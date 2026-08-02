@@ -54,7 +54,6 @@ export function OwnerVideoView({
         <div className="flex min-w-0 flex-1 basis-[440px] flex-col gap-4">
           <VideoPlayerMock
             code={video.code}
-            hasCamera={video.hasCamera}
             durationSeconds={video.durationSeconds}
             chapters={chapters}
             t={t}

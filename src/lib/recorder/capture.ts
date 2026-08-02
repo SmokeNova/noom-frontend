@@ -134,29 +134,9 @@ export async function getMicStream(deviceId?: string | null): Promise<MediaStrea
   }
 }
 
-export async function getCameraStream(deviceId?: string | null): Promise<MediaStream> {
-  try {
-    return await navigator.mediaDevices.getUserMedia({
-      video: {
-        width: { ideal: 640 },
-        height: { ideal: 640 },
-        ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-      },
-    });
-  } catch (err) {
-    throw toUserMediaError(err);
-  }
-}
-
-export async function listDevices(): Promise<{
-  mics: MediaDeviceInfo[];
-  cams: MediaDeviceInfo[];
-}> {
+export async function listMicrophones(): Promise<MediaDeviceInfo[]> {
   const devices = await navigator.mediaDevices.enumerateDevices();
-  return {
-    mics: devices.filter((d) => d.kind === "audioinput"),
-    cams: devices.filter((d) => d.kind === "videoinput"),
-  };
+  return devices.filter((d) => d.kind === "audioinput");
 }
 
 export function stopStream(stream: MediaStream | null | undefined): void {

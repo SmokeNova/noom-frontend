@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
 import { formatClock } from "@/lib/mock-data";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
 
@@ -26,13 +28,14 @@ export default function RecordProcessingPage() {
   const recordedDurationMs = useRecorderStore((s) => s.recordedDurationMs);
   const draftTitle = useRecorderStore((s) => s.draftTitle);
   const setDraftTitle = useRecorderStore((s) => s.setDraftTitle);
-  const cleanupAndReset = useRecorderStore((s) => s.cleanupAndReset);
+
+  const [recordAgainOpen, setRecordAgainOpen] = useState(false);
 
   const checkedArrival = useRef(false);
   useEffect(() => {
     if (checkedArrival.current) return;
     checkedArrival.current = true;
-    if (!useRecorderStore.getState().recordedBlob) router.replace("/record");
+    if (!useRecorderStore.getState().recordedBlob) router.replace("/library");
   }, [router]);
 
   // Deliberately not a `useMemo` + separate revoke-on-cleanup effect: under React's
@@ -61,11 +64,6 @@ export default function RecordProcessingPage() {
     a.remove();
   }
 
-  function handleRecordAgain() {
-    cleanupAndReset();
-    router.push("/record");
-  }
-
   if (!recordedBlob) return null;
 
   return (
@@ -82,10 +80,11 @@ export default function RecordProcessingPage() {
           {videoUrl && <video src={videoUrl} controls className="aspect-video w-full" />}
         </div>
 
-        <input
+        <Input
           value={draftTitle}
           onChange={(e) => setDraftTitle(e.target.value)}
-          className="h-10 w-full rounded-full border border-border bg-background px-3.5 text-sm font-bold outline-none focus:ring-2 focus:ring-ring/50"
+          aria-label="Recording title"
+          className="h-10 rounded-full bg-background px-3.5 text-sm font-bold"
           placeholder="Untitled recording"
         />
 
@@ -102,12 +101,19 @@ export default function RecordProcessingPage() {
             <Download className="size-4" strokeWidth={2.25} />
             Download recording
           </Button>
-          <Button variant="outline" size="lg" className="flex-1 gap-2" onClick={handleRecordAgain}>
+          <Button
+            variant="outline"
+            size="lg"
+            className="flex-1 gap-2"
+            onClick={() => setRecordAgainOpen(true)}
+          >
             <RotateCcw className="size-4" strokeWidth={2.25} />
             Record again
           </Button>
         </div>
       </div>
+
+      <NewRecordingDialog open={recordAgainOpen} onOpenChange={setRecordAgainOpen} />
     </div>
   );
 }

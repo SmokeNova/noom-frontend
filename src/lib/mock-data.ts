@@ -32,7 +32,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "2h ago",
     privacy: "link",
     folderId: "product",
-    hasCamera: true,
     summary:
       "Rebuilt onboarding down to three screens: email, first recording, share link. The workspace step now happens after the first video so people hit value before setup.",
   },
@@ -47,7 +46,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "Yesterday",
     privacy: "emails",
     folderId: "bugs",
-    hasCamera: false,
     summary:
       "Reproduced the double-charge report — the retry fires before the first request's response lands on a throttled connection. Needs an idempotency key on the client.",
   },
@@ -62,7 +60,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "3d ago",
     privacy: "link",
     folderId: "updates",
-    hasCamera: true,
     summary:
       "Walkthrough of the new pricing page, what changed since the last review, and the open questions for next week's sync.",
   },
@@ -77,7 +74,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "4d ago",
     privacy: "private",
     folderId: "product",
-    hasCamera: false,
     summary:
       "Step by step on wiring up the new analytics dashboard, from data source to the final chart layout.",
   },
@@ -92,7 +88,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "1w ago",
     privacy: "link",
     folderId: "product",
-    hasCamera: true,
     summary:
       "Reviewing the proposed dark mode token set — background, card and border layers, and where the primary color needs its own soft variant.",
   },
@@ -107,7 +102,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "1w ago",
     privacy: "emails",
     folderId: "bugs",
-    hasCamera: false,
     summary:
       "Quick answer on the partial-refund edge case Ana flagged — walks through the two paths and which one we should ship.",
   },
@@ -122,7 +116,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "2w ago",
     privacy: "link",
     folderId: "updates",
-    hasCamera: false,
     summary:
       "Reading the new landing page copy out loud to catch anything that doesn't sound natural before it ships.",
   },
@@ -137,7 +130,6 @@ export const VIDEOS: Video[] = [
     createdAtLabel: "3w ago",
     privacy: "private",
     folderId: "product",
-    hasCamera: true,
     summary:
       "An unedited pass through cleaning up the component library — renaming layers, merging duplicate variants, and archiving the old ones.",
   },

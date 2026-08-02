@@ -4,57 +4,30 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import fixWebmDuration from "fix-webm-duration";
 import { mixAudioTracks, pickSupportedMimeType, RECORDING } from "@/lib/recorder/capture";
-import {
-  createCompositor,
-  defaultBubblePosition,
-  isCompositingSupported,
-  type BubblePosition,
-  type BubbleSize,
-  type CompositorHandle,
-} from "@/lib/recorder/compositor";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
 
 const COUNTDOWN_START = 3;
 const COUNTDOWN_TICK_MS = 900;
 const TICK_MS = 200;
-const DEFAULT_BUBBLE_SIZE: BubbleSize = "md";
 
-/** Drives the real MediaRecorder lifecycle for /record/live: countdown, capture,
- * pause/resume, restart, the 5-minute cap, and the browser's native "Stop sharing"
- * control - all against `useRecorderStore`'s live-session fields. */
+/** Drives the real MediaRecorder lifecycle for /record: countdown, capture, pause/resume,
+ * restart, the 5-minute cap, and the browser's native "Stop sharing" control - all against
+ * `useRecorderStore`'s live-session fields. */
 export function useRecordingSession() {
   const router = useRouter();
   const displayStream = useRecorderStore((s) => s.displayStream);
-  const camStream = useRecorderStore((s) => s.camStream);
 
   const [countdown, setCountdown] = useState(COUNTDOWN_START);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [paused, setPaused] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [bubblePosition, setBubblePositionState] = useState<BubblePosition>(() =>
-    defaultBubblePosition(DEFAULT_BUBBLE_SIZE)
-  );
-  const [bubbleSize, setBubbleSizeState] = useState<BubbleSize>(DEFAULT_BUBBLE_SIZE);
 
   const startedAtRef = useRef(0);
   const pausedAtRef = useRef<number | null>(null);
   const startedRecordingRef = useRef(false);
-  const compositorRef = useRef<CompositorHandle | null>(null);
-  const bubblePositionRef = useRef(bubblePosition);
-  const bubbleSizeRef = useRef(bubbleSize);
-
-  const setBubble = useCallback((position: BubblePosition, size: BubbleSize) => {
-    bubblePositionRef.current = position;
-    bubbleSizeRef.current = size;
-    setBubblePositionState(position);
-    setBubbleSizeState(size);
-    compositorRef.current?.setBubble(position, size);
-  }, []);
 
   const finalize = useCallback(async () => {
     const s = useRecorderStore.getState();
-    compositorRef.current?.stop();
-    compositorRef.current = null;
     const mimeType = s.recorder?.mimeType || "video/webm";
     let blob: Blob = new Blob(s.chunks, { type: mimeType });
     // Stopping while paused: the clock froze at pausedAtRef, and the recorder captured
@@ -78,23 +51,7 @@ export function useRecordingSession() {
     if (!s.displayStream) return;
     const { track: audioTrack, audioContext } = mixAudioTracks(s.micStream, s.displayStream);
 
-    // Discard any compositor from a previous take (e.g. Restart) before wiring a new one.
-    compositorRef.current?.stop();
-    compositorRef.current = null;
-
-    let videoTrack = s.displayStream.getVideoTracks()[0];
-    if (s.cam && s.camStream && isCompositingSupported()) {
-      const compositor = createCompositor({
-        displayStream: s.displayStream,
-        camStream: s.camStream,
-        initialPosition: bubblePositionRef.current,
-        initialSize: bubbleSizeRef.current,
-      });
-      compositorRef.current = compositor;
-      videoTrack = compositor.stream.getVideoTracks()[0];
-    }
-
-    const tracks: MediaStreamTrack[] = [videoTrack];
+    const tracks: MediaStreamTrack[] = [s.displayStream.getVideoTracks()[0]];
     if (audioTrack) tracks.push(audioTrack);
     const combined = new MediaStream(tracks);
 
@@ -190,7 +147,8 @@ export function useRecordingSession() {
     const s = useRecorderStore.getState();
     const track = s.displayStream?.getVideoTracks()[0];
     if (!s.displayStream || !track || track.readyState === "ended") {
-      router.replace("/record");
+      s.cleanupAndReset();
+      router.replace("/library");
       return;
     }
     const recorder = s.recorder;
@@ -207,30 +165,18 @@ export function useRecordingSession() {
   }, [buildAndStart, router]);
 
   const cancel = useCallback(() => {
-    compositorRef.current?.stop();
-    compositorRef.current = null;
     useRecorderStore.getState().cleanupAndReset();
     router.push("/library");
   }, [router]);
 
-  // Safety net for navigating away without an explicit Stop/Cancel (e.g. browser back).
-  // No-op if already stopped by finalize()/cancel() - compositor.stop() is idempotent.
-  useEffect(() => {
-    return () => compositorRef.current?.stop();
-  }, []);
-
   return {
     countdown,
     elapsedSec: Math.floor(elapsedMs / 1000),
-    bubblePosition,
-    bubbleSize,
-    setBubble,
     paused,
     ended,
     nearLimit: elapsedMs >= RECORDING.warnAtSec * 1000,
     remainingSec: Math.max(0, RECORDING.maxDurationSec - Math.floor(elapsedMs / 1000)),
     displayStream,
-    camStream,
     pause,
     resume,
     stop,

@@ -19,9 +19,9 @@ const PUTER_EMAIL = "maya@puter.com";
 
 const TOGGLES = [
   {
-    key: "cameraBubble" as const,
-    label: "Camera bubble on by default",
-    hint: "Round overlay, bottom-left.",
+    key: "micOn" as const,
+    label: "Microphone on by default",
+    hint: "Pre-selected when you open New recording.",
   },
   {
     key: "autoTranscript" as const,

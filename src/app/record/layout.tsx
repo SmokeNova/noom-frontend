@@ -11,7 +11,6 @@ export default function RecordLayout({ children }: { children: React.ReactNode }
     const onPageHide = () => {
       const s = useRecorderStore.getState();
       stopStream(s.micStream);
-      stopStream(s.camStream);
       stopStream(s.displayStream);
     };
     window.addEventListener("pagehide", onPageHide);

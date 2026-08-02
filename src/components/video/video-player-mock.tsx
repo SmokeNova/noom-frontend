@@ -9,7 +9,6 @@ import type { Chapter } from "@/lib/types";
 
 export function VideoPlayerMock({
   code,
-  hasCamera,
   durationSeconds,
   chapters,
   t,
@@ -18,7 +17,6 @@ export function VideoPlayerMock({
   setPlaying,
 }: {
   code: string;
-  hasCamera: boolean;
   durationSeconds: number;
   chapters: Chapter[];
   t: number;
@@ -48,11 +46,6 @@ export function VideoPlayerMock({
           <span className="hidden sm:inline">Screen recording 16:9 · </span>
           {code}
         </span>
-        {hasCamera && (
-          <div className="absolute bottom-4.5 left-4.5 flex size-[86px] items-center justify-center rounded-full border-[3px] border-white/85 bg-[#1b1b22] bg-[length:auto] [background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.09)_0_1px,transparent_1px_9px)]">
-            <span className="font-mono text-[9px] text-white/45">CAM</span>
-          </div>
-        )}
         <Button
           variant="ghost"
           onClick={() => setPlaying(!playing)}

@@ -1,0 +1,355 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AppWindow, Globe, Mic, MicOff, Monitor } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { useIsClient } from "@/hooks/use-is-client";
+import {
+  CaptureError,
+  getDisplayCapture,
+  getMicStream,
+  isCaptureSupported,
+  listMicrophones,
+  stopStream,
+} from "@/lib/recorder/capture";
+import {
+  useRecorderStore,
+  type RecordingQuality,
+  type RecordingSource,
+} from "@/lib/stores/recorder-store";
+import { useRecordingDefaultsStore } from "@/lib/stores/recording-defaults-store";
+
+const SOURCES: { value: RecordingSource; label: string; icon: typeof Monitor }[] = [
+  { value: "screen", label: "Full screen", icon: Monitor },
+  { value: "tab", label: "Browser tab", icon: Globe },
+  { value: "window", label: "App window", icon: AppWindow },
+];
+
+const QUALITIES: { value: RecordingQuality; label: string }[] = [
+  { value: "720p", label: "720p" },
+  { value: "1080p", label: "1080p" },
+  { value: "4K", label: "4K" },
+];
+
+/** Sentinel for "microphone on, but we don't know (or don't need) a specific device" -
+ * the browser picks its own default until a grant tells us which one it actually chose. */
+const MIC_DEFAULT = "default";
+const MIC_OFF = "off";
+
+const TRIGGER_CLASS =
+  "h-10 w-full rounded-full px-3.5 text-[13px] font-semibold data-[size=default]:h-10";
+
+function SettingRow({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-border py-3 first:border-t-0 first:pt-0">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-[13.5px] font-bold">{label}</span>
+        {hint && (
+          <span className="text-wrap-pretty text-[11.5px] text-muted-foreground">{hint}</span>
+        )}
+      </div>
+      <div className="flex w-[176px] flex-none justify-end">{children}</div>
+    </div>
+  );
+}
+
+export function NewRecordingDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const router = useRouter();
+  const mounted = useIsClient();
+  const micOnByDefault = useRecordingDefaultsStore((s) => s.micOn);
+
+  const source = useRecorderStore((s) => s.source);
+  const setSource = useRecorderStore((s) => s.setSource);
+  const mic = useRecorderStore((s) => s.mic);
+  const sysAudio = useRecorderStore((s) => s.sysAudio);
+  const setSysAudio = useRecorderStore((s) => s.setSysAudio);
+  const quality = useRecorderStore((s) => s.quality);
+  const setQuality = useRecorderStore((s) => s.setQuality);
+  const micPermission = useRecorderStore((s) => s.micPermission);
+  const micDevices = useRecorderStore((s) => s.micDevices);
+  const micDeviceId = useRecorderStore((s) => s.micDeviceId);
+  const micStream = useRecorderStore((s) => s.micStream);
+  const errorMessage = useRecorderStore((s) => s.errorMessage);
+  const setErrorMessage = useRecorderStore((s) => s.setErrorMessage);
+
+  const [starting, setStarting] = useState(false);
+  const supported = mounted && isCaptureSupported();
+
+  // Align the mic toggle with Settings > Recording defaults each time the dialog is
+  // reopened, so the panel is a real default rather than a one-shot seed.
+  useEffect(() => {
+    if (!open) return;
+    useRecorderStore.getState().setMic(micOnByDefault);
+  }, [open, micOnByDefault]);
+
+  const requestMic = useCallback(async () => {
+    // Re-check against live state, not the calling effect's render closure: the
+    // defaults-seeding effect runs in the same commit and may already have turned the mic
+    // off, which would make this request stale before it is even issued.
+    const start = useRecorderStore.getState();
+    if (!start.mic || start.micStream || start.micPermission !== "idle") return;
+    const requestedId = start.micDeviceId;
+    start.setMicPermission("requesting");
+    try {
+      const stream = await getMicStream(requestedId);
+      // Discard a stale grant if the user turned the mic off or switched device while
+      // this request was in flight - and hand the permission state back to "idle", or the
+      // next legitimate request is blocked by a "requesting" that never resolves.
+      const cur = useRecorderStore.getState();
+      if (!cur.mic || cur.micDeviceId !== requestedId) {
+        stopStream(stream);
+        if (cur.micPermission === "requesting") cur.setMicPermission("idle");
+        return;
+      }
+      cur.setMicStream(stream);
+      cur.setMicPermission("granted");
+      const mics = await listMicrophones();
+      cur.setMicDevices(mics);
+      // Without a deviceId constraint the browser picks its own default, which isn't
+      // necessarily mics[0]. Seed it from the track we actually got so the dropdown can't
+      // name a different mic than the one being recorded.
+      const grantedId = stream.getAudioTracks()[0]?.getSettings().deviceId;
+      if (grantedId && grantedId !== requestedId && mics.some((d) => d.deviceId === grantedId)) {
+        cur.setMicDeviceId(grantedId);
+      }
+    } catch {
+      useRecorderStore.getState().setMicPermission("denied");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open || !supported) return;
+    if (mic && !micStream && micPermission === "idle") void requestMic();
+  }, [open, supported, mic, micStream, micPermission, requestMic]);
+
+  function handleMicChange(next: string) {
+    const s = useRecorderStore.getState();
+    if (next === MIC_OFF) {
+      s.setMic(false);
+      return;
+    }
+    if (next !== MIC_DEFAULT && next !== s.micDeviceId) {
+      // Release the device we're switching away from, or its in-use indicator lingers.
+      stopStream(s.micStream);
+      s.setMicStream(null);
+      s.setMicPermission("idle");
+      s.setMicDeviceId(next);
+    }
+    s.setMic(true);
+  }
+
+  /** Dismissing the dialog without starting must hand the mic back to the OS. */
+  function handleOpenChange(next: boolean) {
+    if (!next) {
+      const s = useRecorderStore.getState();
+      stopStream(s.micStream);
+      s.setMicStream(null);
+      s.setMicPermission("idle");
+      s.setErrorMessage(null);
+      setStarting(false);
+    }
+    onOpenChange(next);
+  }
+
+  async function handleStart() {
+    setErrorMessage(null);
+    setStarting(true);
+    try {
+      const { stream, resolvedSurface, gotSystemAudio } = await getDisplayCapture({
+        source,
+        quality,
+        systemAudio: sysAudio,
+      });
+      const s = useRecorderStore.getState();
+      s.setDisplayStream(stream);
+      s.setResolvedSource(resolvedSurface);
+      s.setGotSystemAudio(gotSystemAudio);
+      // Close without handleOpenChange: the mic stream is the recording's, not the
+      // dialog's, from here on. Clearing `starting` in the same batch means a dialog that
+      // outlives the navigation (nothing forces it to unmount) reopens ready to go.
+      setStarting(false);
+      onOpenChange(false);
+      router.push("/record");
+    } catch (err) {
+      setErrorMessage(
+        err instanceof CaptureError && err.kind === "cancelled"
+          ? "Screen sharing was cancelled — pick a source and try again."
+          : "Couldn't start screen capture. Please try again."
+      );
+      setStarting(false);
+    }
+  }
+
+  const micItems = [
+    { value: MIC_OFF, label: "Off" },
+    ...(micDevices.length > 0
+      ? micDevices.map((d, i) => ({
+          value: d.deviceId,
+          label: d.label || `Microphone ${i + 1}`,
+        }))
+      : [{ value: MIC_DEFAULT, label: "System default" }]),
+  ];
+  const micValue = !mic ? MIC_OFF : (micDeviceId ?? MIC_DEFAULT);
+  const micHint = !mic
+    ? "No voice-over."
+    : micPermission === "requesting"
+      ? "Requesting access…"
+      : micPermission === "denied"
+        ? "Blocked by your browser."
+        : "Mixed into the recording.";
+
+  const SourceIcon = SOURCES.find((s) => s.value === source)?.icon ?? Monitor;
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-[440px] gap-5 rounded-3xl p-6">
+        <div className="flex flex-col gap-1">
+          <DialogTitle className="text-[21px] font-extrabold tracking-tight">
+            New recording
+          </DialogTitle>
+          <DialogDescription className="text-[13px]">
+            {supported
+              ? "Pick what to capture, then start. You can pause anytime."
+              : "This browser can't capture your screen."}
+          </DialogDescription>
+        </div>
+
+        {!supported ? (
+          <>
+            <p className="text-[13px] text-muted-foreground text-wrap-pretty">
+              Noom&apos;s recorder needs a desktop browser with screen-capture support — Chrome or
+              Edge work best.
+            </p>
+            <Button size="lg" onClick={() => handleOpenChange(false)}>
+              Got it
+            </Button>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col">
+              <SettingRow label="Capture" hint="Your browser confirms the source.">
+                <Select
+                  items={SOURCES}
+                  value={source}
+                  onValueChange={(next) => setSource(next as RecordingSource)}
+                >
+                  <SelectTrigger aria-label="What to capture" className={TRIGGER_CLASS}>
+                    <SourceIcon className="size-4 text-muted-foreground" strokeWidth={2.25} />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SOURCES.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </SettingRow>
+
+              <SettingRow label="Microphone" hint={micHint}>
+                <Select items={micItems} value={micValue} onValueChange={(next) => handleMicChange(String(next))}>
+                  <SelectTrigger aria-label="Microphone" className={TRIGGER_CLASS}>
+                    {mic ? (
+                      <Mic className="size-4 text-muted-foreground" strokeWidth={2.25} />
+                    ) : (
+                      <MicOff className="size-4 text-muted-foreground" strokeWidth={2.25} />
+                    )}
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {micItems.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </SettingRow>
+
+              <SettingRow label="System audio" hint="Tick “Share audio” in the picker too.">
+                <Switch
+                  checked={sysAudio}
+                  onCheckedChange={setSysAudio}
+                  aria-label="Include system audio"
+                />
+              </SettingRow>
+
+              <SettingRow label="Quality" hint="Higher means a bigger file.">
+                <Select
+                  items={QUALITIES}
+                  value={quality}
+                  onValueChange={(next) => setQuality(next as RecordingQuality)}
+                >
+                  <SelectTrigger aria-label="Recording quality" className={TRIGGER_CLASS}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {QUALITIES.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </SettingRow>
+            </div>
+
+            {errorMessage && (
+              <span className="text-[12px] font-semibold text-destructive">{errorMessage}</span>
+            )}
+
+            <div className="flex gap-2.5">
+              <Button
+                variant="outline"
+                size="lg"
+                className="flex-1"
+                onClick={() => handleOpenChange(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="lg"
+                className="flex-1 gap-2"
+                onClick={handleStart}
+                disabled={starting || micPermission === "requesting"}
+              >
+                <span className="size-2.5 rounded-full bg-current" />
+                {starting ? "Starting…" : "Start recording"}
+              </Button>
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

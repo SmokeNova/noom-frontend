@@ -27,9 +27,13 @@ const NAV_ITEMS = [
 export function SidebarContent({
   collapsed,
   onNavigate,
+  onNewRecording,
 }: {
   collapsed: boolean;
   onNavigate?: () => void;
+  /** Opens the New recording dialog, which `AppShell` owns so it survives the mobile
+   * drawer closing (the drawer unmounts this component with it). */
+  onNewRecording: () => void;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -49,15 +53,18 @@ export function SidebarContent({
         {showLabel && <BrandWordmark />}
       </Link>
 
-      <Link
-        href="/record"
-        onClick={onNavigate}
+      <Button
+        onClick={() => {
+          onNavigate?.();
+          onNewRecording();
+        }}
         title="New recording"
-        className="flex h-[46px] flex-none items-center justify-center gap-2 overflow-hidden rounded-full bg-primary text-[14.5px] font-bold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90"
+        aria-label="New recording"
+        className="h-[46px] flex-none gap-2 overflow-hidden px-4 text-[14.5px]"
       >
         <span className="size-2.5 rounded-full bg-current" />
         {showLabel && <span>New recording</span>}
-      </Link>
+      </Button>
 
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-1 scrollbar-none">
         <nav className="flex flex-col gap-[3px]">

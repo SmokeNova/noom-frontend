@@ -7,8 +7,9 @@ import { ProductShowcase } from "@/components/marketing/product-showcase";
 const FEATURES = [
   {
     icon: ScreenShare,
-    title: "Screen, tab, or camera",
-    description: "Record your screen, a single browser tab, or just your camera — pause and resume anytime.",
+    title: "Screen, tab, or window",
+    description:
+      "Record your whole screen, a single browser tab, or one app window — with your mic and system audio, pause and resume anytime.",
   },
   {
     icon: Sparkles,

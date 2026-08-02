@@ -4,11 +4,13 @@ import { Suspense, useState } from "react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SidebarContent } from "@/components/app-shell/sidebar-content";
 import { Topbar } from "@/components/app-shell/topbar";
+import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
 import { cn } from "@/lib/utils";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [newRecordingOpen, setNewRecordingOpen] = useState(false);
 
   return (
     <div className="flex h-dvh max-h-dvh flex-col gap-3.5 overflow-hidden bg-background p-2.5 text-foreground sm:p-4">
@@ -20,7 +22,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         >
           <Suspense fallback={null}>
-            <SidebarContent collapsed={collapsed} />
+            <SidebarContent
+              collapsed={collapsed}
+              onNewRecording={() => setNewRecordingOpen(true)}
+            />
           </Suspense>
         </aside>
 
@@ -28,7 +33,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <SheetContent side="left" className="w-[248px] p-4">
             <SheetTitle className="sr-only">Navigation</SheetTitle>
             <Suspense fallback={null}>
-              <SidebarContent collapsed={false} onNavigate={() => setMobileNavOpen(false)} />
+              <SidebarContent
+                collapsed={false}
+                onNavigate={() => setMobileNavOpen(false)}
+                onNewRecording={() => setNewRecordingOpen(true)}
+              />
             </Suspense>
           </SheetContent>
         </Sheet>
@@ -43,6 +52,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </main>
       </div>
+
+      <NewRecordingDialog open={newRecordingOpen} onOpenChange={setNewRecordingOpen} />
     </div>
   );
 }
