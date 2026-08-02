@@ -20,6 +20,15 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Codebase map
+
+`graphify-out/` holds a generated knowledge graph of this repo ([graphify](https://graphify.com/)) —
+`GRAPH_REPORT.md` for a human-readable architecture overview, `graph.json` for the queryable graph.
+It's committed so it's available on clone, and a git hook (`.husky/post-commit`) rebuilds it in the
+background after every commit — no manual regeneration needed. Claude Code is instructed (see
+`CLAUDE.md` / `AGENTS.md`) to query it instead of grepping the repo for architecture questions. To
+rebuild by hand: `graphify update .` (requires `uv tool install graphifyy` — no API key, AST-only).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
