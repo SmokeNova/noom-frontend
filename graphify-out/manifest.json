@@ -433,5 +433,60 @@
     "mtime": 1785279577.6013527,
     "ast_hash": "ee17fd1c97c735e9f3564e3f5251f125",
     "semantic_hash": "ee17fd1c97c735e9f3564e3f5251f125"
+  },
+  ".husky/post-checkout": {
+    "mtime": 1785664757.5353992,
+    "ast_hash": "f2d38a688394f5c64dacd5062cde68c0",
+    "semantic_hash": ""
+  },
+  ".husky/post-commit": {
+    "mtime": 1785664757.5353992,
+    "ast_hash": "17acadded011a0304c8a45cda1253104",
+    "semantic_hash": ""
+  },
+  ".github/workflows/pr-build.yml": {
+    "mtime": 1785513642.573285,
+    "ast_hash": "a28afb2a713b826203abe5acb2dfad72",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1785513651.2651,
+    "ast_hash": "001db24aeec7737510c5fd93964eb41b",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1785663690.6619866,
+    "ast_hash": "b0517ee048d45b5cd5463430230eb52f",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1785664841.208686,
+    "ast_hash": "c51cbf04cd07427f98d9c3c7c7157c69",
+    "semantic_hash": ""
+  },
+  "public/file.svg": {
+    "mtime": 1785279576.395823,
+    "ast_hash": "d09f95206c3fa0bb9bd9fefabfd0ea71",
+    "semantic_hash": ""
+  },
+  "public/globe.svg": {
+    "mtime": 1785279576.4611216,
+    "ast_hash": "2aaafa6a49b6563925fe440891e32717",
+    "semantic_hash": ""
+  },
+  "public/next.svg": {
+    "mtime": 1785279576.531418,
+    "ast_hash": "8e061864f388b47f33a1c3780831193e",
+    "semantic_hash": ""
+  },
+  "public/vercel.svg": {
+    "mtime": 1785279576.585915,
+    "ast_hash": "c0af2f507b369b085b35ef4bbe3bcf1e",
+    "semantic_hash": ""
+  },
+  "public/window.svg": {
+    "mtime": 1785279576.6480117,
+    "ast_hash": "a2760511c65806022ad20adf74370ff3",
+    "semantic_hash": ""
   }
 }

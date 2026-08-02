@@ -1,15 +1,16 @@
-# Graph Report - .  (2026-08-02)
+# Graph Report - noom-frontend  (2026-08-02)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 92 files · ~23,196 words
+- Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 442 nodes · 915 edges · 24 communities (18 shown, 6 thin omitted)
+- 458 nodes · 927 edges · 30 communities (22 shown, 8 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cefacee3`
+- Built from commit: `3950b6da`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -25,7 +26,7 @@
 - cn
 - sidebar-content.tsx
 - components.json
-- app/layout.tsx
+- dialog.tsx
 - dropdown-menu.tsx
 - sheet.tsx
 - avatar.tsx
@@ -37,6 +38,12 @@
 - pre-commit
 - next.config.ts
 - postcss.config.mjs
+- tabs.tsx
+- post-commit
+- README.md
+- post-checkout
+- radio-group.tsx
+- CLAUDE.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 121 edges
@@ -65,31 +72,31 @@
 ## Import Cycles
 - None detected.
 
-## Communities (24 total, 6 thin omitted)
+## Communities (30 total, 8 thin omitted)
 
 ### Community 0 - "record/page.tsx"
-Cohesion: 0.07
-Nodes (44): RecordLayout(), RecordLivePage(), QUALITIES, RecordSetupPage(), SOURCES, formatBytes(), RecordProcessingPage(), CaptureError (+36 more)
+Cohesion: 0.06
+Nodes (50): RecordLayout(), BUBBLE_DOM_SIZE, BUBBLE_SIZE_ORDER, clamp(), clampToFrame(), RecordLivePage(), SURFACE_LABEL, QUALITIES (+42 more)
 
 ### Community 1 - "mock-data.ts"
-Cohesion: 0.13
-Nodes (30): generateMetadata(), OwnerVideoPage(), generateMetadata(), PublicVideoPage(), Tabs(), TabsContent(), TabsList(), tabsListVariants (+22 more)
+Cohesion: 0.15
+Nodes (26): generateMetadata(), OwnerVideoPage(), generateMetadata(), PublicVideoPage(), ChaptersList(), isActive(), CommentsSection(), OwnerVideoView() (+18 more)
 
 ### Community 2 - "utils.ts"
-Cohesion: 0.09
-Nodes (26): OnboardingProfilePage(), ROLES, OnboardingWorkspacePage(), PRIVACY_OPTIONS, BUBBLE_DOM_SIZE, BUBBLE_SIZE_ORDER, clamp(), clampToFrame() (+18 more)
+Cohesion: 0.16
+Nodes (18): OnboardingProfilePage(), ROLES, OnboardingWorkspacePage(), PRIVACY_OPTIONS, PrimaryColorSwatches(), ThemeToggle(), Topbar(), useBreadcrumb() (+10 more)
 
 ### Community 3 - "devDependencies"
 Cohesion: 0.06
 Nodes (32): @commitlint/cli, @commitlint/config-conventional, eslint, eslint-config-next, husky, devDependencies, @commitlint/cli, @commitlint/config-conventional (+24 more)
 
 ### Community 4 - "settings/page.tsx"
-Cohesion: 0.11
-Nodes (21): SettingsPage(), THEME_TILES, TOGGLES, OnboardingConnectAiPage(), PERKS, PrimaryColorSwatches(), ThemeToggle(), Topbar() (+13 more)
+Cohesion: 0.08
+Nodes (25): SettingsPage(), THEME_TILES, TOGGLES, jetbrainsMono, metadata, plusJakartaSans, OnboardingConnectAiPage(), PERKS (+17 more)
 
 ### Community 5 - "library-view.tsx"
-Cohesion: 0.13
-Nodes (20): generateMetadata(), LibraryFolderPage(), metadata, EmptyState(), LibraryControls(), LibraryView(), PrivacyBadge(), STYLES (+12 more)
+Cohesion: 0.14
+Nodes (18): generateMetadata(), LibraryFolderPage(), metadata, EmptyState(), LibraryControls(), LibraryView(), PrivacyBadge(), STYLES (+10 more)
 
 ### Community 6 - "compilerOptions"
 Cohesion: 0.07
@@ -100,8 +107,8 @@ Cohesion: 0.07
 Nodes (27): @base-ui/react, class-variance-authority, clsx, fix-webm-duration, lucide-react, next, next-themes, dependencies (+19 more)
 
 ### Community 8 - "cn"
-Cohesion: 0.14
-Nodes (18): Input(), Label(), RadioGroup(), RadioGroupItem(), ScrollArea(), ScrollBar(), SelectContent(), SelectGroup() (+10 more)
+Cohesion: 0.16
+Nodes (16): Input(), Label(), ScrollArea(), ScrollBar(), SelectContent(), SelectGroup(), SelectItem(), SelectLabel() (+8 more)
 
 ### Community 9 - "sidebar-content.tsx"
 Cohesion: 0.15
@@ -111,9 +118,9 @@ Nodes (12): metadata, FEATURES, NAV_ITEMS, SidebarContent(), BrandMark(), BrandW
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 11 - "app/layout.tsx"
-Cohesion: 0.16
-Nodes (11): jetbrainsMono, metadata, plusJakartaSans, PrimaryColorProvider(), ThemeProvider(), TooltipContent(), TooltipProvider(), contrastForeground() (+3 more)
+### Community 11 - "dialog.tsx"
+Cohesion: 0.17
+Nodes (10): Dialog(), DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogOverlay(), DialogTitle(), DeleteDialog() (+2 more)
 
 ### Community 12 - "dropdown-menu.tsx"
 Cohesion: 0.12
@@ -135,25 +142,41 @@ Nodes (4): PopoverContent(), PopoverDescription(), PopoverHeader(), PopoverTitle
 Cohesion: 0.33
 Nodes (5): Progress(), ProgressIndicator(), ProgressLabel(), ProgressTrack(), ProgressValue()
 
+### Community 24 - "tabs.tsx"
+Cohesion: 0.40
+Nodes (5): Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger()
+
+### Community 25 - "post-commit"
+Cohesion: 0.40
+Nodes (4): post-commit script, GRAPHIFY_CHANGED, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
+
+### Community 26 - "README.md"
+Cohesion: 0.40
+Nodes (4): Codebase map, Deploy on Vercel, Getting Started, Learn More
+
+### Community 27 - "post-checkout"
+Cohesion: 0.50
+Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
+
 ## Knowledge Gaps
-- **113 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+108 more)
+- **118 isolated node(s):** `graphify`, `Getting Started`, `Codebase map`, `Learn More`, `Deploy on Vercel` (+113 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `record/page.tsx`, `mock-data.ts`, `utils.ts`, `settings/page.tsx`, `library-view.tsx`, `sidebar-content.tsx`, `app/layout.tsx`, `dropdown-menu.tsx`, `sheet.tsx`, `avatar.tsx`, `popover.tsx`, `progress.tsx`, `badge.tsx`?**
-  _High betweenness centrality (0.280) - this node is a cross-community bridge._
-- **Why does `Button()` connect `utils.ts` to `record/page.tsx`, `mock-data.ts`, `settings/page.tsx`, `library-view.tsx`, `cn`, `sidebar-content.tsx`, `sheet.tsx`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
-- **Why does `useThemeStore` connect `settings/page.tsx` to `app/layout.tsx`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **What connects `$schema`, `style`, `rsc` to the rest of the system?**
-  _113 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `cn()` connect `cn` to `record/page.tsx`, `mock-data.ts`, `utils.ts`, `settings/page.tsx`, `library-view.tsx`, `sidebar-content.tsx`, `dialog.tsx`, `dropdown-menu.tsx`, `sheet.tsx`, `avatar.tsx`, `popover.tsx`, `progress.tsx`, `badge.tsx`, `tabs.tsx`, `radio-group.tsx`?**
+  _High betweenness centrality (0.261) - this node is a cross-community bridge._
+- **Why does `Button()` connect `utils.ts` to `record/page.tsx`, `mock-data.ts`, `settings/page.tsx`, `library-view.tsx`, `cn`, `sidebar-content.tsx`, `dialog.tsx`, `sheet.tsx`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+- **Why does `useThemeStore` connect `settings/page.tsx` to `utils.ts`?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **What connects `graphify`, `Getting Started`, `Codebase map` to the rest of the system?**
+  _118 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `record/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07003367003367003 - nodes in this community are weakly interconnected._
-- **Should `mock-data.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12692307692307692 - nodes in this community are weakly interconnected._
-- **Should `utils.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09487179487179487 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06246799795186892 - nodes in this community are weakly interconnected._
+- **Should `devDependencies` be split into smaller, more focused modules?**
+  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
+- **Should `settings/page.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.0782051282051282 - nodes in this community are weakly interconnected._
