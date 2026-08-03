@@ -1,16 +1,16 @@
 # Graph Report - noom-frontend  (2026-08-03)
 
 ## Corpus Check
-- 110 files · ~28,084 words
+- 110 files · ~28,192 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 546 nodes · 1098 edges · 30 communities (21 shown, 9 thin omitted)
+- 546 nodes · 1097 edges · 27 communities (19 shown, 8 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d03487f6`
+- Built from commit: `57f091db`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,17 +19,16 @@
 - mock-data.ts
 - sign-in-form.tsx
 - devDependencies
-- utils.ts
+- button.tsx
 - library-view.tsx
 - compilerOptions
 - dependencies
 - cn
 - dialog.tsx
 - components.json
-- dropdown-menu.tsx
+- route.ts
 - routes.ts
-- sidebar-content.tsx
-- settings/page.tsx
+- app/layout.tsx
 - { signIn, signUp, signOut }
 - AGENTS.md
 - app-shell.tsx
@@ -38,11 +37,9 @@
 - pre-commit
 - next.config.ts
 - postcss.config.mjs
-- popover.tsx
 - post-commit
 - Noom — web app
 - post-checkout
-- badge.tsx
 - CLAUDE.md
 
 ## God Nodes (most connected - your core abstractions)
@@ -64,35 +61,35 @@
   src/components/ui/dialog.tsx → src/lib/utils.ts
 - `DialogFooter()` --calls--> `cn()`  [EXTRACTED]
   src/components/ui/dialog.tsx → src/lib/utils.ts
-- `DropdownMenuContent()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
-- `DropdownMenuLabel()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
+- `SelectGroup()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/select.tsx → src/lib/utils.ts
+- `SelectLabel()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/select.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (30 total, 9 thin omitted)
+## Communities (27 total, 8 thin omitted)
 
 ### Community 0 - "new-recording-dialog.tsx"
 Cohesion: 0.07
-Nodes (41): dynamic, RecordLivePage(), SURFACE_LABEL, NewRecordingDialog(), QUALITIES, SOURCES, RecordShell(), SelectContent() (+33 more)
+Nodes (43): dynamic, RecordLivePage(), SURFACE_LABEL, formatBytes(), RecordProcessingPage(), NewRecordingDialog(), QUALITIES, SOURCES (+35 more)
 
 ### Community 1 - "mock-data.ts"
-Cohesion: 0.11
-Nodes (34): generateMetadata(), OwnerVideoPage(), generateMetadata(), PublicVideoPage(), PrivacyBadge(), STYLES, VideoThumb(), Tabs() (+26 more)
+Cohesion: 0.13
+Nodes (29): generateMetadata(), OwnerVideoPage(), generateMetadata(), PublicVideoPage(), PrivacyBadge(), STYLES, VideoThumb(), ChaptersList() (+21 more)
 
 ### Community 2 - "sign-in-form.tsx"
-Cohesion: 0.11
-Nodes (19): metadata, metadata, AuthScreen(), SignInForm(), SignUpForm(), FormError(), authClient, AuthClientError (+11 more)
+Cohesion: 0.09
+Nodes (21): metadata, metadata, AuthScreen(), SignInForm(), SignUpForm(), TextField, TextFieldProps, Input() (+13 more)
 
 ### Community 3 - "devDependencies"
 Cohesion: 0.06
 Nodes (32): @commitlint/cli, @commitlint/config-conventional, eslint, eslint-config-next, husky, devDependencies, @commitlint/cli, @commitlint/config-conventional (+24 more)
 
-### Community 4 - "utils.ts"
-Cohesion: 0.10
-Nodes (29): OnboardingConnectAiPage(), PERKS, OnboardingProfilePage(), ROLES, OnboardingWorkspacePage(), PRIVACY_OPTIONS, formatBytes(), RecordProcessingPage() (+21 more)
+### Community 4 - "button.tsx"
+Cohesion: 0.08
+Nodes (34): SettingsPage(), THEME_TILES, TOGGLES, PERKS, OnboardingProfilePage(), ROLES, OnboardingWorkspacePage(), PRIVACY_OPTIONS (+26 more)
 
 ### Community 5 - "library-view.tsx"
 Cohesion: 0.18
@@ -107,8 +104,8 @@ Cohesion: 0.05
 Nodes (37): @base-ui/react, better-auth, class-variance-authority, clsx, fix-webm-duration, @hookform/resolvers, lucide-react, next (+29 more)
 
 ### Community 8 - "cn"
-Cohesion: 0.14
-Nodes (18): Avatar(), AvatarBadge(), AvatarFallback(), AvatarGroup(), AvatarGroupCount(), AvatarImage(), Progress(), ProgressIndicator() (+10 more)
+Cohesion: 0.05
+Nodes (45): FEATURES, BrandMark(), BrandWordmark(), PILLS, ProductShowcase(), Avatar(), AvatarBadge(), AvatarFallback() (+37 more)
 
 ### Community 9 - "dialog.tsx"
 Cohesion: 0.17
@@ -118,29 +115,21 @@ Nodes (10): Dialog(), DialogContent(), DialogDescription(), DialogFooter(), Dial
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 11 - "dropdown-menu.tsx"
-Cohesion: 0.12
-Nodes (9): DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel(), DropdownMenuRadioItem(), DropdownMenuSeparator(), DropdownMenuShortcut(), DropdownMenuSubContent() (+1 more)
+### Community 11 - "route.ts"
+Cohesion: 0.18
+Nodes (12): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+4 more)
 
 ### Community 12 - "routes.ts"
-Cohesion: 0.07
-Nodes (40): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+32 more)
+Cohesion: 0.09
+Nodes (29): completeOnboarding(), CompleteOnboardingResult, dynamic, OnboardingDefaults, OnboardingDefaultsContext, OnboardingDefaultsProvider(), suggestWorkspaceName(), OnboardingProgress() (+21 more)
 
-### Community 13 - "sidebar-content.tsx"
-Cohesion: 0.13
-Nodes (16): dynamic, FEATURES, NAV_ITEMS, SidebarContent(), BrandMark(), BrandWordmark(), PILLS, ProductShowcase() (+8 more)
-
-### Community 14 - "settings/page.tsx"
-Cohesion: 0.08
-Nodes (23): SettingsPage(), THEME_TILES, TOGGLES, jetbrainsMono, metadata, plusJakartaSans, PrimaryColorProvider(), ThemeProvider() (+15 more)
+### Community 14 - "app/layout.tsx"
+Cohesion: 0.16
+Nodes (11): jetbrainsMono, metadata, plusJakartaSans, PrimaryColorProvider(), ThemeProvider(), TooltipContent(), TooltipProvider(), contrastForeground() (+3 more)
 
 ### Community 17 - "app-shell.tsx"
-Cohesion: 0.21
-Nodes (7): Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay(), SheetTitle()
-
-### Community 24 - "popover.tsx"
-Cohesion: 0.29
-Nodes (4): PopoverContent(), PopoverDescription(), PopoverHeader(), PopoverTitle()
+Cohesion: 0.11
+Nodes (17): dynamic, AppShell(), NAV_ITEMS, SidebarContent(), Sheet(), SheetContent(), SheetDescription(), SheetFooter() (+9 more)
 
 ### Community 25 - "post-commit"
 Cohesion: 0.40
@@ -155,24 +144,24 @@ Cohesion: 0.50
 Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
 ## Knowledge Gaps
-- **148 isolated node(s):** `dynamic`, `dynamic`, `dynamic`, `Environment`, `Routes` (+143 more)
+- **148 isolated node(s):** `PERKS`, `dynamic`, `dynamic`, `dynamic`, `Environment` (+143 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `new-recording-dialog.tsx`, `mock-data.ts`, `utils.ts`, `library-view.tsx`, `dialog.tsx`, `dropdown-menu.tsx`, `sidebar-content.tsx`, `settings/page.tsx`, `app-shell.tsx`, `popover.tsx`, `badge.tsx`?**
+- **Why does `cn()` connect `cn` to `new-recording-dialog.tsx`, `mock-data.ts`, `sign-in-form.tsx`, `button.tsx`, `library-view.tsx`, `dialog.tsx`, `routes.ts`, `app/layout.tsx`, `app-shell.tsx`?**
   _High betweenness centrality (0.205) - this node is a cross-community bridge._
-- **Why does `Button()` connect `utils.ts` to `new-recording-dialog.tsx`, `mock-data.ts`, `sign-in-form.tsx`, `library-view.tsx`, `cn`, `dialog.tsx`, `sidebar-content.tsx`, `settings/page.tsx`, `app-shell.tsx`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
-- **What connects `dynamic`, `dynamic`, `dynamic` to the rest of the system?**
+- **Why does `Button()` connect `button.tsx` to `new-recording-dialog.tsx`, `mock-data.ts`, `sign-in-form.tsx`, `library-view.tsx`, `cn`, `dialog.tsx`, `app-shell.tsx`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `serverEnv` connect `route.ts` to `routes.ts`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+- **What connects `PERKS`, `dynamic`, `dynamic` to the rest of the system?**
   _148 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `new-recording-dialog.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07088989441930618 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06868686868686869 - nodes in this community are weakly interconnected._
 - **Should `mock-data.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11054421768707483 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13178294573643412 - nodes in this community are weakly interconnected._
 - **Should `sign-in-form.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.10591133004926108 - nodes in this community are weakly interconnected._
-- **Should `devDependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09475806451612903 - nodes in this community are weakly interconnected._
