@@ -45,8 +45,8 @@
     "semantic_hash": "239f3ebf717465dc636818a1a619398d"
   },
   "src/app/(app)/layout.tsx": {
-    "mtime": 1785682022.9639816,
-    "ast_hash": "26f1fb2c028037ac0dddf0ba9a7edbaf",
+    "mtime": 1785743654.591316,
+    "ast_hash": "bbe31dcfe8713a8a54e53d5a12dbc51c",
     "semantic_hash": ""
   },
   "src/app/(app)/library/[videoId]/page.tsx": {
@@ -85,8 +85,8 @@
     "semantic_hash": ""
   },
   "src/app/onboarding/layout.tsx": {
-    "mtime": 1785682089.3060205,
-    "ast_hash": "d56469bdba25e413cc0559c6594b27ec",
+    "mtime": 1785743683.1837327,
+    "ast_hash": "1e2776ae912f3a6d77f8d2311c327ed2",
     "semantic_hash": ""
   },
   "src/app/onboarding/profile/page.tsx": {
@@ -105,8 +105,8 @@
     "semantic_hash": ""
   },
   "src/app/record/layout.tsx": {
-    "mtime": 1785682040.3540876,
-    "ast_hash": "694b39a5919016490dacc132ec9ff61a",
+    "mtime": 1785743672.592662,
+    "ast_hash": "bc6c1ddb98bad831d7dd932b4dfe74f9",
     "semantic_hash": ""
   },
   "src/app/record/page.tsx": {
@@ -535,8 +535,8 @@
     "semantic_hash": ""
   },
   "src/lib/api/server.ts": {
-    "mtime": 1785681698.6139467,
-    "ast_hash": "154849d80d61978f5574da8105ecaf13",
+    "mtime": 1785743638.290891,
+    "ast_hash": "a049fd1e1d6ab84ffc3c5f03ffd4f8d2",
     "semantic_hash": ""
   },
   "src/lib/auth/app-user.ts": {
