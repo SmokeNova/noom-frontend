@@ -7,26 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/app-shell/theme-toggle";
 import { PrimaryColorSwatches } from "@/components/app-shell/primary-color-swatches";
-import { getFolderById, getVideoById } from "@/lib/mock-data";
 
+/**
+ * The crumb no longer names the video.
+ *
+ * It used to look the title up in the mock array, which a client component can
+ * do only because the whole library was a module-level constant. With real
+ * videos that would mean either a fetch from the browser for a string the page
+ * below already renders as an `<h1>`, or threading the title up through the
+ * layout. Neither is worth it — the page's own heading is the title, and this
+ * is a breadcrumb.
+ */
 function useBreadcrumb() {
   const pathname = usePathname();
 
   if (pathname === "/settings") return "Settings";
-  if (pathname === "/library") return "Library";
-
-  const folderMatch = pathname.match(/^\/library\/f\/([^/]+)/);
-  if (folderMatch) {
-    const folder = getFolderById(folderMatch[1]);
-    return folder ? `Library / ${folder.name}` : "Library";
-  }
-
-  const videoMatch = pathname.match(/^\/library\/([^/]+)/);
-  if (videoMatch) {
-    const video = getVideoById(videoMatch[1]);
-    return video ? `Library / ${video.title}` : "Library";
-  }
-
+  if (pathname.startsWith("/library/")) return "Library / Video";
   return "Library";
 }
 

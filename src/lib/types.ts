@@ -5,6 +5,14 @@ export interface Folder {
   name: string;
 }
 
+export type VideoStatus =
+  | "draft"
+  | "uploading"
+  | "processing"
+  | "ready"
+  | "failed"
+  | "deleted";
+
 export interface Video {
   id: string;
   slug: string;
@@ -17,6 +25,19 @@ export interface Video {
   privacy: VideoPrivacy;
   folderId: string;
   summary: string;
+
+  /**
+   * Presigned GET for the poster frame, or null while one is missing — a
+   * recording whose upload failed before the poster, or one uploaded from a
+   * browser that could not decode a frame. The thumbnail component falls back
+   * to the placeholder treatment, so null is a supported state rather than a
+   * broken image.
+   */
+  thumbnailUrl?: string | null;
+  /** Only `ready` videos can be played. The library badges the rest. */
+  status?: VideoStatus;
+  sizeBytes?: number;
+  mimeType?: string;
 }
 
 export interface TranscriptLine {

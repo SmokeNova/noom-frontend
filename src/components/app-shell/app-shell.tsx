@@ -5,16 +5,26 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SidebarContent } from "@/components/app-shell/sidebar-content";
 import { Topbar } from "@/components/app-shell/topbar";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
+import { RecoveryPrompt } from "@/components/recorder/recovery-prompt";
 import type { AppUser } from "@/lib/auth/app-user";
+import type { LibrarySummary } from "@/lib/library-summary";
 import { cn } from "@/lib/utils";
 
 /**
- * `user` is resolved in the layout above and passed down rather than fetched
- * here: this is a Client Component, so reaching for the session from inside it
- * would mean an authenticated request from the browser to render a name that
- * the server already had.
+ * `user` and `summary` are both resolved in the layout above and passed down
+ * rather than fetched here: this is a Client Component, so reaching for the
+ * session from inside it would mean an authenticated request from the browser
+ * to render a name and a quota bar the server already had.
  */
-export function AppShell({ user, children }: { user: AppUser; children: React.ReactNode }) {
+export function AppShell({
+  user,
+  summary,
+  children,
+}: {
+  user: AppUser;
+  summary: LibrarySummary;
+  children: React.ReactNode;
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [newRecordingOpen, setNewRecordingOpen] = useState(false);
@@ -31,6 +41,7 @@ export function AppShell({ user, children }: { user: AppUser; children: React.Re
           <Suspense fallback={null}>
             <SidebarContent
               user={user}
+              summary={summary}
               collapsed={collapsed}
               onNewRecording={() => setNewRecordingOpen(true)}
             />
@@ -43,6 +54,7 @@ export function AppShell({ user, children }: { user: AppUser; children: React.Re
             <Suspense fallback={null}>
               <SidebarContent
                 user={user}
+                summary={summary}
                 collapsed={false}
                 onNavigate={() => setMobileNavOpen(false)}
                 onNewRecording={() => setNewRecordingOpen(true)}
@@ -63,6 +75,12 @@ export function AppShell({ user, children }: { user: AppUser; children: React.Re
       </div>
 
       <NewRecordingDialog open={newRecordingOpen} onOpenChange={setNewRecordingOpen} />
+      {/*
+        Mounted at the shell so it runs once on arrival anywhere in the app, and
+        not on `/record*` — offering to recover a recording while one is being
+        made would be absurd.
+      */}
+      <RecoveryPrompt />
     </div>
   );
 }

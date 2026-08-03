@@ -107,7 +107,12 @@ export function OwnerVideoView({
       </div>
 
       <ShareDialog video={video} open={shareOpen} onOpenChange={setShareOpen} />
-      <DeleteDialog videoTitle={video.title} open={deleteOpen} onOpenChange={setDeleteOpen} />
+      <DeleteDialog
+        videoId={video.id}
+        videoTitle={video.title}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
     </div>
   );
 }
