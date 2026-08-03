@@ -28,6 +28,7 @@ export default function RecordProcessingPage() {
   const router = useRouter();
   const recordedBlob = useRecorderStore((s) => s.recordedBlob);
   const recordedDurationMs = useRecorderStore((s) => s.recordedDurationMs);
+  const recordedMimeType = useRecorderStore((s) => s.recordedMimeType);
   const draftTitle = useRecorderStore((s) => s.draftTitle);
   const setDraftTitle = useRecorderStore((s) => s.setDraftTitle);
 
@@ -54,9 +55,21 @@ export default function RecordProcessingPage() {
     if (!useRecorderStore.getState().recordedBlob) router.replace("/library");
   }, [router]);
 
+  /**
+   * What the preview and the download are actually made of.
+   *
+   * Both are live while finalizing, when they are still the *raw* capture — so
+   * this falls back to the recorder's own type rather than to a `video/webm`
+   * literal. Safari records MP4, and hard-coding WebM there labels the format
+   * row wrong and downloads correct bytes under a `.webm` name that some players
+   * then refuse to open.
+   */
+  const effectiveMimeType = finalized?.mimeType ?? recordedMimeType ?? "video/webm";
+  const isMp4 = effectiveMimeType.includes("mp4");
+
   function handleDownload() {
     if (!previewUrl) return;
-    const ext = (finalized?.mimeType ?? "video/webm").includes("mp4") ? "mp4" : "webm";
+    const ext = isMp4 ? "mp4" : "webm";
     const a = document.createElement("a");
     a.href = previewUrl;
     a.download = `${(draftTitle || "recording").trim() || "recording"}.${ext}`;
@@ -120,7 +133,7 @@ export default function RecordProcessingPage() {
           <span>·</span>
           <span>{formatBytes(sizeBytes)}</span>
           <span>·</span>
-          <span>{(finalized?.mimeType ?? "").includes("mp4") ? "MP4" : "WebM"}</span>
+          <span>{isMp4 ? "MP4" : "WebM"}</span>
         </div>
 
         {(busy || phase === "uploaded") && (

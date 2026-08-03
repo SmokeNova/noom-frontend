@@ -31,7 +31,14 @@ export function DeleteDialog({
      * do, and which is what keeps the sidebar's quota meter from going on
      * claiming a video that has just been deleted.
      */
-    const result = await deleteVideoAction(videoId);
+    // A Server Action is still a network call, and one that rejects — offline,
+    // a 500 from the action itself, a deploy mid-click — would otherwise throw
+    // straight out of this handler, leaving the dialog stuck on "Deleting…"
+    // with no way back and nothing on screen to explain it.
+    const result = await deleteVideoAction(videoId).catch(() => ({
+      ok: false as const,
+      message: "Couldn't delete that video. Please try again.",
+    }));
 
     if (!result.ok) {
       setError(result.message);
