@@ -1,0 +1,90 @@
+import "server-only";
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { apiFetch } from "@/lib/api/server";
+import { ONBOARDING_START, SIGNED_IN_HOME, SIGN_IN_PATH } from "@/lib/auth/routes";
+
+/**
+ * The data access layer for "who is signed in".
+ *
+ * Everything that gates a route goes through here rather than through
+ * `proxy.ts`. The proxy sees a cookie and nothing more; only the API can say
+ * whether that cookie is a live session, so the proxy's redirect is an
+ * optimisation and *this* is the check. Next.js recommends exactly this split,
+ * and it is the reason a stolen-then-revoked cookie cannot open `/library`.
+ */
+
+/** The `GET /me` payload. Mirrors `MeResponse` in the API's `users.service.ts`. */
+export interface Me {
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    image: string | null;
+    emailVerified: boolean;
+  };
+  profile: {
+    displayName: string | null;
+    avatarUrl: string | null;
+    role: string | null;
+    workspaceName: string | null;
+    defaultVisibility: "private" | "link" | "restricted";
+  };
+  onboarding: {
+    completed: boolean;
+    completedAt: string | null;
+  };
+  usage: {
+    videoCount: number;
+    maxVideos: number;
+    storageBytes: number;
+    maxStorageBytes: number;
+  };
+  uploadsEnabled: boolean;
+}
+
+/**
+ * `cache()` memoizes this for the duration of one server render, so a layout
+ * and the page inside it asking "who am I" is one request to the API, not two.
+ * It is per-request by construction — there is no cross-user cache here to get
+ * wrong.
+ */
+export const getMe = cache(async (): Promise<Me | null> => {
+  const response = await apiFetch("/me");
+
+  // 401 is an ordinary answer: signed out, or a cookie the API no longer honours.
+  if (response.status === 401) return null;
+
+  if (!response.ok) {
+    throw new Error(`GET /me failed with ${response.status}`);
+  }
+
+  return (await response.json()) as Me;
+});
+
+/** For protected routes. Sends anyone without a live session to sign in. */
+export async function requireUser(): Promise<Me> {
+  const me = await getMe();
+  if (!me) redirect(SIGN_IN_PATH);
+  return me;
+}
+
+/**
+ * For the app proper. Onboarding is the only protected area a user who has not
+ * finished it may see, so this is where "you still owe us three answers" turns
+ * into a redirect — and, more to the point, where having finished stops sending
+ * them back. That state lives in Postgres, not in a client store, which is what
+ * makes it survive a new browser.
+ */
+export async function requireOnboardedUser(): Promise<Me> {
+  const me = await requireUser();
+  if (!me.onboarding.completed) redirect(ONBOARDING_START);
+  return me;
+}
+
+/** For `/onboarding/*`: signed in, and not already done. */
+export async function requireOnboardingUser(): Promise<Me> {
+  const me = await requireUser();
+  if (me.onboarding.completed) redirect(SIGNED_IN_HOME);
+  return me;
+}

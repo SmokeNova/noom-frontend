@@ -36,9 +36,14 @@ export default function LandingPage() {
           <BrandMark size={30} />
           <BrandWordmark />
         </Link>
-        <Button variant="outline" nativeButton={false} render={<Link href="/login" />}>
-          Sign in
-        </Button>
+        <div className="flex items-center gap-2.5">
+          <Button variant="ghost" nativeButton={false} render={<Link href="/login" />}>
+            Sign in
+          </Button>
+          <Button nativeButton={false} render={<Link href="/signup" />}>
+            Get started
+          </Button>
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col">
@@ -53,7 +58,7 @@ export default function LandingPage() {
               Screen recordings with instant transcripts and chapters. No meeting required.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button size="xl" nativeButton={false} render={<Link href="/login" />}>
+              <Button size="xl" nativeButton={false} render={<Link href="/signup" />}>
                 Get started free
               </Button>
               <span className="text-[12.5px] text-muted-foreground">

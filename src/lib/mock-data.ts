@@ -1,18 +1,15 @@
-import type {
-  Chapter,
-  Comment,
-  CurrentUser,
-  Folder,
-  TranscriptLine,
-  Video,
-} from "./types";
+import type { Chapter, Comment, Folder, TranscriptLine, Video } from "./types";
 
-export const CURRENT_USER: CurrentUser = {
-  name: "Maya Kern",
-  email: "maya@acme.co",
-  initials: "MK",
-  role: "Founder",
-};
+/**
+ * The person attached to a mock video or comment: the owner shown on the public
+ * watch page, and the author of an optimistically posted comment.
+ *
+ * Deliberately **not** the signed-in user — that comes from the session now
+ * (`toAppUser` in `lib/auth/app-user.ts`). This is placeholder data for two
+ * features that are not real yet, and both call sites go real when videos
+ * (Phase 2) and comments (Phase 5) do.
+ */
+export const MOCK_AUTHOR = { name: "Maya Kern", initials: "MK" };
 
 export const FOLDERS: Folder[] = [
   { id: "product", name: "Product" },

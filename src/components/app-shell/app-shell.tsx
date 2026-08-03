@@ -5,9 +5,16 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { SidebarContent } from "@/components/app-shell/sidebar-content";
 import { Topbar } from "@/components/app-shell/topbar";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
+import type { AppUser } from "@/lib/auth/app-user";
 import { cn } from "@/lib/utils";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+/**
+ * `user` is resolved in the layout above and passed down rather than fetched
+ * here: this is a Client Component, so reaching for the session from inside it
+ * would mean an authenticated request from the browser to render a name that
+ * the server already had.
+ */
+export function AppShell({ user, children }: { user: AppUser; children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [newRecordingOpen, setNewRecordingOpen] = useState(false);
@@ -23,6 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <Suspense fallback={null}>
             <SidebarContent
+              user={user}
               collapsed={collapsed}
               onNewRecording={() => setNewRecordingOpen(true)}
             />
@@ -34,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SheetTitle className="sr-only">Navigation</SheetTitle>
             <Suspense fallback={null}>
               <SidebarContent
+                user={user}
                 collapsed={false}
                 onNavigate={() => setMobileNavOpen(false)}
                 onNewRecording={() => setNewRecordingOpen(true)}

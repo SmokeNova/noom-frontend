@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { ChaptersList } from "./chapters-list";
 import { TranscriptList } from "./transcript-list";
-import { CURRENT_USER } from "@/lib/mock-data";
+import { MOCK_AUTHOR } from "@/lib/mock-data";
 import type { Chapter, TranscriptLine, Video } from "@/lib/types";
 
 export function PublicVideoView({
@@ -66,9 +66,9 @@ export function PublicVideoView({
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-[11.5px] font-extrabold">
-                    {CURRENT_USER.initials}
+                    {MOCK_AUTHOR.initials}
                   </div>
-                  <span className="text-sm font-bold">{CURRENT_USER.name}</span>
+                  <span className="text-sm font-bold">{MOCK_AUTHOR.name}</span>
                 </div>
                 <span className="font-mono text-[12.5px] text-muted-foreground">
                   {video.createdAtLabel} · {video.durationLabel}
