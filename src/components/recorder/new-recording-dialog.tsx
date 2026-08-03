@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { AppWindow, Globe, Mic, MicOff, Monitor } from "lucide-react";
 import {
   Dialog,
@@ -83,7 +82,6 @@ export function NewRecordingDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const router = useRouter();
   const mounted = useIsClient();
   const micOnByDefault = useRecordingDefaultsStore((s) => s.micOn);
 
@@ -194,11 +192,15 @@ export function NewRecordingDialog({
       s.setResolvedSource(resolvedSurface);
       s.setGotSystemAudio(gotSystemAudio);
       // Close without handleOpenChange: the mic stream is the recording's, not the
-      // dialog's, from here on. Clearing `starting` in the same batch means a dialog that
-      // outlives the navigation (nothing forces it to unmount) reopens ready to go.
+      // dialog's, from here on.
       setStarting(false);
       onOpenChange(false);
-      router.push("/record");
+      /**
+       * No navigation. Setting `displayStream` is what starts the take — the
+       * banner in the root layout is watching for it — and the user stays on
+       * whatever page they pressed the button from, which is usually the one
+       * they are about to record.
+       */
     } catch (err) {
       setErrorMessage(
         err instanceof CaptureError && err.kind === "cancelled"

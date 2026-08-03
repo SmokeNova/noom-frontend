@@ -34,6 +34,12 @@ export interface Video {
    * broken image.
    */
   thumbnailUrl?: string | null;
+  /**
+   * Presigned GET for the recording itself. Null across the library — it is
+   * signed only by the single-video read, where playback is about to happen —
+   * and null for anything not `ready`, which has no assembled object behind it.
+   */
+  playbackUrl?: string | null;
   /** Only `ready` videos can be played. The library badges the rest. */
   status?: VideoStatus;
   sizeBytes?: number;

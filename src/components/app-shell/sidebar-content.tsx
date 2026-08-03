@@ -41,10 +41,11 @@ export function SidebarContent({
 
   const showLabel = !collapsed;
   const blockedReason = recordingBlockedReason(summary);
-  const storagePercent = Math.min(
+  const slotsPercent = Math.min(
     100,
-    Math.round((summary.quota.storageBytes / summary.quota.maxStorageBytes) * 100),
+    Math.round((summary.quota.videoCount / summary.quota.maxVideos) * 100),
   );
+  const maxMinutes = Math.round(summary.quota.maxVideoDurationSec / 60);
 
   return (
     <div className="flex h-full flex-col gap-5 overflow-hidden">
@@ -136,10 +137,12 @@ export function SidebarContent({
 
       <div className="flex flex-none flex-col gap-2.5">
         {/*
-          The real quota meter (§17.1 `QuotaMeter`). Storage rather than video
-          count drives the bar: ten short recordings and ten five-minute ones use
-          the same one-of-ten slots but wildly different fractions of the 600 MB,
-          and it is the megabytes that run out first.
+          The real quota meter (§17.1 `QuotaMeter`), counting slots rather than
+          megabytes. It is the same number the record button is disabled on, and
+          the one the user can act on: "delete one" is obvious advice, "free up
+          80 MB" is a puzzle. The bytes are still shown, as a footnote, because
+          knowing roughly how much a library weighs is useful — but nothing is
+          divided by them, so nothing here implies a ceiling that isn't there.
         */}
         {showLabel && (
           <div className="flex flex-col gap-2 rounded-2xl bg-primary-soft p-3.5">
@@ -149,12 +152,11 @@ export function SidebarContent({
             <div className="h-1.5 overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
               <div
                 className="h-full rounded-full bg-primary transition-[width]"
-                style={{ width: `${storagePercent}%` }}
+                style={{ width: `${slotsPercent}%` }}
               />
             </div>
-            <span className="font-mono text-[11.5px] text-primary">
-              {formatBytes(summary.quota.storageBytes)} of{" "}
-              {formatBytes(summary.quota.maxStorageBytes)}
+            <span className="text-wrap-pretty font-mono text-[11.5px] text-primary">
+              Up to {maxMinutes} min each · {formatBytes(summary.quota.storageBytes)} stored
             </span>
           </div>
         )}

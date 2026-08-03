@@ -29,6 +29,8 @@ export interface ApiVideo {
   recordingMode: string | null;
   hasAudio: boolean;
   thumbnailUrl: string | null;
+  /** Signed by `GET /videos/:id` only, and only for a `ready` video. */
+  playbackUrl: string | null;
   viewCount: number;
   commentCount: number;
   folderId: string | null;

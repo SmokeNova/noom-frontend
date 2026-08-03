@@ -60,6 +60,7 @@ export function toVideo(video: ApiVideo): Video {
     folderId: video.folderId ?? "",
     summary: video.description ?? "",
     thumbnailUrl: video.thumbnailUrl,
+    playbackUrl: video.playbackUrl,
     status: video.status,
     sizeBytes: video.sizeBytes,
     mimeType: video.mimeType,

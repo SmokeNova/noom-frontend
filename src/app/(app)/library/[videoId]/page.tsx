@@ -20,8 +20,11 @@ export async function generateMetadata({
  * **Transcript, chapters and comments are still the shared mock payload.** They
  * belong to Phases 5 and 7 and nothing about this phase makes them real; wiring
  * the video itself while leaving them is the honest seam, and it is the same
- * placeholder content every video showed before. The player is likewise still a
- * mock — playback is Phase 3.
+ * placeholder content every video showed before.
+ *
+ * The player is real: `GET /videos/:id` signs a playback URL for a `ready`
+ * video (and only then), which is why this page reads the video singly rather
+ * than picking it out of the library list.
  */
 export default async function OwnerVideoPage({
   params,

@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PrimaryColorProvider } from "@/components/primary-color-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { RecordingBanner } from "@/components/recorder/recording-banner";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -45,7 +46,16 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <PrimaryColorProvider>
-            <TooltipProvider delay={200}>{children}</TooltipProvider>
+            <TooltipProvider delay={200}>
+              {children}
+              {/*
+                The root layout is the only thing that survives every
+                client-side navigation, which is exactly what a recording needs
+                to do: started on `/library`, still running on `/settings`. It
+                renders nothing at all until a take is live.
+              */}
+              <RecordingBanner />
+            </TooltipProvider>
           </PrimaryColorProvider>
         </ThemeProvider>
       </body>

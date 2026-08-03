@@ -10,9 +10,16 @@ const COUNTDOWN_START = 3;
 const COUNTDOWN_TICK_MS = 900;
 const TICK_MS = 200;
 
-/** Drives the real MediaRecorder lifecycle for /record: countdown, capture, pause/resume,
- * restart, the 5-minute cap, and the browser's native "Stop sharing" control - all against
- * `useRecorderStore`'s live-session fields. */
+/**
+ * Drives the real MediaRecorder lifecycle: countdown, capture, pause/resume,
+ * restart, the 5-minute cap, and the browser's native "Stop sharing" control —
+ * all against `useRecorderStore`'s live-session fields.
+ *
+ * Called from `RecordingBanner`, which floats over whatever page the user is
+ * on. The only navigation it performs is the one at the end of a take, to
+ * `/record/processing`: cancelling or restarting leaves the user exactly where
+ * they are, because they never went anywhere to begin with.
+ */
 export function useRecordingSession() {
   const router = useRouter();
   const displayStream = useRecorderStore((s) => s.displayStream);
@@ -201,8 +208,10 @@ export function useRecordingSession() {
     const s = useRecorderStore.getState();
     const track = s.displayStream?.getVideoTracks()[0];
     if (!s.displayStream || !track || track.readyState === "ended") {
+      // The share was revoked from the browser's own bar, so there is nothing
+      // left to restart into. Clearing `displayStream` takes the banner down
+      // with it; the user is left on the page they were already on.
       s.cleanupAndReset();
-      router.replace("/library");
       return;
     }
     const recorder = s.recorder;
@@ -221,12 +230,11 @@ export function useRecordingSession() {
     void s.opfsBuffer?.discard();
     s.setOpfsBuffer(null);
     buildAndStart();
-  }, [buildAndStart, router]);
+  }, [buildAndStart]);
 
   const cancel = useCallback(() => {
     useRecorderStore.getState().cleanupAndReset();
-    router.push("/library");
-  }, [router]);
+  }, []);
 
   return {
     countdown,

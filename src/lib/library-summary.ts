@@ -14,8 +14,8 @@ export interface LibrarySummary {
   quota: {
     videoCount: number;
     maxVideos: number;
+    maxVideoDurationSec: number;
     storageBytes: number;
-    maxStorageBytes: number;
   };
   /**
    * The global kill switch (§2.6.4 step 6). When false the record button is
@@ -40,10 +40,13 @@ export function toLibrarySummary(me: Me, videos: Video[]): LibrarySummary {
 /**
  * Whether this user may start another recording, and why not if they may not.
  *
- * Checked before `getDisplayMedia` is ever called. The server enforces all three
- * of these again at `POST /videos` and `upload/init` — client-side checks are
- * UX, server-side checks are the control — but discovering a full quota *after*
- * a five-minute take is a genuinely bad experience, and this is the cheap fix.
+ * Checked before `getDisplayMedia` is ever called. The server enforces both of
+ * these again at `POST /videos` and `upload/init` — client-side checks are UX,
+ * server-side checks are the control — but discovering a full quota *after* a
+ * five-minute take is a genuinely bad experience, and this is the cheap fix.
+ *
+ * There is no storage-bytes branch here any more. The allowance is slots and
+ * minutes; a user who has a slot free can always record into it.
  */
 export function recordingBlockedReason(summary: LibrarySummary | null): string | null {
   if (!summary) return null;
@@ -53,9 +56,6 @@ export function recordingBlockedReason(summary: LibrarySummary | null): string |
   }
   if (summary.quota.videoCount >= summary.quota.maxVideos) {
     return `You've used all ${summary.quota.maxVideos} of your videos. Delete one to record another.`;
-  }
-  if (summary.quota.storageBytes >= summary.quota.maxStorageBytes) {
-    return "You've used all your storage. Delete a video to make room.";
   }
   return null;
 }

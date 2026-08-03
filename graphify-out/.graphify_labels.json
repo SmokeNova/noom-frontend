@@ -4,13 +4,13 @@
   "2": "sign-up-form.tsx",
   "3": "devDependencies",
   "4": "utils.ts",
-  "5": "videos.ts",
+  "5": "library-view.tsx",
   "6": "compilerOptions",
   "7": "dependencies",
   "8": "cn",
   "9": "dialog.tsx",
   "10": "components.json",
-  "11": "route.ts",
+  "11": "videos.ts",
   "12": "app-shell.tsx",
   "13": "use-recording-upload.ts",
   "14": "app/layout.tsx",
@@ -32,6 +32,6 @@
   "30": "onboarding-defaults.tsx",
   "31": "avatar.tsx",
   "32": "badge.tsx",
-  "33": "progress.tsx",
-  "34": "scroll-area.tsx"
+  "33": "upload-progress.tsx",
+  "34": "brand-mark.tsx"
 }
