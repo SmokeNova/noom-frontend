@@ -14,6 +14,13 @@ import { requireOnboardedUser } from "@/lib/auth/dal";
  * It also redirects anyone who has not finished onboarding, so "have they done
  * it?" is answered from the database in exactly one place.
  */
+/**
+ * Nothing under here can be prerendered — every render depends on whose session
+ * cookie arrived. Saying so is what keeps `next build` from trying (and, in CI,
+ * from failing on an environment it deliberately does not have).
+ */
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireOnboardedUser();
 

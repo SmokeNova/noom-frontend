@@ -7,6 +7,9 @@ import { requireOnboardedUser } from "@/lib/auth/dal";
  * focused, chrome-free flow — no sidebar, no topbar — not because it is any
  * less protected.
  */
+/** Session-dependent, so never static — see the note in `(app)/layout.tsx`. */
+export const dynamic = "force-dynamic";
+
 export default async function RecordLayout({ children }: { children: React.ReactNode }) {
   await requireOnboardedUser();
 

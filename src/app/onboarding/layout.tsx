@@ -9,6 +9,9 @@ import { requireOnboardingUser } from "@/lib/auth/dal";
  * is the point of the whole feature: without it, every sign-in would land back
  * on "First, who are you?".
  */
+/** Session-dependent, so never static — see the note in `(app)/layout.tsx`. */
+export const dynamic = "force-dynamic";
+
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const me = await requireOnboardingUser();
   const suggestedName = me.profile.displayName ?? me.user.name;

@@ -47,10 +47,15 @@ export class ApiError extends Error {
  * `/me` is an ordinary answer, not a failure.
  */
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  // `cookies()` first, and not only for readability: reading it is what marks the
+  // caller dynamic. Touching the environment before it means a build with no
+  // environment (which is what CI runs) fails while prerendering a route that
+  // was never static to begin with.
+  const cookieHeader = (await cookies()).toString();
   const { INTERNAL_API_URL, PROXY_SHARED_SECRET } = serverEnv();
 
   const headers = new Headers(init.headers);
-  headers.set("cookie", (await cookies()).toString());
+  headers.set("cookie", cookieHeader);
   if (PROXY_SHARED_SECRET) headers.set("x-proxy-secret", PROXY_SHARED_SECRET);
   if (init.body !== undefined && !headers.has("content-type")) {
     headers.set("content-type", "application/json");
