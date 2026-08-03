@@ -35,7 +35,17 @@ export default function OnboardingConnectAiPage() {
 
     const state = useOnboardingStore.getState();
     const displayName = (state.name ?? defaults.name).trim();
-    const workspaceName = state.workspaceName?.trim() || defaults.workspaceName;
+    /**
+     * The workspace suggestion is *not* folded in the way `defaults.name` is,
+     * and the difference is what each default means. `defaults.name` is the
+     * name already on the account, shown as the field's value; submitting it is
+     * submitting what the user saw and kept. "Maya's workspace" is a
+     * placeholder — grey, never a value — so submitting it would store a name
+     * the user never typed, and would put it back the moment they cleared the
+     * field on purpose. Left blank it stays blank; anything that needs a label
+     * derives the same suggestion, from whatever the name is by then.
+     */
+    const workspaceName = state.workspaceName?.trim() || undefined;
 
     if (!displayName) {
       setError("Go back to the first step and add your name.");
