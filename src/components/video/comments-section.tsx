@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { formatClock, CURRENT_USER } from "@/lib/mock-data";
+import { formatClock, MOCK_AUTHOR } from "@/lib/mock-data";
 import type { Comment } from "@/lib/types";
 
 export function CommentsSection({
@@ -22,8 +22,8 @@ export function CommentsSection({
       ...c,
       {
         id: `local-${Date.now()}`,
-        initials: CURRENT_USER.initials,
-        name: CURRENT_USER.name,
+        initials: MOCK_AUTHOR.initials,
+        name: MOCK_AUTHOR.name,
         atSeconds: currentT,
         body,
       },

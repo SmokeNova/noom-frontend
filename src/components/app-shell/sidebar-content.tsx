@@ -6,7 +6,8 @@ import { Video, Link2, Lock, Plus, Settings as SettingsIcon } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
-import { CURRENT_USER, FOLDERS, VIDEOS, videoCountForFolder } from "@/lib/mock-data";
+import type { AppUser } from "@/lib/auth/app-user";
+import { FOLDERS, VIDEOS, videoCountForFolder } from "@/lib/mock-data";
 
 const NAV_ITEMS = [
   { id: "all", label: "All videos", icon: Video, count: VIDEOS.length },
@@ -25,10 +26,12 @@ const NAV_ITEMS = [
 ] as const;
 
 export function SidebarContent({
+  user,
   collapsed,
   onNavigate,
   onNewRecording,
 }: {
+  user: AppUser;
   collapsed: boolean;
   onNavigate?: () => void;
   /** Opens the New recording dialog, which `AppShell` owns so it survives the mobile
@@ -182,19 +185,19 @@ export function SidebarContent({
         <Link
           href="/settings"
           onClick={onNavigate}
-          title={`${CURRENT_USER.name} — settings`}
+          title={`${user.name} — settings`}
           className={cn(
             "flex h-11 items-center gap-2.5 overflow-hidden rounded-full border border-border py-0 pr-2 pl-1.5",
             pathname === "/settings" && "bg-primary-soft"
           )}
         >
           <span className="flex size-[30px] flex-none items-center justify-center rounded-full border border-border bg-muted text-[12px] font-extrabold">
-            {CURRENT_USER.initials}
+            {user.initials}
           </span>
           {showLabel && (
             <>
               <span className="flex-1 text-left text-[13.5px] font-bold whitespace-nowrap">
-                {CURRENT_USER.name}
+                {user.name}
               </span>
               <SettingsIcon className="size-3.5 text-muted-foreground" strokeWidth={2.25} />
             </>

@@ -1,10 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
+import { completeOnboarding } from "@/app/onboarding/actions";
+import { OnboardingBackLink } from "@/components/onboarding/onboarding-nav";
+import { useOnboardingDefaults } from "@/components/onboarding/onboarding-defaults";
+import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
 import { useIntegrationsStore } from "@/lib/stores/integrations-store";
+import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 
 const PERKS = [
   "Transcripts you can search and click",
@@ -14,11 +19,56 @@ const PERKS = [
 
 export default function OnboardingConnectAiPage() {
   const router = useRouter();
+  const defaults = useOnboardingDefaults();
   const setPuterConnected = useIntegrationsStore((s) => s.setPuterConnected);
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, startSaving] = useTransition();
 
-  function finish(connected: boolean) {
-    setPuterConnected(connected);
-    router.push("/library");
+  /**
+   * The last step is where all three steps are submitted. Onboarding is one
+   * decision the user makes over three screens, so saving it screen by screen
+   * would leave half-finished accounts behind every abandoned flow — and the
+   * only state that outlives this page is the one the API stamps at the end.
+   */
+  function finish(connectPuter: boolean) {
+    setError(null);
+
+    const state = useOnboardingStore.getState();
+    const displayName = (state.name ?? defaults.name).trim();
+    const workspaceName = state.workspaceName?.trim() || defaults.workspaceName;
+
+    if (!displayName) {
+      setError("Go back to the first step and add your name.");
+      return;
+    }
+
+    startSaving(async () => {
+      const result = await completeOnboarding({
+        displayName,
+        role: state.role,
+        workspaceName,
+        defaultVisibility: state.defaultPrivacy,
+      });
+
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+
+      // Puter is a browser-side integration with nothing stored server-side yet
+      // (§12), so this stays local — it is recorded only once the profile saved.
+      setPuterConnected(connectPuter);
+
+      /**
+       * `refresh()` **before** `replace()`, and the order is load-bearing.
+       * Calling it after starts a second navigation for the route being left,
+       * which supersedes the one just requested — the profile saves and the
+       * user sits on this screen looking at an unchanged page. Refreshing first
+       * invalidates the router cache and the replace then lands on top of it.
+       */
+      router.refresh();
+      router.replace("/library");
+    });
   }
 
   return (
@@ -61,18 +111,18 @@ export default function OnboardingConnectAiPage() {
           won&apos;t get transcripts or chapters until you connect. You can do it later from
           Settings, no rush.
         </p>
+
+        <FormError>{error}</FormError>
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
-        <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/onboarding/workspace" />}>
-          Back
-        </Button>
+        <OnboardingBackLink href="/onboarding/workspace" />
         <div className="flex-1" />
-        <Button variant="ghost" size="lg" onClick={() => finish(false)}>
+        <Button variant="ghost" size="lg" disabled={isSaving} onClick={() => finish(false)}>
           Skip for now
         </Button>
-        <Button size="lg" onClick={() => finish(true)}>
-          Connect Puter
+        <Button size="lg" disabled={isSaving} onClick={() => finish(true)}>
+          {isSaving ? "Saving…" : "Connect Puter"}
         </Button>
       </div>
     </div>

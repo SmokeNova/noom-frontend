@@ -1,21 +1,14 @@
-"use client";
+import { RecordShell } from "@/components/recorder/record-shell";
+import { requireOnboardedUser } from "@/lib/auth/dal";
 
-import { useEffect } from "react";
-import { stopStream } from "@/lib/recorder/capture";
-import { useRecorderStore } from "@/lib/stores/recorder-store";
+/**
+ * Recording is signed-in-only, so this layout runs the same server-side check
+ * as the `(app)` group. It is its own route group because the recorder is a
+ * focused, chrome-free flow — no sidebar, no topbar — not because it is any
+ * less protected.
+ */
+export default async function RecordLayout({ children }: { children: React.ReactNode }) {
+  await requireOnboardedUser();
 
-export default function RecordLayout({ children }: { children: React.ReactNode }) {
-  // Last-resort net: browser back/forward cache eviction or a tab close skips React's
-  // normal unmount cleanup, so nothing else here would ever stop these tracks.
-  useEffect(() => {
-    const onPageHide = () => {
-      const s = useRecorderStore.getState();
-      stopStream(s.micStream);
-      stopStream(s.displayStream);
-    };
-    window.addEventListener("pagehide", onPageHide);
-    return () => window.removeEventListener("pagehide", onPageHide);
-  }, []);
-
-  return <div className="min-h-dvh bg-background">{children}</div>;
+  return <RecordShell>{children}</RecordShell>;
 }

@@ -2,12 +2,16 @@
 
 import { useOnboardingStore, type OnboardingRole } from "@/lib/stores/onboarding-store";
 import { OnboardingNav } from "@/components/onboarding/onboarding-nav";
+import { useOnboardingDefaults } from "@/components/onboarding/onboarding-defaults";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const ROLES: OnboardingRole[] = ["Founder", "Designer", "Engineer", "Marketer", "Something else"];
 
 export default function OnboardingProfilePage() {
+  const defaults = useOnboardingDefaults();
   const name = useOnboardingStore((s) => s.name);
   const setName = useOnboardingStore((s) => s.setName);
   const role = useOnboardingStore((s) => s.role);
@@ -25,17 +29,18 @@ export default function OnboardingProfilePage() {
           </span>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-            Full name
-          </span>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Maya Kern"
-            className="h-12 rounded-full border border-border bg-background px-4.5 text-[15px] font-semibold outline-none placeholder:font-medium placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/50"
-          />
-        </div>
+        {/*
+          `?? defaults.name`: the store holds only what has been typed, so the
+          field starts from the name on the account with nothing to seed and no
+          frame where it renders empty.
+        */}
+        <TextField
+          label="Full name"
+          autoComplete="name"
+          placeholder="Maya Kern"
+          value={name ?? defaults.name}
+          onChange={(e) => setName(e.target.value)}
+        />
 
         <div className="flex flex-col gap-2.5">
           <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
@@ -65,8 +70,7 @@ export default function OnboardingProfilePage() {
       </div>
 
       <OnboardingNav
-        backHref="/login"
-        backLabel="Back to sign in"
+        back={<SignOutButton variant="outline" size="lg" />}
         nextHref="/onboarding/workspace"
         nextLabel="Continue"
       />

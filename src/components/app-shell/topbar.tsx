@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, PanelLeft } from "lucide-react";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/app-shell/theme-toggle";
@@ -70,9 +70,7 @@ export function Topbar({
         <PrimaryColorSwatches className="hidden sm:flex" />
         <Separator orientation="vertical" className="hidden h-[22px] sm:block" />
         <ThemeToggle />
-        <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/login" />}>
-          Sign out
-        </Button>
+        <SignOutButton variant="outline" size="sm" />
       </div>
     </div>
   );

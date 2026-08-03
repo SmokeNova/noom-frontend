@@ -1,7 +1,9 @@
 "use client";
 
 import { useOnboardingStore, type OnboardingPrivacy } from "@/lib/stores/onboarding-store";
-import { OnboardingNav } from "@/components/onboarding/onboarding-nav";
+import { OnboardingBackLink, OnboardingNav } from "@/components/onboarding/onboarding-nav";
+import { useOnboardingDefaults } from "@/components/onboarding/onboarding-defaults";
+import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +13,7 @@ const PRIVACY_OPTIONS: { id: OnboardingPrivacy; label: string; hint: string }[] 
 ];
 
 export default function OnboardingWorkspacePage() {
+  const defaults = useOnboardingDefaults();
   const workspaceName = useOnboardingStore((s) => s.workspaceName);
   const setWorkspaceName = useOnboardingStore((s) => s.setWorkspaceName);
   const defaultPrivacy = useOnboardingStore((s) => s.defaultPrivacy);
@@ -28,17 +31,12 @@ export default function OnboardingWorkspacePage() {
           </span>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-            Workspace name
-          </span>
-          <input
-            value={workspaceName}
-            onChange={(e) => setWorkspaceName(e.target.value)}
-            placeholder="Maya's workspace"
-            className="h-12 rounded-full border border-border bg-background px-4.5 text-[15px] font-semibold outline-none placeholder:font-medium placeholder:text-muted-foreground focus:ring-2 focus:ring-ring/50"
-          />
-        </div>
+        <TextField
+          label="Workspace name"
+          placeholder={defaults.workspaceName}
+          value={workspaceName ?? ""}
+          onChange={(e) => setWorkspaceName(e.target.value)}
+        />
 
         <div className="flex flex-col gap-2.5">
           <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
@@ -77,8 +75,7 @@ export default function OnboardingWorkspacePage() {
       </div>
 
       <OnboardingNav
-        backHref="/onboarding/profile"
-        backLabel="Back"
+        back={<OnboardingBackLink href="/onboarding/profile" />}
         nextHref="/onboarding/connect-ai"
         nextLabel="Continue"
       />

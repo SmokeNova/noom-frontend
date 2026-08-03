@@ -36,10 +36,3 @@ export interface Comment {
   atSeconds: number;
   body: string;
 }
-
-export interface CurrentUser {
-  name: string;
-  email: string;
-  initials: string;
-  role: string;
-}
