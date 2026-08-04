@@ -7,11 +7,12 @@ The API lives in a separate repository (`noom-backend`, NestJS). The full produc
 spec is `IMPLEMENTATION_PLAN.md`, one directory up — section numbers referenced here (`§2.4.2`,
 `§7.4`, …) point there.
 
-**Status:** screen recording, **upload and the library are real**. A recording is buffered to OPFS
-while it is captured, remuxed in the browser so seeking works, given a poster frame, and uploaded
-straight to the storage bucket in 8 MiB parts; the library then reads real videos, thumbnails and
-quota from the API. Playback, sharing, comments and transcripts are still mock — see the roadmap in
-the API's README.
+**Status:** screen recording, upload, the library, **playback, sharing, comments and views are all
+real**. A recording is buffered to OPFS while it is captured, remuxed in the browser so seeking
+works, given a poster frame, and uploaded straight to the storage bucket in 8 MiB parts; the
+library reads real videos, thumbnails and quota from the API; and a shared link now opens a real
+watch page with a real player, a real comment thread, and a view that gets counted. Transcripts,
+chapters and folders are still the only mock left — see the roadmap in the API's README.
 
 ## Getting started
 
@@ -25,11 +26,26 @@ The API must be running too (`npm run start:dev` in `noom-backend`, on port 4000
 signed-in is server-rendered against it, so with the API down every protected route errors rather
 than degrading — which is the correct behaviour for a session check.
 
-| Command       | Does                                       |
-| ------------- | ------------------------------------------ |
-| `npm run dev` | Turbopack dev server on :3000              |
-| `npm run build` | Production build, type-checks every route |
-| `npx eslint .` | Lint (Next 16 removed `next lint`)        |
+| Command             | Does                                       |
+| ------------------- | ------------------------------------------ |
+| `npm run dev`       | Turbopack dev server on :3000               |
+| `npm run build`     | Production build, type-checks every route   |
+| `npm run typecheck` | `tsc --noEmit`, without the build           |
+| `npm test`          | Vitest — pure logic only, see below         |
+| `npx eslint .`      | Lint (Next 16 removed `next lint`)          |
+
+### What the tests cover, and what they deliberately do not
+
+`npm test` runs **pure logic only**: no DOM, no component rendering, no testing-library. That is
+not an omission, it is where the value is. The things that actually break in this app are a Base UI
+polymorphism mistake, a hydration order, a media-permission deadlock — and those are caught by
+driving the real thing in headless Chromium against a live API, which is how every phase here has
+been verified. What a browser pass is bad at is pinning arithmetic and branch tables cheaply, so
+that is what lives under test: the optimistic reaction reducer, the status→screen mapping that is
+the last hop of the access model into the UI, and the clock formatters.
+
+The Playwright script that does the browser pass is throwaway and lives in a scratch directory;
+Playwright is deliberately not a dependency here.
 
 ### Environment
 
@@ -136,11 +152,69 @@ disabled when `/me` reports `uploadsEnabled: false` or the quota is spent (`lib/
 §2.6.4 step 6). The server enforces all of it again — client checks are UX, server checks are the
 control — but discovering a full quota *after* a five-minute take is a genuinely bad experience.
 
+## Watching a shared link
+
+`/v/:slug` is server-rendered, because who may see a video is a question only the API can answer
+and the answer decides which of **five screens** renders (§9.4):
+
+| The API says              | The page shows                                                              |
+| ------------------------- | --------------------------------------------------------------------------- |
+| 200                       | The watch page — player, comments, and a view that gets counted              |
+| 401 `auth_required`       | *"This video was shared with specific people"* → sign in, carrying the invite |
+| 403 `password_required`   | A password form. Five attempts per 15 minutes, per IP **and** video          |
+| 410 `link_expired`        | *"This link has expired"*                                                     |
+| 404, or an unknown 403    | `notFound()`                                                                  |
+
+That last row is the one to leave alone. A private video, a restricted one you hold no grant for,
+and a slug that never existed all arrive here as the same 404 — because anything more specific
+would confirm to a stranger that a slug they guessed is real. The 403 branch reads the machine
+`error` code rather than the status for the same reason: a future 403 that is not about a password
+must not render a password box.
+
+**Invite links are redeemed server-side, before access is resolved.** `?invite=<token>` is claimed
+in the same render that is about to ask "may this person watch", and then stripped from the URL
+with a redirect. Claiming it from the client could never have worked for the case it exists for —
+the first visit is precisely the visit where the viewer holds no grant, so the page 404s and the
+component that would have claimed the token never mounts. The redirect is not cosmetic either: it
+takes a live credential out of the address bar before it reaches a screenshot or a pasted link.
+
+**The password gate cannot read what it just earned, and does not need to.** `POST
+/watch/:slug/password` sets an httpOnly cookie; `router.refresh()` re-runs the server render with
+it attached.
+
+### Comments and views
+
+- **Comments are polled, not pushed** — 15 seconds, TanStack Query, and only while the tab is
+  focused (§10.4). A background tab polling forever is exactly the fixed short interval that drains
+  the database's compute budget, and nobody is reading it.
+- **Reactions are optimistic; everything else refetches.** A reaction is a single tap whose whole
+  purpose is to feel instant. A posted comment is not — the server decides where a reply nests and
+  what `canEdit` is worth, and a client that guessed would be right until it was not.
+- **Comment bodies are rendered as text.** The API stores plain text and nothing here goes near
+  `dangerouslySetInnerHTML`; React's default escaping is the whole XSS story for this feature.
+- **A view opens on the first `play`, not on mount** — a page somebody opened and never played is
+  not a view. Watched time is accumulated from the wall clock while playing rather than from
+  `currentTime`, because scrubbing to the end is not watching, and the final flush uses
+  `sendBeacon`: a `fetch` issued during `pagehide` is cancelled reliably, not occasionally.
+
+### TanStack Query, added here and not before
+
+It was deliberately absent through Phases 1–3: the library, the video page and the sidebar are
+server-rendered, delete is a Server Action, and the upload flow has bespoke retry logic a query
+cache would not improve. Comments are different in kind — polled, posted optimistically, reacted to
+from two places at once — which is a cache, a refetch policy and an invalidation story, and
+hand-rolling those three is how you end up with a bespoke cache with none of the edge cases
+handled.
+
+The client is created in `useState`, not at module scope. A module-level client is shared by every
+request the server handles, which on a server-rendered page means one user's comments can be served
+to the next.
+
 ### What is not built here yet
 
-- **Playback is still a mock player** (Phase 3). The owner page shows real metadata and a real
-  thumbnail; the transcript, chapters and comments panels are still the shared mock payload
-  (Phases 5 and 7).
+- **Transcripts and chapters are still the shared mock payload** on the owner's page (Phase 7). The
+  public watch page shows neither rather than showing a fake transcript of a video it has nothing to
+  do with — a placeholder that lies is worse than a panel that is not there.
 - **Folders are gone from the sidebar** until Phase 6 builds them for real. Three fake folders
   alongside real videos reads as broken rather than as unbuilt, and `/library/f/:id` had nothing to
   resolve against.
@@ -152,8 +226,19 @@ control — but discovering a full quota *after* a five-minute take is a genuine
 | `/`                     | Public — the marketing page                                 |
 | `/login`, `/signup`     | Public; a signed-in visitor is redirected to `/library`      |
 | `/v/:slug`              | Public — a shared link has to work for someone with no account |
+| `/embed/:slug`          | Public, and framed by anyone. See below                     |
 | `/onboarding/*`         | Signed in, and only until it is finished                    |
 | `/library*`, `/settings`, `/record*` | Signed in **and** onboarded                  |
+
+**`/embed/:slug` is the only route that may be framed.** `next.config.ts` sends
+`frame-ancestors *` there and `'none'` everywhere else — the second half being the one that
+matters, since without it the sign-in page and the library are frameable by anything, which is the
+setup for a clickjacking attack on a "delete" button.
+
+What stops a private video being embedded is **not** that header. It is that a cross-site iframe
+sends no `SameSite=Lax` cookies, so the embed's server render reaches the API with no session and
+no password cookie, and the access guard answers exactly as it would for a stranger. The one video
+that survives that is an unprotected `link` video — precisely the set §14.3 says may be embedded.
 
 ## Stack
 
@@ -164,13 +249,10 @@ control — but discovering a full quota *after* a five-minute take is a genuine
 | Components | shadcn/ui on **`@base-ui/react`** (not Radix — see `AGENTS.md`) |
 | Forms | react-hook-form + Zod via `standardSchemaResolver` |
 | Auth client | `better-auth/react` |
+| Server state | **TanStack Query** — comments, reactions, analytics (added at Phase 5) |
 | Client state | Zustand |
 | Media | **mediabunny** — remux, duration, poster frame, all in the browser |
 | Theming | `next-themes` plus a custom CSS-variable primary-colour system |
-
-TanStack Query is still not installed. The library is server-rendered and the upload flow is one
-long imperative sequence with its own progress state, so there is still no client cache to manage.
-It earns its place when a route needs to refetch a list in the browser.
 
 `fix-webm-duration` is gone. It patched only the duration and never added a seek index, which the
 plan called a stopgap; mediabunny does the whole job.

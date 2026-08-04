@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Video, Link2, Lock, Settings as SettingsIcon } from "lucide-react";
+import { Video, Link2, Lock, Users, Settings as SettingsIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
@@ -13,9 +13,14 @@ import {
   type LibrarySummary,
 } from "@/lib/library-summary";
 
+/**
+ * "Specific people" joined the list when sharing became real. Before Phase 4 no
+ * video could be in that state, so the filter would have been a permanent zero.
+ */
 const NAV_ITEMS = [
   { id: "all", label: "All videos", icon: Video },
   { id: "link", label: "Shared with link", icon: Link2 },
+  { id: "emails", label: "Specific people", icon: Users },
   { id: "private", label: "Private", icon: Lock },
 ] as const;
 

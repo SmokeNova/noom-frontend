@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getMyVideo } from "@/lib/api/videos";
-import { TRANSCRIPT, CHAPTERS, COMMENTS } from "@/lib/mock-data";
+import { TRANSCRIPT, CHAPTERS } from "@/lib/mock-data";
 import { OwnerVideoView } from "@/components/video/owner-video-view";
 
 export async function generateMetadata({
@@ -17,10 +17,9 @@ export async function generateMetadata({
 /**
  * The owner's page for a real video.
  *
- * **Transcript, chapters and comments are still the shared mock payload.** They
- * belong to Phases 5 and 7 and nothing about this phase makes them real; wiring
- * the video itself while leaving them is the honest seam, and it is the same
- * placeholder content every video showed before.
+ * Comments, sharing and analytics became real in Phase 5. **Transcript and
+ * chapters are still the shared mock payload** — they are Phase 7's, and wiring
+ * everything else while leaving those two is the honest seam.
  *
  * The player is real: `GET /videos/:id` signs a playback URL for a `ready`
  * video (and only then), which is why this page reads the video singly rather
@@ -35,12 +34,5 @@ export default async function OwnerVideoPage({
   const video = await getMyVideo(videoId);
   if (!video) notFound();
 
-  return (
-    <OwnerVideoView
-      video={video}
-      transcript={TRANSCRIPT}
-      chapters={CHAPTERS}
-      comments={COMMENTS}
-    />
-  );
+  return <OwnerVideoView video={video} transcript={TRANSCRIPT} chapters={CHAPTERS} />;
 }

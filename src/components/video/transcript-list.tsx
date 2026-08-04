@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatClock } from "@/lib/mock-data";
+import { formatClock } from "@/lib/format";
 import type { TranscriptLine } from "@/lib/types";
 
 function isActive(line: TranscriptLine, next: TranscriptLine | undefined, t: number) {

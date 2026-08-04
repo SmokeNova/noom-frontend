@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Square, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatClock } from "@/lib/mock-data";
+import { formatClock } from "@/lib/format";
 import { stopStream } from "@/lib/recorder/capture";
 import { useRecordingSession } from "@/lib/recorder/use-recording-session";
 import { useRecorderStore } from "@/lib/stores/recorder-store";

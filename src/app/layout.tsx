@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { PrimaryColorProvider } from "@/components/primary-color-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RecordingBanner } from "@/components/recorder/recording-banner";
+import { QueryProvider } from "@/components/query-provider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -47,7 +48,7 @@ export default function RootLayout({
         >
           <PrimaryColorProvider>
             <TooltipProvider delay={200}>
-              {children}
+              <QueryProvider>{children}</QueryProvider>
               {/*
                 The root layout is the only thing that survives every
                 client-side navigation, which is exactly what a recording needs
