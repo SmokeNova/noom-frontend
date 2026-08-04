@@ -42,7 +42,9 @@ polymorphism mistake, a hydration order, a media-permission deadlock — and tho
 driving the real thing in headless Chromium against a live API, which is how every phase here has
 been verified. What a browser pass is bad at is pinning arithmetic and branch tables cheaply, so
 that is what lives under test: the optimistic reaction reducer, the status→screen mapping that is
-the last hop of the access model into the UI, and the clock formatters.
+the last hop of the access model into the UI, the clock formatters, and the pre-paint theme script
+— which is a *string* of JavaScript, so nothing but a test keeps its colour maths in step with the
+functions the React side uses.
 
 The Playwright script that does the browser pass is throwaway and lives in a scratch directory;
 Playwright is deliberately not a dependency here.
@@ -267,6 +269,20 @@ background after every commit — no manual regeneration needed. Claude Code is 
 rebuild by hand: `graphify update .` (requires `uv tool install graphifyy` — no API key, AST-only).
 
 ## Conventions
+
+Beyond `AGENTS.md`'s rule that every control comes from `src/components/ui/`:
+
+- **A vertical `<Separator>` needs a height from the caller** — `className="h-5.5"`. The primitive
+  centres it and sets no default, because a `data-vertical:h-full` default is one a caller's `h-*`
+  cannot override: tailwind-merge keys a variant-prefixed utility separately, so both survive and
+  the variant wins, collapsing the rule to nothing against an auto-height parent.
+- **`type="password"` on `<TextField>` gets a reveal toggle automatically**, via `PasswordInput`.
+  Use `PasswordInput` directly for a bare password field with no label (the watch gate, the share
+  sheet) rather than an `<Input type="password">`.
+- **Active states use `bg-primary`, never `bg-foreground`.** The Settings page lets the user change
+  the primary colour; anything hard-coded to black/white silently opts out of it.
+- **Override `hover:` whenever you override `bg-`** on a `<Button>`, or the variant's hover colour
+  repaints your active state the moment the pointer lands on it.
 
 **Branches:** `<type>/<short-kebab-case-description>` (`feat/`, `fix/`, `chore/`, …), enforced by a
 `pre-commit` hook. **Commits:** Conventional Commits, enforced by commitlint. A `PR Build Check`

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/components/ui/password-input";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,12 +24,24 @@ export interface TextFieldProps extends Omit<React.ComponentProps<"input">, "id"
 }
 
 export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, error, hint, className, ...props },
+  { label, error, hint, className, type, ...props },
   ref,
 ) {
   const id = React.useId();
   const messageId = `${id}-message`;
   const message = error ?? hint;
+
+  const fieldProps = {
+    ...props,
+    id,
+    ref,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": message ? messageId : undefined,
+    className: cn(
+      "h-12 rounded-full px-4.5 text-[15px] font-semibold placeholder:font-medium",
+      className,
+    ),
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -38,17 +51,17 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(func
       >
         {label}
       </Label>
-      <Input
-        {...props}
-        id={id}
-        ref={ref}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={message ? messageId : undefined}
-        className={cn(
-          "h-12 rounded-full px-4.5 text-[15px] font-semibold placeholder:font-medium",
-          className,
-        )}
-      />
+      {/*
+        `type="password"` opts the field into the reveal toggle automatically,
+        so every password in the app gets one without each form remembering to
+        ask. `PasswordInput` owns the `type` from there — flipping it is the
+        whole job — which is why it is not forwarded.
+      */}
+      {type === "password" ? (
+        <PasswordInput {...fieldProps} />
+      ) : (
+        <Input {...fieldProps} type={type} />
+      )}
       {message && (
         <span
           id={messageId}

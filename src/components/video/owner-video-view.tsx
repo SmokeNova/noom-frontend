@@ -130,7 +130,14 @@ export function OwnerVideoView({
 
         <div className="flex min-w-0 flex-1 basis-[300px] flex-col overflow-hidden rounded-[22px] border border-border bg-background">
           <Tabs defaultValue="analytics" className="flex min-h-0 flex-1 flex-col gap-0">
-            <TabsList className="h-auto gap-[3px] rounded-none border-b border-border bg-transparent p-2.5">
+            {/*
+              `w-full` overrides the list's `w-fit` default. Without it the rule
+              underneath is only as wide as the three pills, so it stops short of
+              the panel's right edge instead of dividing the card. The horizontal
+              padding matches the panels below it, so the first pill lines up with
+              the content it switches to.
+            */}
+            <TabsList className="h-auto w-full gap-[3px] rounded-none border-b border-border bg-transparent px-3.5 py-2.5">
               {["analytics", "transcript", "chapters"].map((tab) => (
                 <TabsTrigger
                   key={tab}

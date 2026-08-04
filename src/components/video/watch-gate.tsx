@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Lock, TimerOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { ApiError, watchApi } from "@/lib/api/client";
 
@@ -87,8 +87,7 @@ export function PasswordGate({ slug }: { slug: string }) {
         Ask whoever shared it for the password.
       </p>
       <form onSubmit={submit} className="flex w-full flex-col gap-2.5">
-        <Input
-          type="password"
+        <PasswordInput
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"

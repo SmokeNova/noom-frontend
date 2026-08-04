@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Copy, Loader2, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useIsClient } from "@/hooks/use-is-client";
@@ -324,8 +324,7 @@ export function ShareDialog({
 
           {hasPassword && (
             <div className="flex items-center gap-2">
-              <Input
-                type="password"
+              <PasswordInput
                 value={passwordDraft}
                 onChange={(e) => setPasswordDraft(e.target.value)}
                 placeholder={video.hasPassword ? "Change the password" : "Set a password"}

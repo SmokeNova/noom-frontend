@@ -74,10 +74,20 @@ export function LibraryControls() {
               variant="outline"
               size="sm"
               onClick={() => updateParams({ filter: opt.id === "all" ? null : opt.id })}
+              /**
+               * The selected pill is the accent colour, not `foreground`.
+               * Hard-coding it to black/white made this the one active state in
+               * the app that ignored the Settings page's primary-colour control
+               * — the sidebar, the tabs and the reaction pills all follow it.
+               *
+               * `hover:` is overridden alongside `bg-`: the `outline` variant's
+               * own hover would otherwise repaint the selected pill grey the
+               * moment the pointer touched it (`AGENTS.md`).
+               */
               className={cn(
                 "h-[34px] rounded-full px-3.5 text-[13px] font-bold",
                 active
-                  ? "border-foreground bg-foreground text-background hover:bg-foreground hover:text-background"
+                  ? "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
                   : "text-muted-foreground"
               )}
             >
