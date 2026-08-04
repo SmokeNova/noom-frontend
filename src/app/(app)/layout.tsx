@@ -1,6 +1,8 @@
 import { AppShell } from "@/components/app-shell/app-shell";
+import { getMyVideos } from "@/lib/api/videos";
 import { toAppUser } from "@/lib/auth/app-user";
 import { requireOnboardedUser } from "@/lib/auth/dal";
+import { toLibrarySummary } from "@/lib/library-summary";
 
 /**
  * The gate for the app proper (`/library`, `/settings`).
@@ -24,5 +26,17 @@ export const dynamic = "force-dynamic";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireOnboardedUser();
 
-  return <AppShell user={toAppUser(me)}>{children}</AppShell>;
+  /**
+   * The sidebar's counts and quota meter come from here rather than from the
+   * page, so they are correct on `/settings` too. Both calls are memoized for
+   * the render, so the library page below reuses this exact list instead of
+   * asking again.
+   */
+  const videos = await getMyVideos();
+
+  return (
+    <AppShell user={toAppUser(me)} summary={toLibrarySummary(me, videos)}>
+      {children}
+    </AppShell>
+  );
 }

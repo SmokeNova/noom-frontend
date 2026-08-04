@@ -7,9 +7,11 @@ The API lives in a separate repository (`noom-backend`, NestJS). The full produc
 spec is `IMPLEMENTATION_PLAN.md`, one directory up — section numbers referenced here (`§2.4.2`,
 `§7.4`, …) point there.
 
-**Status:** the UI is complete on mock data, screen recording works for real, and **sign-up,
-sign-in and route protection are wired to the API**. Upload, playback, sharing and comments are
-still mock — see the roadmap in the API's README.
+**Status:** screen recording, **upload and the library are real**. A recording is buffered to OPFS
+while it is captured, remuxed in the browser so seeking works, given a poster frame, and uploaded
+straight to the storage bucket in 8 MiB parts; the library then reads real videos, thumbnails and
+quota from the API. Playback, sharing, comments and transcripts are still mock — see the roadmap in
+the API's README.
 
 ## Getting started
 
@@ -77,6 +79,72 @@ user's profile, and `requireOnboardedUser()` redirects to `/onboarding/profile` 
 null. It lives in Postgres rather than in a client store, so it survives a new browser — the point
 being that a returning user is *not* asked the same three questions after every sign-in.
 
+## Recording → uploaded
+
+The whole pipeline runs in the browser. Video bytes never touch the API — it is asked *may I, and
+where*, and answers with presigned URLs the browser writes to directly (§4.2).
+
+```
+New recording modal ──► /record ──────────► /record/processing ──► /library/:id
+  getDisplayMedia         MediaRecorder        remux + poster          real video
+  + mic, mixed            chunks ─► OPFS       ─► multipart upload
+```
+
+**1. Chunks stream to OPFS, not to an array** (`lib/recorder/opfs.ts`, §6.5). Holding ~95 MB of
+`Blob`s in a tab is a crash risk, and an OPFS file outlives the tab that wrote it — which is what
+makes **"Unsaved recording found"** possible when a take is interrupted. Writes are serialised
+through one promise chain: `ondataavailable` is not an async context, and concurrent writes to a
+single `FileSystemWritableFileStream` interleave into a corrupt file. Chunks are kept in memory
+*as well* until the OPFS file closes healthy, because losing a five-minute take to a storage hiccup
+is not a trade worth making for tidier memory.
+
+**2. Finalize fixes seeking** (`lib/media/finalize.ts`, §6.6). `MediaRecorder` writes its container
+header before it knows the duration, so its output has no duration and no seek index — the scrubber
+reads `0:00` or `Infinity`. mediabunny remuxes into a fresh container (`fastStart: 'in-memory'` for
+MP4, so `moov` lands at the front), reads the real duration back out, and grabs a poster frame with
+`CanvasSink`.
+
+> **A WebM recording stays WebM.** The plan floats remuxing WebM→MP4 "cheaply"; it is not cheap —
+> VP9 and H.264 are different codecs, so it is a full transcode, minutes of pegged CPU for a
+> container swap. Chrome, Edge and Safari record H.264/MP4 already, so it would only ever run for
+> Firefox, whose users can play the WebM they just recorded.
+
+> **Both steps are time-boxed.** A `VideoDecoder` handed a codec the machine cannot actually decode
+> does not reject — it never emits a frame, and the promise never settles. Observed for real in
+> headless Chromium, where the poster pass sat forever with Save disabled at 0%. Past the ceiling
+> finalize carries on with what it has; the raw capture still uploads and still plays.
+
+**3. Upload is multipart, direct to the bucket** (`lib/uploader/multipart.ts`, §8.2). Slices at
+exactly 8 MiB, three at a time, three attempts per part with backoff. Three details are load-bearing:
+
+- **The slice must be exactly the length the server signed.** Each part URL carries its
+  `Content-Length` *inside the signature*, so a slice one byte off is refused with
+  `403 SignatureDoesNotMatch` — an error that looks nothing like the cause. The uploader asserts
+  the sizes match before sending, so the mismatch fails locally with a message that says so.
+- **XHR, not `fetch`** — `fetch` cannot report upload progress, and for a five-minute recording
+  that is the difference between a progress bar and a spinner that lies.
+- **`ETag` must be readable** off each response, or completion fails. It is only readable because
+  the bucket's CORS policy exposes it; if it ever comes back null, run `npm run storage:setup` in
+  the API repo.
+
+Progress is tracked per part and summed rather than accumulated, so a retry cannot push the bar
+past 100%. A failure aborts the upload server-side, which releases the reservation and hands the
+quota slot straight back rather than waiting an hour for it to expire.
+
+**4. Recording is gated before capture, never after.** The sidebar's New recording button is
+disabled when `/me` reports `uploadsEnabled: false` or the quota is spent (`lib/library-summary.ts`,
+§2.6.4 step 6). The server enforces all of it again — client checks are UX, server checks are the
+control — but discovering a full quota *after* a five-minute take is a genuinely bad experience.
+
+### What is not built here yet
+
+- **Playback is still a mock player** (Phase 3). The owner page shows real metadata and a real
+  thumbnail; the transcript, chapters and comments panels are still the shared mock payload
+  (Phases 5 and 7).
+- **Folders are gone from the sidebar** until Phase 6 builds them for real. Three fake folders
+  alongside real videos reads as broken rather than as unbuilt, and `/library/f/:id` had nothing to
+  resolve against.
+
 ### Routes
 
 | Route                   | Access                                                     |
@@ -97,11 +165,15 @@ being that a returning user is *not* asked the same three questions after every 
 | Forms | react-hook-form + Zod via `standardSchemaResolver` |
 | Auth client | `better-auth/react` |
 | Client state | Zustand |
+| Media | **mediabunny** — remux, duration, poster frame, all in the browser |
 | Theming | `next-themes` plus a custom CSS-variable primary-colour system |
 
-TanStack Query is still not installed. It earns its place when routes start fetching lists from the
-API; the session is server-rendered and the auth forms are three fields, so adding it now would be
-ceremony.
+TanStack Query is still not installed. The library is server-rendered and the upload flow is one
+long imperative sequence with its own progress state, so there is still no client cache to manage.
+It earns its place when a route needs to refetch a list in the browser.
+
+`fix-webm-duration` is gone. It patched only the duration and never added a seek index, which the
+plan called a stopgap; mediabunny does the whole job.
 
 ## Codebase map
 

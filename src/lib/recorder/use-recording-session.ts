@@ -2,17 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import fixWebmDuration from "fix-webm-duration";
 import { mixAudioTracks, pickSupportedMimeType, RECORDING } from "@/lib/recorder/capture";
+import { isOpfsSupported, newSessionId, OpfsRecordingBuffer } from "@/lib/recorder/opfs";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
 
 const COUNTDOWN_START = 3;
 const COUNTDOWN_TICK_MS = 900;
 const TICK_MS = 200;
 
-/** Drives the real MediaRecorder lifecycle for /record: countdown, capture, pause/resume,
- * restart, the 5-minute cap, and the browser's native "Stop sharing" control - all against
- * `useRecorderStore`'s live-session fields. */
+/**
+ * Drives the real MediaRecorder lifecycle: countdown, capture, pause/resume,
+ * restart, the 5-minute cap, and the browser's native "Stop sharing" control —
+ * all against `useRecorderStore`'s live-session fields.
+ *
+ * Called from `RecordingBanner`, which floats over whatever page the user is
+ * on. The only navigation it performs is the one at the end of a take, to
+ * `/record/processing`: cancelling or restarting leaves the user exactly where
+ * they are, because they never went anywhere to begin with.
+ */
 export function useRecordingSession() {
   const router = useRouter();
   const displayStream = useRecorderStore((s) => s.displayStream);
@@ -26,21 +33,34 @@ export function useRecordingSession() {
   const pausedAtRef = useRef<number | null>(null);
   const startedRecordingRef = useRef(false);
 
+  /**
+   * Hands the raw capture off to `/record/processing`, which does the expensive
+   * part (remux, poster frame, upload) where there is a screen to show progress
+   * on. Nothing is re-encoded here.
+   */
   const finalize = useCallback(async () => {
     const s = useRecorderStore.getState();
     const mimeType = s.recorder?.mimeType || "video/webm";
-    let blob: Blob = new Blob(s.chunks, { type: mimeType });
+
     // Stopping while paused: the clock froze at pausedAtRef, and the recorder captured
     // nothing since. Measuring to `now` would pad the duration with the paused gap.
     const durationMs = (pausedAtRef.current ?? Date.now()) - startedAtRef.current;
-    if (mimeType.includes("webm")) {
-      try {
-        blob = await fixWebmDuration(blob, durationMs, { logger: false });
-      } catch {
-        // best-effort - an unpatched duration still plays, just may mis-seek
-      }
-    }
+
+    /**
+     * Prefer the OPFS file: it is disk-backed, so slicing it for upload later
+     * never makes the whole recording resident. The in-memory chunks are the
+     * fallback for a browser without OPFS or a write that failed mid-take —
+     * losing a five-minute recording to a storage hiccup is not an acceptable
+     * trade for tidier memory.
+     */
+    const file = (await s.opfsBuffer?.close(mimeType)) ?? null;
+    const blob: Blob = file ?? new Blob(s.chunks, { type: mimeType });
+
+    s.setOpfsBuffer(null);
     s.setRecordedResult(blob, mimeType, durationMs);
+    // Once the recording is safely in `recordedBlob` the chunks are dead weight,
+    // and they are the largest thing this store holds.
+    if (file) s.clearChunks();
     s.releaseLiveStreams();
     s.setPhase("stopped");
     router.push("/record/processing");
@@ -62,8 +82,49 @@ export function useRecordingSession() {
       audioBitsPerSecond: RECORDING.audioBitsPerSecond,
     });
     s.clearChunks();
+
+    /**
+     * Open the OPFS sink for this take (§6.5). Started here rather than awaited
+     * before `recorder.start()`: the buffer only needs to exist by the time the
+     * first chunk arrives a second later, and awaiting would put a filesystem
+     * round trip between the countdown ending and the recording starting.
+     */
+    const sessionId = newSessionId();
+    s.setSessionId(sessionId);
+    if (isOpfsSupported()) {
+      void OpfsRecordingBuffer.open(sessionId)
+        .then((buffer) => {
+          const current = useRecorderStore.getState();
+          // The take may already be over — a two-second recording can outrun
+          // this. Discard rather than attach a sink to a finished session.
+          if (current.recorder !== recorder) {
+            void buffer.discard();
+            return;
+          }
+          current.setOpfsBuffer(buffer);
+          /**
+           * Re-read after attaching, not before. `setOpfsBuffer` is synchronous
+           * and no event can fire between these two lines, so every chunk is
+           * either already in this array or will arrive at a handler that can
+           * see the buffer — and none can be in neither.
+           */
+          for (const chunk of useRecorderStore.getState().chunks) buffer.write(chunk);
+        })
+        .catch(() => {
+          // No OPFS this time; the in-memory chunks carry the recording.
+        });
+    }
+
     recorder.ondataavailable = (e) => {
-      if (e.data.size) useRecorderStore.getState().pushChunk(e.data);
+      if (!e.data.size) return;
+      const current = useRecorderStore.getState();
+      /**
+       * Every chunk goes to both sinks until the OPFS file is confirmed healthy
+       * at `close()`. Dropping the in-memory copy the moment a buffer exists
+       * would mean a write failure at minute four silently truncates the take.
+       */
+      current.pushChunk(e.data);
+      current.opfsBuffer?.write(e.data);
     };
     recorder.onstop = () => void finalize();
     s.setRecorder(recorder);
@@ -147,8 +208,10 @@ export function useRecordingSession() {
     const s = useRecorderStore.getState();
     const track = s.displayStream?.getVideoTracks()[0];
     if (!s.displayStream || !track || track.readyState === "ended") {
+      // The share was revoked from the browser's own bar, so there is nothing
+      // left to restart into. Clearing `displayStream` takes the banner down
+      // with it; the user is left on the page they were already on.
       s.cleanupAndReset();
-      router.replace("/library");
       return;
     }
     const recorder = s.recorder;
@@ -161,13 +224,17 @@ export function useRecordingSession() {
     if (s.mixerAudioContext && s.mixerAudioContext.state !== "closed") {
       void s.mixerAudioContext.close();
     }
+    // The discarded take's OPFS file goes with it — `buildAndStart` opens a new
+    // session, so without this the old file would be left for the recovery scan
+    // to offer back as if the user had lost it.
+    void s.opfsBuffer?.discard();
+    s.setOpfsBuffer(null);
     buildAndStart();
-  }, [buildAndStart, router]);
+  }, [buildAndStart]);
 
   const cancel = useCallback(() => {
     useRecorderStore.getState().cleanupAndReset();
-    router.push("/library");
-  }, [router]);
+  }, []);
 
   return {
     countdown,

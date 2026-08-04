@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { PrivacyBadge } from "@/components/library/privacy-badge";
-import { VideoPlayerMock } from "./video-player-mock";
+import { VideoPlayer } from "./video-player";
 import { CommentsSection } from "./comments-section";
 import { TranscriptList } from "./transcript-list";
 import { ChaptersList } from "./chapters-list";
@@ -52,7 +52,10 @@ export function OwnerVideoView({
 
       <div className="flex flex-wrap items-start gap-5.5">
         <div className="flex min-w-0 flex-1 basis-[440px] flex-col gap-4">
-          <VideoPlayerMock
+          <VideoPlayer
+            src={video.playbackUrl ?? null}
+            poster={video.thumbnailUrl ?? null}
+            status={video.status ?? "ready"}
             code={video.code}
             durationSeconds={video.durationSeconds}
             chapters={chapters}
@@ -107,7 +110,12 @@ export function OwnerVideoView({
       </div>
 
       <ShareDialog video={video} open={shareOpen} onOpenChange={setShareOpen} />
-      <DeleteDialog videoTitle={video.title} open={deleteOpen} onOpenChange={setDeleteOpen} />
+      <DeleteDialog
+        videoId={video.id}
+        videoTitle={video.title}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
     </div>
   );
 }

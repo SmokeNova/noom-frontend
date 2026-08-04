@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { stopStream } from "@/lib/recorder/capture";
+import { removeSession, type OpfsRecordingBuffer } from "@/lib/recorder/opfs";
 
 export type RecordingSource = "screen" | "tab" | "window";
 export type RecordingQuality = "720p" | "1080p" | "4K";
@@ -24,9 +25,20 @@ interface RecorderState {
   resolvedSource: DisplaySurface;
   gotSystemAudio: boolean;
   recorder: MediaRecorder | null;
+  /**
+   * A fallback, not the recording. Chunks are streamed to OPFS as they arrive
+   * (§6.5) and the file there is what gets finalized; this array only matters if
+   * OPFS is unavailable or a write failed mid-take, in which case losing the
+   * take would be a far worse outcome than holding ~95 MB briefly.
+   */
   chunks: Blob[];
+  /** The OPFS sink for the take in progress. Null between recordings. */
+  opfsBuffer: OpfsRecordingBuffer | null;
+  /** Names this take's OPFS files, and survives into the processing screen. */
+  sessionId: string | null;
   recordedBlob: Blob | null;
   recordedMimeType: string | null;
+  /** The recorder's wall clock. The finalized container's duration supersedes it. */
   recordedDurationMs: number;
   mixerAudioContext: AudioContext | null;
   phase: RecorderPhase;
@@ -48,6 +60,8 @@ interface RecorderState {
   setRecorder: (recorder: MediaRecorder | null) => void;
   pushChunk: (chunk: Blob) => void;
   clearChunks: () => void;
+  setOpfsBuffer: (buffer: OpfsRecordingBuffer | null) => void;
+  setSessionId: (sessionId: string | null) => void;
   setRecordedResult: (blob: Blob | null, mimeType: string | null, durationMs: number) => void;
   setMixerAudioContext: (ctx: AudioContext | null) => void;
   setPhase: (phase: RecorderPhase) => void;
@@ -84,6 +98,8 @@ const liveSessionDefaults = {
   gotSystemAudio: false,
   recorder: null as MediaRecorder | null,
   chunks: [] as Blob[],
+  opfsBuffer: null as OpfsRecordingBuffer | null,
+  sessionId: null as string | null,
   recordedBlob: null as Blob | null,
   recordedMimeType: null as string | null,
   recordedDurationMs: 0,
@@ -118,6 +134,8 @@ export const useRecorderStore = create<RecorderState>()((set, get) => ({
   setRecorder: (recorder) => set({ recorder }),
   pushChunk: (chunk) => set((s) => ({ chunks: [...s.chunks, chunk] })),
   clearChunks: () => set({ chunks: [] }),
+  setOpfsBuffer: (opfsBuffer) => set({ opfsBuffer }),
+  setSessionId: (sessionId) => set({ sessionId }),
   setRecordedResult: (recordedBlob, recordedMimeType, recordedDurationMs) =>
     set({ recordedBlob, recordedMimeType, recordedDurationMs }),
   setMixerAudioContext: (mixerAudioContext) => set({ mixerAudioContext }),
@@ -143,6 +161,11 @@ export const useRecorderStore = create<RecorderState>()((set, get) => ({
     const s = get();
     stopStream(s.micStream);
     stopStream(s.displayStream);
+    // Abandoning a take means abandoning its OPFS files too. Not awaited: this
+    // runs from unmount and navigation handlers, and a leftover file would be
+    // swept by the recovery scan anyway.
+    void s.opfsBuffer?.discard();
+    if (!s.opfsBuffer && s.sessionId) void removeSession(s.sessionId);
     if (s.recorder && s.recorder.state !== "inactive") {
       s.recorder.ondataavailable = null;
       s.recorder.onstop = null;

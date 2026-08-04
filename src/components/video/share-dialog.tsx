@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useIsClient } from "@/hooks/use-is-client";
+import { copyText, relativeShareUrl, shareUrlFor, withoutScheme } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import type { Video, VideoPrivacy } from "@/lib/types";
 
@@ -22,12 +24,19 @@ export function ShareDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const mounted = useIsClient();
   const [privacy, setPrivacy] = useState<VideoPrivacy>(video.privacy);
-  const [emails, setEmails] = useState<string[]>(["dev@acme.co", "ana@acme.co"]);
+  const [emails, setEmails] = useState<string[]>([]);
   const [emailDraft, setEmailDraft] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
-  const shareUrl = `noom.to/v/${video.slug}`;
+  /**
+   * The absolute URL only exists once there is a `window` to read the origin
+   * from, so the first render shows the path. That render is never seen: the
+   * dialog's content is not mounted until it opens, which is long after
+   * hydration.
+   */
+  const shareUrl = mounted ? shareUrlFor(video.slug) : relativeShareUrl(video.slug);
 
   function addEmail() {
     const v = emailDraft.trim();
@@ -36,9 +45,10 @@ export function ShareDialog({
     setEmailDraft("");
   }
 
-  function copyLink() {
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1400);
+  async function copyLink() {
+    const ok = await copyText(shareUrl);
+    setCopyState(ok ? "copied" : "failed");
+    window.setTimeout(() => setCopyState("idle"), ok ? 1400 : 3000);
   }
 
   return (
@@ -80,12 +90,27 @@ export function ShareDialog({
           })}
         </div>
 
+        {/*
+          Said plainly rather than implied. Visibility and the access list are
+          Phase 4 (§20) and nothing here reaches the API yet — a selector that
+          quietly discards the choice is worse than one that admits it, and the
+          seeded fake addresses that used to sit below read as a real grant list
+          somebody had already been given.
+        */}
+        <span className="text-wrap-pretty -mt-1 text-[11.5px] text-muted-foreground">
+          Sharing controls aren&apos;t wired up yet — the link below works, and every video is
+          reachable by anyone who has it.
+        </span>
+
         {privacy === "emails" && (
           <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-4">
             <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
               Allowed accounts
             </span>
             <div className="flex flex-wrap gap-1.5">
+              {emails.length === 0 && (
+                <span className="text-[12px] text-muted-foreground">Nobody yet.</span>
+              )}
               {emails.map((email, i) => (
                 <span
                   key={email + i}
@@ -122,23 +147,36 @@ export function ShareDialog({
           </div>
         )}
 
-        <div className="flex h-12 items-center gap-2.5 rounded-full bg-primary-soft pr-1.5 pl-4.5">
-          <span className="flex-1 truncate font-mono text-[13px] text-primary">{shareUrl}</span>
-          <Button size="sm" className="h-9" onClick={copyLink}>
-            {copied ? "Copied" : "Copy link"}
-          </Button>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex h-12 items-center gap-2.5 rounded-full bg-primary-soft pr-1.5 pl-4.5">
+            <span
+              className="min-w-0 flex-1 truncate font-mono text-[13px] text-primary"
+              title={shareUrl}
+            >
+              {withoutScheme(shareUrl)}
+            </span>
+            <Button size="sm" className="h-9 flex-none" onClick={() => void copyLink()}>
+              {copyState === "copied" ? "Copied" : copyState === "failed" ? "Failed" : "Copy link"}
+            </Button>
+          </div>
+          {copyState === "failed" && (
+            <span className="px-1 text-[11.5px] font-semibold text-destructive">
+              Your browser blocked the clipboard — select the link above and copy it manually.
+            </span>
+          )}
         </div>
 
         <div className="flex gap-2.5">
           <Button
             variant="outline"
-            className="flex-1"
+            className="min-w-0 flex-1"
             size="lg"
-            nativeButton={false} render={<Link href={`/v/${video.slug}`} />}
+            nativeButton={false}
+            render={<Link href={relativeShareUrl(video.slug)} />}
           >
-            Open share page
+            Open link
           </Button>
-          <Button className="flex-1" size="lg" onClick={() => onOpenChange(false)}>
+          <Button className="min-w-0 flex-1" size="lg" onClick={() => onOpenChange(false)}>
             Done
           </Button>
         </div>

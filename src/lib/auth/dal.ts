@@ -34,11 +34,16 @@ export interface Me {
     completed: boolean;
     completedAt: string | null;
   };
+  /**
+   * The allowance is **ten recordings of up to five minutes** — there is no
+   * per-user byte total, and deliberately no `maxStorageBytes` to divide by.
+   * `storageBytes` is reported for display only.
+   */
   usage: {
     videoCount: number;
     maxVideos: number;
+    maxVideoDurationSec: number;
     storageBytes: number;
-    maxStorageBytes: number;
   };
   uploadsEnabled: boolean;
 }

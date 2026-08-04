@@ -8,6 +8,7 @@ import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { ChaptersList } from "./chapters-list";
 import { TranscriptList } from "./transcript-list";
 import { MOCK_AUTHOR } from "@/lib/mock-data";
+import { copyText } from "@/lib/share";
 import type { Chapter, TranscriptLine, Video } from "@/lib/types";
 
 export function PublicVideoView({
@@ -22,7 +23,9 @@ export function PublicVideoView({
   const [t, setT] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  function copyLink() {
+  async function copyLink() {
+    // This page *is* the share link, so there is nothing to construct.
+    if (!(await copyText(window.location.href))) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1400);
   }
@@ -83,7 +86,7 @@ export function PublicVideoView({
                   <MessageCircle className="size-3.75" strokeWidth={2.25} />
                   Comment
                 </Button>
-                <Button onClick={copyLink}>{copied ? "Copied" : "Copy link"}</Button>
+                <Button onClick={() => void copyLink()}>{copied ? "Copied" : "Copy link"}</Button>
               </div>
               <p className="max-w-[64ch] pt-1 text-[14.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
                 {video.summary}

@@ -2,36 +2,33 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Video, Link2, Lock, Plus, Settings as SettingsIcon } from "lucide-react";
+import { Video, Link2, Lock, Settings as SettingsIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import type { AppUser } from "@/lib/auth/app-user";
-import { FOLDERS, VIDEOS, videoCountForFolder } from "@/lib/mock-data";
+import {
+  formatBytes,
+  recordingBlockedReason,
+  type LibrarySummary,
+} from "@/lib/library-summary";
 
 const NAV_ITEMS = [
-  { id: "all", label: "All videos", icon: Video, count: VIDEOS.length },
-  {
-    id: "link",
-    label: "Shared with link",
-    icon: Link2,
-    count: VIDEOS.filter((v) => v.privacy === "link").length,
-  },
-  {
-    id: "private",
-    label: "Private",
-    icon: Lock,
-    count: VIDEOS.filter((v) => v.privacy === "private").length,
-  },
+  { id: "all", label: "All videos", icon: Video },
+  { id: "link", label: "Shared with link", icon: Link2 },
+  { id: "private", label: "Private", icon: Lock },
 ] as const;
 
 export function SidebarContent({
   user,
+  summary,
   collapsed,
   onNavigate,
   onNewRecording,
 }: {
   user: AppUser;
+  /** Counts, quota and the upload kill switch, resolved server-side. */
+  summary: LibrarySummary;
   collapsed: boolean;
   onNavigate?: () => void;
   /** Opens the New recording dialog, which `AppShell` owns so it survives the mobile
@@ -41,9 +38,14 @@ export function SidebarContent({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeFilter = searchParams.get("filter") ?? "all";
-  const inFolder = pathname.startsWith("/library/f/");
 
   const showLabel = !collapsed;
+  const blockedReason = recordingBlockedReason(summary);
+  const slotsPercent = Math.min(
+    100,
+    Math.round((summary.quota.videoCount / summary.quota.maxVideos) * 100),
+  );
+  const maxMinutes = Math.round(summary.quota.maxVideoDurationSec / 60);
 
   return (
     <div className="flex h-full flex-col gap-5 overflow-hidden">
@@ -56,12 +58,14 @@ export function SidebarContent({
         {showLabel && <BrandWordmark />}
       </Link>
 
+      {/* Disabled before capture, never after — see `recordingBlockedReason`. */}
       <Button
         onClick={() => {
           onNavigate?.();
           onNewRecording();
         }}
-        title="New recording"
+        disabled={blockedReason !== null}
+        title={blockedReason ?? "New recording"}
         aria-label="New recording"
         className="h-[46px] flex-none gap-2 overflow-hidden px-4 text-[14.5px]"
       >
@@ -69,12 +73,18 @@ export function SidebarContent({
         {showLabel && <span>New recording</span>}
       </Button>
 
+      {showLabel && blockedReason && (
+        <span className="flex-none text-wrap-pretty rounded-2xl bg-destructive/8 px-3.5 py-2.5 text-[11.5px] font-semibold text-destructive">
+          {blockedReason}
+        </span>
+      )}
+
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-1 scrollbar-none">
         <nav className="flex flex-col gap-[3px]">
           {NAV_ITEMS.map((item) => {
-            const active =
-              pathname === "/library" && !inFolder && activeFilter === item.id;
+            const active = pathname === "/library" && activeFilter === item.id;
             const Icon = item.icon;
+            const count = summary.counts[item.id];
             return (
               <Link
                 key={item.id}
@@ -99,9 +109,7 @@ export function SidebarContent({
                 {showLabel && (
                   <>
                     <span className="flex-1">{item.label}</span>
-                    <span className="font-mono text-[11.5px] opacity-60">
-                      {item.count}
-                    </span>
+                    <span className="font-mono text-[11.5px] opacity-60">{count}</span>
                   </>
                 )}
               </Link>
@@ -109,77 +117,47 @@ export function SidebarContent({
           })}
         </nav>
 
-        <div className="flex flex-col gap-2">
-          <div className="flex h-[22px] items-center justify-between px-1">
-            {showLabel && (
-              <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-                Folders
-              </span>
-            )}
-            <Button
-              variant="outline"
-              size="icon-xs"
-              title="New folder"
-              aria-label="New folder"
-              className={cn("size-[22px] text-muted-foreground", !showLabel && "mx-auto")}
-            >
-              <Plus className="size-3.5" strokeWidth={2.25} />
-            </Button>
+        {/*
+          Folders are Phase 6 (§20). The mock tree that used to live here was
+          removed with the mock library: three fake folders alongside real videos
+          reads as broken rather than as unbuilt, and `/library/f/:id` had nothing
+          to resolve against.
+        */}
+        {showLabel && (
+          <div className="flex flex-col gap-2">
+            <span className="px-1 font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+              Folders
+            </span>
+            <span className="text-wrap-pretty px-1 text-[12px] text-muted-foreground">
+              Coming soon — you&apos;ll be able to group recordings here.
+            </span>
           </div>
-          <div className="flex flex-col gap-[3px]">
-            {FOLDERS.map((folder) => {
-              const active = pathname === `/library/f/${folder.id}`;
-              return (
-                <Link
-                  key={folder.id}
-                  href={`/library/f/${folder.id}`}
-                  onClick={onNavigate}
-                  title={folder.name}
-                  className={cn(
-                    "flex h-9 items-center gap-2.5 overflow-hidden rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap",
-                    active
-                      ? "bg-primary-soft text-primary"
-                      : "text-foreground hover:bg-muted"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "-ml-1.5 flex size-[26px] flex-none items-center justify-center rounded-full font-extrabold text-[12px]",
-                      active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                    )}
-                  >
-                    {folder.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                  {showLabel && (
-                    <>
-                      <span className="flex-1 overflow-hidden text-ellipsis">
-                        {folder.name}
-                      </span>
-                      <span className="font-mono text-[11.5px] opacity-55">
-                        {videoCountForFolder(folder.id)}
-                      </span>
-                    </>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        )}
       </div>
 
       <div className="flex flex-none flex-col gap-2.5">
+        {/*
+          The real quota meter (§17.1 `QuotaMeter`), counting slots rather than
+          megabytes. It is the same number the record button is disabled on, and
+          the one the user can act on: "delete one" is obvious advice, "free up
+          80 MB" is a puzzle. The bytes are still shown, as a footnote, because
+          knowing roughly how much a library weighs is useful — but nothing is
+          divided by them, so nothing here implies a ceiling that isn't there.
+        */}
         {showLabel && (
           <div className="flex flex-col gap-2 rounded-2xl bg-primary-soft p-3.5">
             <span className="text-[13px] font-bold whitespace-nowrap">
-              {VIDEOS.length} of 25 videos used
+              {summary.quota.videoCount} of {summary.quota.maxVideos} videos used
             </span>
             <div className="h-1.5 overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
               <div
-                className="h-full rounded-full bg-primary"
-                style={{ width: `${Math.round((VIDEOS.length / 25) * 100)}%` }}
+                className="h-full rounded-full bg-primary transition-[width]"
+                style={{ width: `${slotsPercent}%` }}
               />
             </div>
-            <span className="text-[12.5px] font-bold text-primary">Go unlimited</span>
+            <span className="text-wrap-pretty font-mono text-[11.5px] text-primary">
+              Up to {maxMinutes} min each · {formatBytes(summary.quota.storageBytes)} stored
+            </span>
           </div>
         )}
         <Link

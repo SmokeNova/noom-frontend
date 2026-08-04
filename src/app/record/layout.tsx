@@ -1,11 +1,15 @@
-import { RecordShell } from "@/components/recorder/record-shell";
 import { requireOnboardedUser } from "@/lib/auth/dal";
 
 /**
- * Recording is signed-in-only, so this layout runs the same server-side check
- * as the `(app)` group. It is its own route group because the recorder is a
- * focused, chrome-free flow — no sidebar, no topbar — not because it is any
- * less protected.
+ * The wrapper for `/record/processing`, the one screen the recorder still owns.
+ *
+ * There is no `/record` page any more: capture happens under the banner in the
+ * root layout, wherever the user already was. What is left is the screen you
+ * land on *after* a take, where a title is chosen and the upload runs — a
+ * focused, chrome-free step with no sidebar and no topbar, which is why it is
+ * still its own route group rather than a page inside `(app)`.
+ *
+ * Signed-in-only, checked here so the page below inherits it.
  */
 /** Session-dependent, so never static — see the note in `(app)/layout.tsx`. */
 export const dynamic = "force-dynamic";
@@ -13,5 +17,5 @@ export const dynamic = "force-dynamic";
 export default async function RecordLayout({ children }: { children: React.ReactNode }) {
   await requireOnboardedUser();
 
-  return <RecordShell>{children}</RecordShell>;
+  return <div className="min-h-dvh bg-background">{children}</div>;
 }

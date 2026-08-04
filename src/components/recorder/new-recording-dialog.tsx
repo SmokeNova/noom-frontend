@@ -190,15 +190,32 @@ export function NewRecordingDialog({
         systemAudio: sysAudio,
       });
       const s = useRecorderStore.getState();
+      /**
+       * A finished take still in the store means this is "Record again", pressed
+       * from `/record/processing`. That is the one place a new recording has to
+       * move the user: the old preview would otherwise stay on screen, under a
+       * banner recording something else. Everywhere else, setting
+       * `displayStream` is the whole of starting — the banner in the root layout
+       * is watching for it, and the user stays on the page they pressed the
+       * button from, which is usually the one they are about to record.
+       */
+      const replacingPreviousTake = s.recordedBlob !== null;
+
       s.setDisplayStream(stream);
       s.setResolvedSource(resolvedSurface);
       s.setGotSystemAudio(gotSystemAudio);
       // Close without handleOpenChange: the mic stream is the recording's, not the
-      // dialog's, from here on. Clearing `starting` in the same batch means a dialog that
-      // outlives the navigation (nothing forces it to unmount) reopens ready to go.
+      // dialog's, from here on.
       setStarting(false);
       onOpenChange(false);
-      router.push("/record");
+
+      if (replacingPreviousTake) {
+        router.push("/library");
+        // Dropped only after the navigation is queued, and dropped at all
+        // because it is the largest thing this store holds — up to ~100 MB of
+        // a take the user has just chosen to replace.
+        s.setRecordedResult(null, null, 0);
+      }
     } catch (err) {
       setErrorMessage(
         err instanceof CaptureError && err.kind === "cancelled"
