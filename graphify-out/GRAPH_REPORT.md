@@ -1,114 +1,100 @@
-# Graph Report - noom-frontend  (2026-08-03)
+# Graph Report - noom-frontend  (2026-08-04)
 
 ## Corpus Check
-- 120 files · ~41,183 words
+- 140 files · ~53,671 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 643 nodes · 1277 edges · 42 communities (33 shown, 9 thin omitted)
+- 726 nodes · 1539 edges · 35 communities (26 shown, 9 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2d1e86cc`
+- Built from commit: `35968ee2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- capture.ts
-- button.tsx
-- sign-up-form.tsx
+- utils.ts
+- owner-video-view.tsx
+- share-dialog.tsx
 - devDependencies
-- settings/page.tsx
-- library-view.tsx
+- button.tsx
 - compilerOptions
 - dependencies
-- cn
-- recovery-prompt.tsx
+- new-recording-dialog.tsx
 - components.json
 - route.ts
-- sidebar-content.tsx
-- use-recording-upload.ts
+- app-shell.tsx
+- api/client.ts
 - app/layout.tsx
 - { signIn, signUp, signOut }
 - AGENTS.md
-- app-shell.tsx
+- sheet.tsx
 - eslint.config.mjs
 - commit-msg
 - pre-commit
 - next.config.ts
 - postcss.config.mjs
-- dropdown-menu.tsx
 - post-commit
 - Noom — web app
 - post-checkout
-- popover.tsx
+- reaction-bar.tsx
 - CLAUDE.md
-- onboarding-defaults.tsx
-- new-recording-dialog.tsx
-- badge.tsx
-- upload-progress.tsx
-- brand-mark.tsx
 - dialog.tsx
-- profile/page.tsx
-- recorder-store.ts
-- routes.ts
-- server.ts
-- dal.ts
-- tabs.tsx
+- badge.tsx
+- cn
+- v/[slug]/page.tsx
+- comments-panel.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 110 edges
-2. `Button()` - 33 edges
+1. `cn()` - 95 edges
+2. `Button()` - 35 edges
 3. `compilerOptions` - 16 edges
-4. `useRecordingUpload()` - 12 edges
-5. `OpfsRecordingBuffer` - 11 edges
-6. `Video` - 10 edges
-7. `useIsClient()` - 10 edges
-8. `formatClock()` - 10 edges
-9. `Noom — web app` - 8 edges
-10. `finalizeRecording()` - 8 edges
+4. `formatClock()` - 15 edges
+5. `useRecordingUpload()` - 12 edges
+6. `NewRecordingDialog()` - 11 edges
+7. `useIsClient()` - 11 edges
+8. `OpfsRecordingBuffer` - 11 edges
+9. `CommentsPanel()` - 10 edges
+10. `apiFetch()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `DropdownMenuContent()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
-- `DropdownMenuLabel()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
-- `DropdownMenuItem()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
-- `DropdownMenuSubTrigger()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
-- `DropdownMenuSubContent()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
+- `LiveBar()` --calls--> `formatClock()`  [EXTRACTED]
+  src/components/recorder/recording-banner.tsx → src/lib/format.ts
+- `DialogOverlay()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `DialogHeader()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `DialogFooter()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `PopoverHeader()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/popover.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (42 total, 9 thin omitted)
+## Communities (35 total, 9 thin omitted)
 
-### Community 0 - "capture.ts"
-Cohesion: 0.18
-Nodes (13): DISPLAY_SURFACE_HINT, DisplayCaptureResult, DisplaySurface, getCameraStream(), getDisplayCapture(), getMicStream(), MIME_CANDIDATES, mixAudioTracks() (+5 more)
+### Community 0 - "utils.ts"
+Cohesion: 0.44
+Nodes (4): TextFieldProps, Input(), Label(), PasswordInput
 
-### Community 1 - "button.tsx"
-Cohesion: 0.09
-Nodes (42): generateMetadata(), OwnerVideoPage(), generateMetadata(), PublicVideoPage(), LiveBar(), SURFACE_LABEL, Button(), buttonVariants (+34 more)
+### Community 1 - "owner-video-view.tsx"
+Cohesion: 0.06
+Nodes (49): metadata, generateMetadata(), OwnerVideoPage(), EmptyState(), LibraryControls(), LibraryView(), PrivacyBadge(), STYLES (+41 more)
 
-### Community 2 - "sign-up-form.tsx"
-Cohesion: 0.13
-Nodes (17): FormError(), TextField, TextFieldProps, Input(), authClient, AuthClientError, describeAuthError(), safeNextPath() (+9 more)
+### Community 2 - "share-dialog.tsx"
+Cohesion: 0.21
+Nodes (11): Switch(), API_VISIBILITY, GRANT_STATE_LABEL, PRIVACY_OPTIONS, ShareDialog(), accessApi, ApiAccessGrant, copyText() (+3 more)
 
 ### Community 3 - "devDependencies"
+Cohesion: 0.05
+Nodes (36): @commitlint/cli, @commitlint/config-conventional, eslint, eslint-config-next, husky, devDependencies, @commitlint/cli, @commitlint/config-conventional (+28 more)
+
+### Community 4 - "button.tsx"
 Cohesion: 0.06
-Nodes (32): @commitlint/cli, @commitlint/config-conventional, eslint, eslint-config-next, husky, devDependencies, @commitlint/cli, @commitlint/config-conventional (+24 more)
-
-### Community 4 - "settings/page.tsx"
-Cohesion: 0.12
-Nodes (20): SettingsPage(), THEME_TILES, TOGGLES, OnboardingConnectAiPage(), PERKS, PrimaryColorSwatches(), ThemeToggle(), Topbar() (+12 more)
-
-### Community 5 - "library-view.tsx"
-Cohesion: 0.13
-Nodes (17): metadata, EmptyState(), LibraryControls(), LibraryView(), PrivacyBadge(), STYLES, VideoCard(), VideoListRow() (+9 more)
+Nodes (48): SettingsPage(), THEME_TILES, TOGGLES, OnboardingConnectAiPage(), PERKS, OnboardingProfilePage(), ROLES, OnboardingWorkspacePage() (+40 more)
 
 ### Community 6 - "compilerOptions"
 Cohesion: 0.07
@@ -116,123 +102,87 @@ Nodes (29): dom, dom.asynciterable, dom.iterable, esnext, **/*.mts, .next/dev/ty
 
 ### Community 7 - "dependencies"
 Cohesion: 0.05
-Nodes (37): @base-ui/react, better-auth, class-variance-authority, clsx, @hookform/resolvers, lucide-react, mediabunny, next (+29 more)
+Nodes (39): @base-ui/react, better-auth, class-variance-authority, clsx, @hookform/resolvers, lucide-react, mediabunny, next (+31 more)
 
-### Community 8 - "cn"
-Cohesion: 0.16
-Nodes (16): Avatar(), AvatarBadge(), AvatarFallback(), AvatarGroup(), AvatarGroupCount(), AvatarImage(), Label(), RadioGroup() (+8 more)
-
-### Community 9 - "recovery-prompt.tsx"
-Cohesion: 0.19
-Nodes (10): formatBytes(), RecoveryPrompt(), findRecoverableRecording(), isOpfsSupported(), OpfsRecordingBuffer, persistFinalized(), RecoverableRecording, removeSession() (+2 more)
+### Community 9 - "new-recording-dialog.tsx"
+Cohesion: 0.06
+Nodes (49): formatBytes(), RecordProcessingPage(), NewRecordingDialog(), QUALITIES, SOURCES, LiveBar(), RecordingBanner(), SURFACE_LABEL (+41 more)
 
 ### Community 10 - "components.json"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
 ### Community 11 - "route.ts"
-Cohesion: 0.18
-Nodes (12): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+4 more)
+Cohesion: 0.11
+Nodes (19): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+11 more)
 
-### Community 12 - "sidebar-content.tsx"
-Cohesion: 0.20
-Nodes (14): AppLayout(), dynamic, AppShell(), NAV_ITEMS, SidebarContent(), getMyVideos, AppUser, initialsOf() (+6 more)
+### Community 12 - "app-shell.tsx"
+Cohesion: 0.09
+Nodes (37): AppLayout(), dynamic, dynamic, OnboardingLayout(), dynamic, RecordLayout(), AppShell(), NAV_ITEMS (+29 more)
 
-### Community 13 - "use-recording-upload.ts"
+### Community 13 - "api/client.ts"
 Cohesion: 0.07
-Nodes (47): revalidateLibraryAction(), ProcessingStep, ApiError, ApiVideo, ApiVideoPage, CompletedPart, CreateVideoInput, PartUrl (+39 more)
+Nodes (43): ProcessingStep, ApiError, ApiVideo, commentsApi, CompletedPart, CreateVideoInput, PartUrl, UpdateVideoInput (+35 more)
 
 ### Community 14 - "app/layout.tsx"
-Cohesion: 0.15
-Nodes (12): jetbrainsMono, metadata, plusJakartaSans, PrimaryColorProvider(), RecordingBanner(), ThemeProvider(), TooltipContent(), TooltipProvider() (+4 more)
+Cohesion: 0.10
+Nodes (23): jetbrainsMono, metadata, plusJakartaSans, PrimaryColorProvider(), QueryProvider(), ThemeProvider(), TooltipContent(), TooltipProvider() (+15 more)
 
-### Community 17 - "app-shell.tsx"
-Cohesion: 0.21
+### Community 17 - "sheet.tsx"
+Cohesion: 0.18
 Nodes (7): Sheet(), SheetContent(), SheetDescription(), SheetFooter(), SheetHeader(), SheetOverlay(), SheetTitle()
-
-### Community 24 - "dropdown-menu.tsx"
-Cohesion: 0.12
-Nodes (9): DropdownMenuCheckboxItem(), DropdownMenuContent(), DropdownMenuItem(), DropdownMenuLabel(), DropdownMenuRadioItem(), DropdownMenuSeparator(), DropdownMenuShortcut(), DropdownMenuSubContent() (+1 more)
 
 ### Community 25 - "post-commit"
 Cohesion: 0.40
 Nodes (4): post-commit script, GRAPHIFY_CHANGED, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
 ### Community 26 - "Noom — web app"
-Cohesion: 0.17
-Nodes (11): Codebase map, Conventions, Deployment, Environment, Getting started, How authentication works, Noom — web app, Recording → uploaded (+3 more)
+Cohesion: 0.12
+Nodes (15): Codebase map, Comments and views, Conventions, Deployment, Environment, Getting started, How authentication works, Noom — web app (+7 more)
 
 ### Community 27 - "post-checkout"
 Cohesion: 0.50
 Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
-### Community 28 - "popover.tsx"
-Cohesion: 0.29
-Nodes (4): PopoverContent(), PopoverDescription(), PopoverHeader(), PopoverTitle()
+### Community 28 - "reaction-bar.tsx"
+Cohesion: 0.24
+Nodes (9): Popover(), PopoverContent(), PopoverDescription(), PopoverHeader(), PopoverTitle(), PopoverTrigger(), ReactionBar(), ApiCommentReaction (+1 more)
 
-### Community 30 - "onboarding-defaults.tsx"
-Cohesion: 0.40
-Nodes (4): OnboardingDefaults, OnboardingDefaultsContext, OnboardingDefaultsProvider(), suggestWorkspaceName()
+### Community 31 - "dialog.tsx"
+Cohesion: 0.22
+Nodes (6): DialogContent(), DialogFooter(), DialogHeader(), DialogOverlay(), DialogTitle(), DeleteDialog()
 
-### Community 31 - "new-recording-dialog.tsx"
-Cohesion: 0.13
-Nodes (15): NewRecordingDialog(), QUALITIES, SOURCES, SelectContent(), SelectGroup(), SelectItem(), SelectLabel(), SelectScrollDownButton() (+7 more)
-
-### Community 33 - "upload-progress.tsx"
-Cohesion: 0.28
-Nodes (7): STEPS, UploadProgress(), Progress(), ProgressIndicator(), ProgressLabel(), ProgressTrack(), ProgressValue()
-
-### Community 34 - "brand-mark.tsx"
-Cohesion: 0.15
-Nodes (11): metadata, FEATURES, metadata, AuthScreen(), SignUpForm(), BrandMark(), BrandWordmark(), PILLS (+3 more)
-
-### Community 35 - "dialog.tsx"
-Cohesion: 0.17
-Nodes (6): deleteVideoAction(), Dialog(), DialogContent(), DialogDescription(), DialogTitle(), DeleteDialog()
-
-### Community 36 - "profile/page.tsx"
-Cohesion: 0.27
-Nodes (9): OnboardingProfilePage(), ROLES, OnboardingWorkspacePage(), PRIVACY_OPTIONS, OnboardingNav(), OnboardingPrivacy, OnboardingRole, OnboardingState (+1 more)
-
-### Community 37 - "recorder-store.ts"
+### Community 33 - "cn"
 Cohesion: 0.18
-Nodes (11): formatBytes(), RecordProcessingPage(), stopStream(), DisplaySurface, liveSessionDefaults, MediaPermissionState, RecorderPhase, RecordingQuality (+3 more)
+Nodes (16): STEPS, UploadProgress(), Avatar(), AvatarBadge(), AvatarFallback(), AvatarGroup(), AvatarGroupCount(), AvatarImage() (+8 more)
 
-### Community 38 - "routes.ts"
-Cohesion: 0.32
-Nodes (11): AUTH_PREFIXES, isAuthPath(), isProtectedPath(), isUnder(), NEXT_PARAM, PROTECTED_PREFIXES, SESSION_COOKIE_NAMES, SIGN_IN_PATH (+3 more)
+### Community 34 - "v/[slug]/page.tsx"
+Cohesion: 0.07
+Nodes (27): EmbedPage(), metadata, metadata, FEATURES, metadata, claimInvite(), generateMetadata(), PublicVideoPage() (+19 more)
 
-### Community 39 - "server.ts"
-Cohesion: 0.31
-Nodes (6): completeOnboarding(), CompleteOnboardingResult, ApiError, apiFetch(), apiJson(), onboardingSchema
-
-### Community 40 - "dal.ts"
-Cohesion: 0.36
-Nodes (7): dynamic, RecordLayout(), getMe, requireOnboardedUser(), requireOnboardingUser(), requireUser(), ONBOARDING_START
-
-### Community 41 - "tabs.tsx"
-Cohesion: 0.40
-Nodes (5): Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger()
+### Community 41 - "comments-panel.tsx"
+Cohesion: 0.14
+Nodes (24): Skeleton(), Textarea(), AnalyticsPanel(), percent(), CommentItem(), CommentsPanel(), countAll(), PublicVideoView() (+16 more)
 
 ## Knowledge Gaps
-- **159 isolated node(s):** `plusJakartaSans`, `jetbrainsMono`, `metadata`, `dynamic`, `NAV_ITEMS` (+154 more)
+- **175 isolated node(s):** `What the tests cover, and what they deliberately do not`, `Environment`, `How authentication works`, `Recording → uploaded`, `Comments and views` (+170 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `badge.tsx`, `button.tsx`, `brand-mark.tsx`, `sign-up-form.tsx`, `settings/page.tsx`, `profile/page.tsx`, `library-view.tsx`, `upload-progress.tsx`, `dialog.tsx`, `tabs.tsx`, `sidebar-content.tsx`, `app/layout.tsx`, `app-shell.tsx`, `dropdown-menu.tsx`, `popover.tsx`, `new-recording-dialog.tsx`?**
-  _High betweenness centrality (0.180) - this node is a cross-community bridge._
-- **Why does `Button()` connect `button.tsx` to `brand-mark.tsx`, `sign-up-form.tsx`, `settings/page.tsx`, `recorder-store.ts`, `profile/page.tsx`, `library-view.tsx`, `cn`, `recovery-prompt.tsx`, `dialog.tsx`, `sidebar-content.tsx`, `app-shell.tsx`, `new-recording-dialog.tsx`?**
+- **Why does `cn()` connect `cn` to `utils.ts`, `owner-video-view.tsx`, `v/[slug]/page.tsx`, `badge.tsx`, `button.tsx`, `radio-group.tsx`, `share-dialog.tsx`, `new-recording-dialog.tsx`, `comments-panel.tsx`, `app-shell.tsx`, `app/layout.tsx`, `sheet.tsx`, `dropdown-menu.tsx`, `reaction-bar.tsx`, `dialog.tsx`?**
+  _High betweenness centrality (0.148) - this node is a cross-community bridge._
+- **Why does `Button()` connect `button.tsx` to `utils.ts`, `owner-video-view.tsx`, `v/[slug]/page.tsx`, `share-dialog.tsx`, `new-recording-dialog.tsx`, `comments-panel.tsx`, `app-shell.tsx`, `sheet.tsx`, `reaction-bar.tsx`, `dialog.tsx`?**
   _High betweenness centrality (0.069) - this node is a cross-community bridge._
-- **Why does `serverEnv` connect `route.ts` to `server.ts`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **What connects `plusJakartaSans`, `jetbrainsMono`, `metadata` to the rest of the system?**
-  _159 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `button.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09335839598997493 - nodes in this community are weakly interconnected._
-- **Should `sign-up-form.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.12615384615384614 - nodes in this community are weakly interconnected._
+- **What connects `What the tests cover, and what they deliberately do not`, `Environment`, `How authentication works` to the rest of the system?**
+  _175 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `owner-video-view.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.060455486542443065 - nodes in this community are weakly interconnected._
 - **Should `devDependencies` be split into smaller, more focused modules?**
-  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._
+- **Should `button.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.062111801242236024 - nodes in this community are weakly interconnected._
+- **Should `compilerOptions` be split into smaller, more focused modules?**
+  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._

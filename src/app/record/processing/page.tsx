@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
 import { UploadProgress } from "@/components/recorder/upload-progress";
-import { formatClock } from "@/lib/mock-data";
+import { formatClock } from "@/lib/format";
 import { useRecordingUpload } from "@/lib/recorder/use-recording-upload";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
 

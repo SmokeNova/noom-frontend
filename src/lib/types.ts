@@ -44,6 +44,18 @@ export interface Video {
   status?: VideoStatus;
   sizeBytes?: number;
   mimeType?: string;
+
+  /**
+   * The sharing settings, present only on an owner-scoped read. A viewer gets
+   * `ApiWatchVideo` instead, which carries none of them — see `watch.ts`.
+   */
+  allowComments?: boolean;
+  allowDownload?: boolean;
+  expiresAt?: string | null;
+  /** Whether a password is set. One bit; the hash never leaves the API. */
+  hasPassword?: boolean;
+  uniqueViews?: number;
+  commentCount?: number;
 }
 
 export interface TranscriptLine {

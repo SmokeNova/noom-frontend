@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatClock } from "@/lib/mock-data";
+import { formatClock } from "@/lib/format";
 import { VideoThumb } from "@/components/library/video-thumb";
 import type { Chapter } from "@/lib/types";
 

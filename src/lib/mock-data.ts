@@ -1,15 +1,4 @@
-import type { Chapter, Comment, Folder, TranscriptLine, Video } from "./types";
-
-/**
- * The person attached to a mock video or comment: the owner shown on the public
- * watch page, and the author of an optimistically posted comment.
- *
- * Deliberately **not** the signed-in user — that comes from the session now
- * (`toAppUser` in `lib/auth/app-user.ts`). This is placeholder data for two
- * features that are not real yet, and both call sites go real when videos
- * (Phase 2) and comments (Phase 5) do.
- */
-export const MOCK_AUTHOR = { name: "Maya Kern", initials: "MK" };
+import type { Chapter, Folder, TranscriptLine, Video } from "./types";
 
 export const FOLDERS: Folder[] = [
   { id: "product", name: "Product" },
@@ -150,28 +139,6 @@ export const CHAPTERS: Chapter[] = [
   { t: 186, title: "The share link" },
 ];
 
-export const COMMENTS: Comment[] = [
-  {
-    id: "c1",
-    initials: "DR",
-    name: "Dev Rao",
-    atSeconds: 72,
-    body: "Dropping the plan picker is the right call. Can we A/B the headline?",
-  },
-  {
-    id: "c2",
-    initials: "AS",
-    name: "Ana Silva",
-    atSeconds: 160,
-    body: "Copy on step two reads great now. Ship it.",
-  },
-];
-
-export function formatClock(totalSeconds: number): string {
-  const m = Math.floor(totalSeconds / 60);
-  const s = Math.floor(totalSeconds % 60);
-  return `${m}:${s < 10 ? "0" : ""}${s}`;
-}
 
 export function getVideoById(id: string): Video | undefined {
   return VIDEOS.find((v) => v.id === id);

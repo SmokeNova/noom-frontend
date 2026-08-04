@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatClock } from "@/lib/mock-data";
+import { formatClock } from "@/lib/format";
 import type { Chapter, VideoStatus } from "@/lib/types";
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.5] as const;
@@ -33,10 +33,12 @@ export function VideoPlayer({
   code,
   durationSeconds,
   chapters,
+  commentMarkers = [],
   t,
   setT,
   playing,
   setPlaying,
+  tracking,
 }: {
   src: string | null;
   poster: string | null;
@@ -44,10 +46,23 @@ export function VideoPlayer({
   code: string;
   durationSeconds: number;
   chapters: Chapter[];
+  /** Seconds at which a timestamped comment sits, drawn on the scrubber (§10.1). */
+  commentMarkers?: { id: string; t: number }[];
   t: number;
   setT: (t: number) => void;
   playing: boolean;
   setPlaying: (playing: boolean) => void;
+  /**
+   * View tracking, when the page wants it (§11.2). Optional because the
+   * player is also used where there is nothing to count — the embed's own
+   * page opens its session, and the recorder's preview counts nothing at all.
+   */
+  tracking?: {
+    onPlay: () => void;
+    onPause: () => void;
+    onEnded: () => void;
+    onTimeUpdate: (positionMs: number) => void;
+  };
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const shellRef = useRef<HTMLDivElement>(null);
@@ -164,9 +179,18 @@ export function VideoPlayer({
             muted={muted}
             className="size-full bg-black"
             onClick={togglePlay}
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onEnded={() => setPlaying(false)}
+            onPlay={() => {
+              setPlaying(true);
+              tracking?.onPlay();
+            }}
+            onPause={() => {
+              setPlaying(false);
+              tracking?.onPause();
+            }}
+            onEnded={() => {
+              setPlaying(false);
+              tracking?.onEnded();
+            }}
             onError={() => setFailed(true)}
             onLoadedMetadata={(e) => {
               /**
@@ -190,6 +214,11 @@ export function VideoPlayer({
                * float would re-render both of them on every tick to move a
                * highlight that only changes once a second.
                */
+              // Tracking gets the raw float: the furthest position reached is
+              // analytics, and rounding it down loses the last second of every
+              // completed view.
+              tracking?.onTimeUpdate(e.currentTarget.currentTime * 1000);
+
               const whole = Math.floor(e.currentTarget.currentTime);
               if (whole === emittedRef.current) return;
               emittedRef.current = whole;
@@ -230,6 +259,23 @@ export function VideoPlayer({
               title={c.title}
               className="absolute top-[-3px] h-3 w-[3px] rounded-full bg-white/75"
               style={{ left: `${duration > 0 ? (c.t / duration) * 100 : 0}%` }}
+            />
+          ))}
+          {/*
+            Comment markers sit *below* the bar and chapter markers above it, so
+            two things that mean different things never stack into one ambiguous
+            tick. `pointer-events-none` because the whole bar is the scrub
+            target, and a dot that swallowed the click would make the one moment
+            somebody most wants to jump to the one they cannot.
+          */}
+          {commentMarkers.map((marker) => (
+            <div
+              key={marker.id}
+              className="pointer-events-none absolute -bottom-[5px] size-[7px] rounded-full bg-amber-400 ring-2 ring-[#0c0c10]"
+              style={{
+                left: `${duration > 0 ? Math.min(100, (marker.t / duration) * 100) : 0}%`,
+                transform: "translateX(-50%)",
+              }}
             />
           ))}
         </div>

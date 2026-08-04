@@ -11,6 +11,12 @@ export const PRIMARY_PRESETS = [
 
 export const DEFAULT_PRIMARY = PRIMARY_PRESETS[0].hex;
 
+/**
+ * Shared with `theme-script.ts`, which reads this same entry from a `<head>`
+ * script so the saved colour is painted before React hydrates.
+ */
+export const THEME_STORAGE_KEY = "noom-theme";
+
 interface ThemeStoreState {
   primaryColor: string;
   setPrimaryColor: (hex: string) => void;
@@ -22,6 +28,6 @@ export const useThemeStore = create<ThemeStoreState>()(
       primaryColor: DEFAULT_PRIMARY,
       setPrimaryColor: (hex) => set({ primaryColor: hex }),
     }),
-    { name: "noom-theme" }
+    { name: THEME_STORAGE_KEY }
   )
 );

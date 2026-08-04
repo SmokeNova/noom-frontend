@@ -10,7 +10,7 @@ import type { Video } from "@/lib/types";
  * from the browser to render numbers the server already had.
  */
 export interface LibrarySummary {
-  counts: { all: number; link: number; private: number };
+  counts: { all: number; link: number; emails: number; private: number };
   quota: {
     videoCount: number;
     maxVideos: number;
@@ -30,6 +30,7 @@ export function toLibrarySummary(me: Me, videos: Video[]): LibrarySummary {
     counts: {
       all: videos.length,
       link: videos.filter((v) => v.privacy === "link").length,
+      emails: videos.filter((v) => v.privacy === "emails").length,
       private: videos.filter((v) => v.privacy === "private").length,
     },
     quota: me.usage,

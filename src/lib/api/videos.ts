@@ -64,6 +64,12 @@ export function toVideo(video: ApiVideo): Video {
     status: video.status,
     sizeBytes: video.sizeBytes,
     mimeType: video.mimeType,
+    allowComments: video.allowComments,
+    allowDownload: video.allowDownload,
+    expiresAt: video.expiresAt,
+    hasPassword: video.hasPassword,
+    uniqueViews: video.uniqueViewCount,
+    commentCount: video.commentCount,
   };
 }
 

@@ -1,0 +1,49 @@
+/**
+ * Formatting shared by the player, the scrubber, the transcript, the chapter
+ * list, the comment thread and the recording banner.
+ *
+ * It lived in `mock-data.ts` while the only things that needed a clock were
+ * mock. Six real components need one now, and none of them should be importing
+ * from a file whose job is to disappear.
+ */
+
+/** `93` → `1:33`. Seconds in, `m:ss` out. */
+export function formatClock(totalSeconds: number): string {
+  const safe = Number.isFinite(totalSeconds) ? Math.max(0, totalSeconds) : 0;
+  const m = Math.floor(safe / 60);
+  const s = Math.floor(safe % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+/** The same, from the milliseconds the API speaks in. */
+export function formatClockMs(ms: number): string {
+  return formatClock(ms / 1000);
+}
+
+/**
+ * "2 minutes ago" up to a week, then a date — which is how someone actually
+ * reads a comment thread. "94 days ago" is arithmetic, not information.
+ */
+export function formatRelativeTime(iso: string): string {
+  const then = new Date(iso);
+  const seconds = Math.floor((Date.now() - then.getTime()) / 1000);
+
+  if (seconds < 45) return "just now";
+  if (seconds < 90) return "a minute ago";
+
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} minutes ago`;
+
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+
+  const days = Math.round(hours / 24);
+  if (days === 1) return "yesterday";
+  if (days < 7) return `${days} days ago`;
+
+  return then.toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    ...(then.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
+  });
+}

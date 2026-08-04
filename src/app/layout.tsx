@@ -4,6 +4,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { PrimaryColorProvider } from "@/components/primary-color-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RecordingBanner } from "@/components/recorder/recording-banner";
+import { QueryProvider } from "@/components/query-provider";
+import { themeScript } from "@/lib/theme-script";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -38,6 +40,16 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        {/*
+          Deliberately in `<head>` and deliberately not `next/script`: this has
+          to run before the first paint, and `beforeInteractive` is still after
+          it. `PrimaryColorProvider` sets the same three custom properties once
+          hydrated — this only closes the gap between paint and hydration, which
+          is where the flash of the default indigo lived.
+        */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="antialiased">
         <ThemeProvider
           attribute="class"
@@ -47,7 +59,7 @@ export default function RootLayout({
         >
           <PrimaryColorProvider>
             <TooltipProvider delay={200}>
-              {children}
+              <QueryProvider>{children}</QueryProvider>
               {/*
                 The root layout is the only thing that survives every
                 client-side navigation, which is exactly what a recording needs
