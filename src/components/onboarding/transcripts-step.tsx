@@ -33,17 +33,6 @@ export function OnboardingTranscriptsStep({ aiEnabled }: { aiEnabled: boolean })
 
     const state = useOnboardingStore.getState();
     const displayName = (state.name ?? defaults.name).trim();
-    /**
-     * The workspace suggestion is *not* folded in the way `defaults.name` is,
-     * and the difference is what each default means. `defaults.name` is the
-     * name already on the account, shown as the field's value; submitting it is
-     * submitting what the user saw and kept. "Maya's workspace" is a
-     * placeholder — grey, never a value — so submitting it would store a name
-     * the user never typed, and would put it back the moment they cleared the
-     * field on purpose. Left blank it stays blank; anything that needs a label
-     * derives the same suggestion, from whatever the name is by then.
-     */
-    const workspaceName = state.workspaceName?.trim() || undefined;
 
     if (!displayName) {
       setError("Go back to the first step and add your name.");
@@ -54,7 +43,6 @@ export function OnboardingTranscriptsStep({ aiEnabled }: { aiEnabled: boolean })
       const result = await completeOnboarding({
         displayName,
         role: state.role,
-        workspaceName,
         defaultVisibility: state.defaultPrivacy,
         /**
          * Sent even when the deployment has no AI provider, and `true` in that
@@ -95,7 +83,7 @@ export function OnboardingTranscriptsStep({ aiEnabled }: { aiEnabled: boolean })
             That&apos;s everything
           </h1>
           <span className="text-sm leading-[1.6] text-muted-foreground text-wrap-pretty">
-            Your workspace is ready. Hit New recording whenever you want to capture your screen.
+            Your library is ready. Hit New recording whenever you want to capture your screen.
           </span>
         </div>
 
@@ -120,8 +108,7 @@ export function OnboardingTranscriptsStep({ aiEnabled }: { aiEnabled: boolean })
             Want transcripts too?
           </h1>
           <span className="text-sm leading-[1.6] text-muted-foreground text-wrap-pretty">
-            Every recording you save can be transcribed automatically. Nothing to set up and no
-            account to connect — it runs on our side.
+            Every recording you save can be transcribed automatically. Nothing to set up.
           </span>
         </div>
 

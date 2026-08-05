@@ -17,6 +17,8 @@ export interface LibrarySummary {
     maxVideos: number;
     maxVideoDurationSec: number;
     storageBytes: number;
+    transcriptCount: number;
+    maxTranscripts: number;
   };
   /**
    * The global kill switch (§2.6.4 step 6). When false the record button is

@@ -372,6 +372,16 @@ Beyond `AGENTS.md`'s rule that every control comes from `src/components/ui/`:
   replacement is shadcn's `Calendar` (react-day-picker) in a `Popover`, built out of the same
   `Button` as everything else. It speaks `yyyy-mm-dd` strings, parsed as **local** dates via
   `parseLocalDate`.
+- **Counts go through `plural()`** from `@/lib/format`, never an inline ternary. The ternary is the
+  version that shipped "1 videos" and "1 viewers"; a function is one an author can only get wrong
+  by not using it.
+- **A dialog that scrolls clips at the popup and scrolls one level in.** A rounded box draws its
+  scrollbar in the padding box — the corner the radius cut away — so the bar appears to float
+  outside the sheet. `overflow-hidden` on `DialogContent`, `overflow-y-auto` on an inner div.
+- **"Encountered a script tag while rendering React component" is a symptom, not a bug.** React
+  only says it when a `<script>` is *mounted* on the client, which for the root layout's pre-paint
+  theme script happens exactly when a Server Component throws and Next re-renders the tree in the
+  browser. Chase whatever threw; the warning goes with it. See the comment in `app/layout.tsx`.
 - **`npx shadcn add` will overwrite `button.tsx` without asking.** Several primitives depend on it,
   and the CLI installs its own copy — which drops this project's `cursor-pointer`, its pill radius,
   its `xl`/`icon-*` sizes and the soft `destructive` variant, and quietly restyles every control in

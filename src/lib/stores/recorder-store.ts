@@ -3,7 +3,7 @@ import { stopStream } from "@/lib/recorder/capture";
 import { removeSession, type OpfsRecordingBuffer } from "@/lib/recorder/opfs";
 
 export type RecordingSource = "screen" | "tab" | "window";
-export type RecordingQuality = "720p" | "1080p" | "4K";
+export type RecordingQuality = "720p" | "1080p";
 export type MediaPermissionState = "idle" | "requesting" | "granted" | "denied" | "unsupported";
 export type DisplaySurface = "monitor" | "window" | "browser" | null;
 export type RecorderPhase = "setup" | "recording" | "paused" | "stopped";

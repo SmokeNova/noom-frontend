@@ -35,15 +35,28 @@ export function transcriptErrorMessage(code: string | null | undefined): string 
       return "Transcripts aren't available on this deployment.";
     case "ai_busy":
       return "Too many transcripts are being made right now. Try again in a moment.";
+    case "transcript_quota_exceeded":
+      return "You've used all the transcripts on this account.";
     case "provider_error":
     default:
       return "Something went wrong making the transcript. Try again.";
   }
 }
 
-/** Whether the same recording could plausibly succeed on a second attempt. */
+/**
+ * Whether the same recording could plausibly succeed on a second attempt.
+ *
+ * `transcript_quota_exceeded` joins the permanent list even though nothing is
+ * wrong with the recording: the allowance does not refill, so a retry button
+ * would be a button that cannot work today or ever.
+ */
 export function isRetryable(code: string | null | undefined): boolean {
-  return code !== "no_audio" && code !== "no_speech" && code !== "too_large";
+  return (
+    code !== "no_audio" &&
+    code !== "no_speech" &&
+    code !== "too_large" &&
+    code !== "transcript_quota_exceeded"
+  );
 }
 
 /**

@@ -62,9 +62,11 @@ function SettingsSection({
 export function SettingsView({
   aiEnabled,
   transcriptsEnabled,
+  transcriptQuota,
 }: {
   aiEnabled: boolean;
   transcriptsEnabled: boolean;
+  transcriptQuota: { used: number; total: number };
 }) {
   const { resolvedTheme, setTheme } = useTheme();
   const primaryColor = useThemeStore((s) => s.primaryColor);
@@ -150,7 +152,11 @@ export function SettingsView({
         </div>
       </SettingsSection>
 
-      <AiTranscriptsSection aiEnabled={aiEnabled} initialEnabled={transcriptsEnabled} />
+      <AiTranscriptsSection
+        aiEnabled={aiEnabled}
+        initialEnabled={transcriptsEnabled}
+        quota={transcriptQuota}
+      />
 
       <SettingsSection title="Recording defaults">
         <div className="flex flex-col">

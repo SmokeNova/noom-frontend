@@ -14,7 +14,7 @@ import { useWatchTranscript } from "@/lib/transcripts/use-transcript";
 import { toChapters, toTranscriptLines } from "@/lib/transcripts/transcript-status";
 import { useViewTracking } from "@/lib/views/use-view-tracking";
 import { copyText } from "@/lib/share";
-import { formatClockMs, formatRelativeTime } from "@/lib/format";
+import { formatClockMs, formatRelativeTime, plural } from "@/lib/format";
 import { watchApi, type ApiWatchVideo } from "@/lib/api/client";
 
 /**
@@ -136,7 +136,7 @@ export function PublicVideoView({
             </div>
             <span className="font-mono text-[12.5px] text-muted-foreground">
               {formatRelativeTime(video.createdAt)} · {formatClockMs(video.durationMs)} ·{" "}
-              {video.viewCount} {video.viewCount === 1 ? "view" : "views"}
+              {plural(video.viewCount, "view")}
             </span>
           </div>
 

@@ -4,6 +4,7 @@ import { VideoThumb } from "./video-thumb";
 import { PrivacyBadge } from "./privacy-badge";
 import { VideoStatusBadge } from "./video-status-badge";
 import type { Video } from "@/lib/types";
+import { plural } from "@/lib/format";
 
 export function VideoCard({ video }: { video: Video }) {
   return (
@@ -34,7 +35,7 @@ export function VideoCard({ video }: { video: Video }) {
           {video.title}
         </span>
         <span className="flex items-center gap-1.5 font-mono text-[12px] text-muted-foreground">
-          {video.createdAtLabel} · {video.views} views
+          {video.createdAtLabel} · {plural(video.views, "view")}
           {/*
             Only when there is one. `generating` and `failed` are deliberately
             not badged here: the library is a list of recordings, and a row of

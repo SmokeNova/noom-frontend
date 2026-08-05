@@ -171,7 +171,18 @@ export function ShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent className="max-h-[86vh] max-w-[500px] overflow-y-auto rounded-3xl p-6.5">
+      {/*
+        `overflow-hidden` on the popup and the scroll on an inner div, rather
+        than scrolling the popup itself.
+
+        A rounded box that scrolls draws its scrollbar in the padding box — that
+        is, in the corner the `rounded-3xl` has cut away — so the bar appeared
+        to float outside the sheet with the rounded edge behind it. Clipping at
+        the popup and scrolling one level in puts the bar inside the shape, and
+        the padding moves in with it so the content is not pressed against it.
+      */}
+      <DialogContent className="max-h-[86vh] max-w-[500px] gap-0 overflow-hidden rounded-3xl p-0">
+        <div className="flex flex-col gap-4 overflow-y-auto p-6.5">
         <DialogTitle className="sr-only">Share {video.title}</DialogTitle>
         <div className="flex flex-col gap-1">
           <span className="text-[21px] font-extrabold tracking-tight">Share</span>
@@ -427,6 +438,7 @@ export function ShareDialog({
           <Button className="min-w-0 flex-1" size="lg" onClick={close}>
             Done
           </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

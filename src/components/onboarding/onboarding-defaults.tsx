@@ -15,8 +15,6 @@ import { createContext, useContext, useMemo } from "react";
 export interface OnboardingDefaults {
   /** From `profile.displayName` or the name given at sign-up. */
   name: string;
-  /** "Maya's workspace" — a suggestion, shown as a placeholder, never submitted on its own. */
-  workspaceName: string;
 }
 
 const OnboardingDefaultsContext = createContext<OnboardingDefaults | null>(null);
@@ -28,10 +26,7 @@ export function OnboardingDefaultsProvider({
   name: string;
   children: React.ReactNode;
 }) {
-  const value = useMemo<OnboardingDefaults>(
-    () => ({ name, workspaceName: suggestWorkspaceName(name) }),
-    [name],
-  );
+  const value = useMemo<OnboardingDefaults>(() => ({ name }), [name]);
 
   return (
     <OnboardingDefaultsContext.Provider value={value}>
@@ -48,12 +43,4 @@ export function useOnboardingDefaults(): OnboardingDefaults {
   }
 
   return value;
-}
-
-function suggestWorkspaceName(name: string): string {
-  const firstName = name.trim().split(/\s+/)[0] ?? "";
-  if (!firstName) return "My workspace";
-
-  // "Chris" → "Chris' workspace", everyone else → "Maya's workspace".
-  return firstName.endsWith("s") ? `${firstName}' workspace` : `${firstName}'s workspace`;
 }

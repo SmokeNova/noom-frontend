@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { QuotaMeter } from "@/components/ui/quota-meter";
 import { meApi } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +26,12 @@ import { cn } from "@/lib/utils";
 export function AiTranscriptsSection({
   aiEnabled,
   initialEnabled,
+  quota,
 }: {
   aiEnabled: boolean;
   initialEnabled: boolean;
+  /** Generations spent and the cap. */
+  quota: { used: number; total: number };
 }) {
   const router = useRouter();
   const [enabled, setEnabled] = useState(initialEnabled);
@@ -92,9 +96,22 @@ export function AiTranscriptsSection({
 
       {error && <span className="text-[12.5px] font-semibold text-destructive">{error}</span>}
 
+      {/*
+        Shown whether or not the switch is on, because the allowance is spent by
+        generating one *by hand* too — someone who turned the preference off has
+        not opted out of the count.
+      */}
+      <QuotaMeter
+        label="Transcripts used"
+        used={quota.used}
+        total={quota.total}
+        hint="Each generation counts once. Deleting a transcript or its recording doesn't give it back."
+        tone="plain"
+      />
+
       <span className="text-[12.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-        Transcription runs on our server, from the audio your browser extracts — the recording
-        itself never passes through it. Recording, sharing and comments never touch AI at all.
+        Transcription runs from the audio your browser extracts — the recording itself never passes
+        through the API. Recording, sharing and comments never touch AI at all.
       </span>
     </div>
   );

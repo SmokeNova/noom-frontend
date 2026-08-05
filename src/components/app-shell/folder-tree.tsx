@@ -21,6 +21,15 @@ import { FolderDialog, type FolderDialogMode } from "./folder-dialog";
 const MAX_DEPTH = 3;
 
 /**
+ * The icon column, matched to `SidebarContent`'s nav tiles: `size-[26px]`
+ * pulled 5px left inside a `px-3` row, so a folder glyph and a nav glyph share
+ * a centre line and their labels share a left edge. Changing one without the
+ * other is what put the tree half a tile out.
+ */
+const ICON_SLOT_CLASS = "-ml-[5px] flex size-[26px] flex-none items-center justify-center";
+const ICON_CLASS = "size-3.5";
+
+/**
  * The sidebar's folder tree (§13.1).
  *
  * A `<Link>` per folder rather than a client-side filter, because a folder is a
@@ -56,7 +65,7 @@ export function FolderTree({
 
   const total = countFolders(folders);
   const atQuota = maxFolders > 0 && total >= maxFolders;
-  const unfiledActive = pathname === "/library" && searchParams.get("folderId") === "root";
+  const unsortedActive = pathname === "/library" && searchParams.get("folderId") === "root";
 
   return (
     <div className="flex flex-col gap-2">
@@ -77,13 +86,34 @@ export function FolderTree({
         </Button>
       </div>
 
-      {folders.length === 0 ? (
-        <span className="text-wrap-pretty px-1 text-[12px] text-muted-foreground">
-          No folders yet. Make one to group recordings.
-        </span>
-      ) : (
-        <div className="flex flex-col gap-[2px]">
-          {folders.map((folder) => (
+      <div className="flex flex-col gap-[2px]">
+        {/*
+          Not a folder, and at the **top** of the section rather than under the
+          tree. "Unsorted" is where every recording lands until it is filed, so
+          it is the row with something in it on day one and the one most often
+          wanted; sitting below a list that can grow to twenty pushed it off the
+          bottom of the rail exactly when it mattered.
+
+          It is not a place with a name — it is the `folderId=root` filter — so
+          it cannot be renamed, nested or deleted, and it carries no actions
+          menu. It is built from the same three columns as a folder row so its
+          icon and its number sit on the same vertical lines.
+        */}
+        <FolderLink
+          href="/library?folderId=root"
+          icon={<Inbox className={ICON_CLASS} strokeWidth={2.25} />}
+          label="Unsorted"
+          count={unfiledCount}
+          active={unsortedActive}
+          onNavigate={onNavigate}
+        />
+
+        {folders.length === 0 ? (
+          <span className="text-wrap-pretty px-3 pt-1 text-[12px] text-muted-foreground">
+            No folders yet. Make one to group recordings.
+          </span>
+        ) : (
+          folders.map((folder) => (
             <FolderRow
               key={folder.id}
               folder={folder}
@@ -93,40 +123,8 @@ export function FolderTree({
               }
               canNest={!atQuota}
             />
-          ))}
-        </div>
-      )}
-
-      {/*
-        Not a folder, and deliberately below the tree rather than inside it.
-        "Unfiled" is where every new recording lands, so without a way to ask
-        for it the one view a user needs most would be unreachable — but it is a
-        *filter*, not a place with a name, so it cannot be renamed or deleted.
-
-        It is built out of the same four columns as a folder row — disclosure,
-        icon, label, count — with the disclosure and the actions slot standing
-        empty, so its icon and its number sit on the same two vertical lines the
-        folders above use rather than a hand's width to the left of them.
-      */}
-      <div
-        className={cn(
-          "flex h-8 items-center gap-0.5 rounded-full pr-1",
-          unfiledActive ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-muted",
+          ))
         )}
-      >
-        <span className="size-6 flex-none" aria-hidden />
-        <Link
-          href="/library?folderId=root"
-          onClick={onNavigate}
-          className="flex h-8 min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold"
-        >
-          <Inbox className="size-3.5 flex-none" strokeWidth={2.25} />
-          <span className="min-w-0 flex-1 truncate">Unfiled</span>
-          <span className="w-5 flex-none text-right font-mono text-[11px] opacity-60">
-            {unfiledCount}
-          </span>
-        </Link>
-        <span className="size-6 flex-none" aria-hidden />
       </div>
 
       {dialog && (
@@ -143,6 +141,46 @@ export function FolderTree({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * A row that is only a link — the "Unsorted" filter, and nothing else so far.
+ *
+ * Same three columns as `FolderRow` and deliberately so: it has no disclosure
+ * and no actions menu, but its icon and its count must land on the same two
+ * lines as the folders under it or the section reads as two lists.
+ */
+function FolderLink({
+  href,
+  icon,
+  label,
+  count,
+  active,
+  onNavigate,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+  count: number;
+  active: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className={cn(
+        "flex h-8 items-center rounded-full px-3 text-[13px] font-semibold",
+        active ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-muted",
+      )}
+    >
+      <span className={ICON_SLOT_CLASS}>{icon}</span>
+      <span className="min-w-0 flex-1 truncate pl-2.5">{label}</span>
+      <span className="flex size-6 flex-none items-center justify-end font-mono text-[11px] tabular-nums opacity-60">
+        {count}
+      </span>
+    </Link>
   );
 }
 
@@ -172,91 +210,108 @@ function FolderRow({
     <div className="flex flex-col gap-[2px]">
       <div
         className={cn(
-          "group/folder flex h-8 items-center gap-0.5 rounded-full pr-1",
+          "group/folder relative flex h-8 items-center rounded-full px-3",
           active ? "bg-primary-soft text-primary" : "hover:bg-muted",
         )}
-        style={{ paddingLeft: `${(folder.depth - 1) * 12}px` }}
+        // The nesting indent, on top of the `px-3` that lines this column up
+        // with the nav above it.
+        style={{ paddingLeft: `${12 + (folder.depth - 1) * 12}px` }}
       >
-        {/*
-          The disclosure column is always this wide, whether or not there is a
-          triangle to put in it, so a leaf and its siblings with children start
-          their names at the same x. What used to be *only* that gap is now
-          followed by a folder icon on every row, which is what makes a leaf
-          look like a folder rather than like a line of text that lost its
-          bullet.
-        */}
-        {hasChildren ? (
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={open ? `Collapse ${folder.name}` : `Expand ${folder.name}`}
-            onClick={() => setOpen((v) => !v)}
-            className="size-6 flex-none rounded-full p-0 hover:bg-transparent"
-          >
-            <ChevronRight
-              className={cn("size-3.5 transition-transform", open && "rotate-90")}
-              strokeWidth={2.5}
-            />
-          </Button>
-        ) : (
-          <span className="size-6 flex-none" aria-hidden />
-        )}
-
         <Link
           href={`/library/f/${folder.id}`}
           onClick={onNavigate}
           title={folder.name}
-          className="flex h-8 min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold"
+          className="flex h-8 min-w-0 flex-1 items-center gap-2.5 text-[13px] font-semibold"
         >
-          <FolderIcon className="size-3.5 flex-none" strokeWidth={2.25} />
-          <span className="min-w-0 flex-1 truncate">{folder.name}</span>
           {/*
-            A fixed column rather than a shrink-to-fit span: counts are
-            right-aligned against the actions button, so 1 and 12 end on the
-            same edge instead of drifting with the number of digits.
+            One column, 26px wide and pulled 5px left — the exact geometry of
+            the nav items' icon tiles above, so every glyph in the sidebar sits
+            on one vertical line and every label starts on another.
+
+            A chevron when the folder has children, the folder glyph when it
+            does not: the disclosure triangle *is* the icon for something that
+            opens, and giving each its own column was what pushed the whole
+            tree a tile's width to the right of the nav.
           */}
-          <span className="w-5 flex-none text-right font-mono text-[11px] opacity-60">
-            {folder.videoCount}
+          <span className={ICON_SLOT_CLASS}>
+            {hasChildren ? (
+              <ChevronRight
+                className={cn(ICON_CLASS, "transition-transform", open && "rotate-90")}
+                strokeWidth={2.5}
+              />
+            ) : (
+              <FolderIcon className={ICON_CLASS} strokeWidth={2.25} />
+            )}
           </span>
+          <span className="min-w-0 flex-1 truncate">{folder.name}</span>
         </Link>
 
-        <DropdownMenu>
-          {/*
-            Always in the DOM rather than rendered on hover: a control that
-            appears only under a pointer is one a keyboard user cannot reach,
-            and one a touch device never shows at all. Hover only changes its
-            opacity, and `focus-visible` brings it back for the keyboard.
-          */}
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={`Actions for ${folder.name}`}
-                className="size-6 flex-none rounded-full p-0 opacity-0 group-hover/folder:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100"
-              >
-                <MoreHorizontal className="size-3.5" strokeWidth={2.25} />
-              </Button>
-            }
+        {/*
+          Expanding is a click on the chevron, which is inside the link — so it
+          needs its own hit area on top of it rather than beside it. Absolutely
+          positioned over the icon column, and only where there is something to
+          expand.
+        */}
+        {hasChildren && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={open ? `Collapse ${folder.name}` : `Expand ${folder.name}`}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="absolute size-6 rounded-full p-0 hover:bg-transparent"
+            style={{ left: `${7 + (folder.depth - 1) * 12}px` }}
           />
-          <DropdownMenuContent align="end" className="w-44">
-            <DropdownMenuItem onClick={() => onAction("rename", folder, folder.parentId)}>
-              Rename
-            </DropdownMenuItem>
-            {folder.depth < MAX_DEPTH && canNest && (
-              <DropdownMenuItem onClick={() => onAction("create", folder, folder.id)}>
-                New subfolder
+        )}
+
+        {/*
+          The count and the actions button share one 24px cell at the right
+          edge, and cross-fade. Reserving a column for each is what made the
+          number float a thumb's width from the edge on every row, for the sake
+          of a button that is only there under a pointer — so instead the number
+          fades out as the button fades in, and the row's right edge lines up
+          with the nav counts above whichever one is showing.
+
+          The button stays in the DOM the whole time rather than being rendered
+          on hover: a control that only exists under a pointer is one a keyboard
+          cannot reach and a touch device never shows.
+        */}
+        <span className="relative flex size-6 flex-none items-center justify-end">
+          <span className="pointer-events-none font-mono text-[11px] tabular-nums opacity-60 transition-opacity group-hover/folder:opacity-0 group-focus-within/folder:opacity-0 group-has-data-[popup-open]/folder:opacity-0">
+            {folder.videoCount}
+          </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`Actions for ${folder.name}`}
+                  className="absolute inset-0 size-6 rounded-full p-0 opacity-0 transition-opacity group-hover/folder:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100"
+                >
+                  <MoreHorizontal className="size-3.5" strokeWidth={2.25} />
+                </Button>
+              }
+            />
+            <DropdownMenuContent align="end" className="w-44">
+              <DropdownMenuItem onClick={() => onAction("rename", folder, folder.parentId)}>
+                Rename
               </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={() => onAction("delete", folder, folder.parentId)}
-            >
-              Delete folder
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {folder.depth < MAX_DEPTH && canNest && (
+                <DropdownMenuItem onClick={() => onAction("create", folder, folder.id)}>
+                  New subfolder
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => onAction("delete", folder, folder.parentId)}
+              >
+                Delete folder
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </span>
       </div>
 
       {hasChildren && open && (

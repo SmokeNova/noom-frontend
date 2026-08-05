@@ -27,7 +27,6 @@ export interface Me {
     displayName: string | null;
     avatarUrl: string | null;
     role: string | null;
-    workspaceName: string | null;
     defaultVisibility: "private" | "link" | "restricted";
     /** Whether a new recording gets a transcript without being asked (§12). */
     transcriptsEnabled: boolean;
@@ -46,6 +45,13 @@ export interface Me {
     maxVideos: number;
     maxVideoDurationSec: number;
     storageBytes: number;
+    /**
+     * Generations spent, and the cap. Unlike `videoCount` this is **never
+     * given back** — deleting a transcript does not un-call the model — so the
+     * two meters need different copy even though they look alike.
+     */
+    transcriptCount: number;
+    maxTranscripts: number;
   };
   uploadsEnabled: boolean;
   /**

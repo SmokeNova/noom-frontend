@@ -11,6 +11,7 @@ import { LibraryControls } from "./library-controls";
 import { VideoCard } from "./video-card";
 import { VideoListRow } from "./video-list-row";
 import { EmptyState } from "./empty-state";
+import { plural } from "@/lib/format";
 
 /**
  * The library grid, for `/library` and for `/library/f/:folderId`.
@@ -78,7 +79,7 @@ export async function LibraryView({
             {title}
           </h1>
           <span className="text-sm font-medium text-muted-foreground">
-            {videos.length} {videos.length === 1 ? "video" : "videos"} · {totalViews} total views
+            {plural(videos.length, "video")} · {plural(totalViews, "total view")}
             {sort !== "newest" && ` · ${sortLabel.toLowerCase()}`}
           </span>
         </div>

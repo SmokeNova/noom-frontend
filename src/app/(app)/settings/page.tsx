@@ -20,6 +20,7 @@ export default async function SettingsPage() {
     <SettingsView
       aiEnabled={me.aiEnabled}
       transcriptsEnabled={me.profile.transcriptsEnabled}
+      transcriptQuota={{ used: me.usage.transcriptCount, total: me.usage.maxTranscripts }}
     />
   );
 }

@@ -44,6 +44,7 @@ export default async function OwnerVideoPage({
       video={video}
       folders={flattenFolders(folders.folders)}
       aiEnabled={me.aiEnabled}
+      transcriptQuota={{ used: me.usage.transcriptCount, total: me.usage.maxTranscripts }}
     />
   );
 }

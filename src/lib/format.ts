@@ -76,3 +76,15 @@ export function toISODate(date: Date): string {
 export function formatDateLabel(date: Date): string {
   return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
+
+/**
+ * `plural(1, "view")` → `"1 view"`, `plural(0, "view")` → `"0 views"`.
+ *
+ * Small enough to inline, and it was inlined — which is why the library said
+ * "1 videos" and the video page said "1 viewers". A ternary at every call site
+ * is a rule each author has to remember; a function is one they can only get
+ * wrong by not using it.
+ */
+export function plural(count: number, singular: string, pluralForm?: string): string {
+  return `${count} ${count === 1 ? singular : (pluralForm ?? `${singular}s`)}`;
+}

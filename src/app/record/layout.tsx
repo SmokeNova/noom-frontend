@@ -23,8 +23,18 @@ export default async function RecordLayout({ children }: { children: React.React
 
   return (
     <div className="min-h-dvh bg-background">
+      {/*
+        The quota is part of the condition, not a failure to discover later.
+        Without it, an account with nothing left still spends ~15 s of the
+        user's machine extracting audio and then uploads 1.2 MB to be told 403
+        — a cost paid on the save screen, where nothing can be done about it.
+      */}
       <TranscriptPreferenceProvider
-        enabled={me.aiEnabled && me.profile.transcriptsEnabled}
+        enabled={
+          me.aiEnabled &&
+          me.profile.transcriptsEnabled &&
+          me.usage.transcriptCount < me.usage.maxTranscripts
+        }
       >
         {children}
       </TranscriptPreferenceProvider>

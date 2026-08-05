@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Loader2, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { QuotaMeter } from "@/components/ui/quota-meter";
+import { plural } from "@/lib/format";
 import { TranscriptList } from "./transcript-list";
 import {
   useDeleteTranscript,
@@ -42,16 +44,20 @@ const STAGE_LABEL: Record<string, string> = {
 export function TranscriptPanel({
   video,
   aiEnabled,
+  quota,
   activeT,
   onSeek,
 }: {
   video: Video;
   aiEnabled: boolean;
+  /** Generations spent and the cap, from `GET /me`. */
+  quota: { used: number; total: number };
   activeT: number;
   onSeek: (t: number) => void;
 }) {
   const [stage, setStage] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<"regenerate" | "delete" | null>(null);
 
   const { data, isPending } = useTranscript(video.id, video.status === "ready");
   const generate = useGenerateTranscript(video.id);
@@ -59,6 +65,7 @@ export function TranscriptPanel({
 
   const status = data?.status ?? video.transcriptStatus ?? "none";
   const busy = generate.isPending || remove.isPending;
+  const remaining = Math.max(0, quota.total - quota.used);
 
   function run() {
     setLocalError(null);
@@ -111,14 +118,25 @@ export function TranscriptPanel({
         <TranscriptList lines={lines} activeT={activeT} onSeek={onSeek} />
         <div className="flex items-center justify-between gap-2 border-t border-border px-1 pt-2.5">
           <span className="font-mono text-[10.5px] text-muted-foreground">
-            {lines.length} lines
+            {plural(lines.length, "line")}
           </span>
           <div className="flex items-center gap-1">
+            {/*
+              Both of these spend or destroy something the user cannot get
+              back, so both confirm. Regenerating costs another of the ten;
+              deleting does not return the one already spent.
+            */}
             <Button
               variant="ghost"
               size="sm"
+              disabled={remaining === 0}
+              title={
+                remaining === 0
+                  ? "You've used all your transcripts."
+                  : `Regenerating uses another of your ${quota.total}.`
+              }
               className="h-7 gap-1.5 rounded-full px-2.5 text-[12px] font-bold text-muted-foreground"
-              onClick={run}
+              onClick={() => setConfirm("regenerate")}
             >
               <Sparkles className="size-3.5" strokeWidth={2.25} />
               Regenerate
@@ -128,12 +146,44 @@ export function TranscriptPanel({
               size="sm"
               aria-label="Delete transcript"
               className="size-7 rounded-full p-0 text-muted-foreground hover:text-destructive"
-              onClick={() => remove.mutate()}
+              onClick={() => setConfirm("delete")}
             >
               <Trash2 className="size-3.5" strokeWidth={2.25} />
             </Button>
           </div>
         </div>
+
+        {confirm && (
+          <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-muted/40 p-3">
+            <span className="text-wrap-pretty text-[12.5px] font-semibold">
+              {confirm === "regenerate"
+                ? `Regenerate this transcript? It uses one of your ${quota.total} — you have ${plural(remaining, "left", "left")}.`
+                : "Delete this transcript? The one it used doesn't come back."}
+            </span>
+            <div className="flex gap-1.5">
+              <Button
+                size="sm"
+                variant={confirm === "delete" ? "destructive" : "default"}
+                className="h-7 rounded-full px-3 text-[12px]"
+                onClick={() => {
+                  if (confirm === "regenerate") run();
+                  else remove.mutate();
+                  setConfirm(null);
+                }}
+              >
+                {confirm === "regenerate" ? "Regenerate" : "Delete"}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 rounded-full px-3 text-[12px]"
+                onClick={() => setConfirm(null)}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -142,6 +192,35 @@ export function TranscriptPanel({
   const errorCode = localError ? null : (data?.error ?? video.transcriptError ?? null);
   const message = localError ?? (failed ? transcriptErrorMessage(errorCode) : null);
   const canRetry = !localError && failed ? isRetryable(errorCode) : true;
+
+  /**
+   * Out of generations, and this is the one state that is not about *this*
+   * video at all. Saying so plainly beats a Generate button that answers 403 —
+   * and there is nothing to retry, so no button is offered.
+   */
+  if (remaining === 0) {
+    return (
+      <div className="flex flex-col items-center gap-3 px-4 py-9 text-center">
+        <div className="flex size-10 items-center justify-center rounded-[14px] bg-muted text-muted-foreground">
+          <Sparkles className="size-4.5" strokeWidth={2.25} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <span className="text-[14px] font-bold">No transcripts left</span>
+          <span className="max-w-[36ch] text-wrap-pretty text-[12.5px] text-muted-foreground">
+            You&apos;ve used all {quota.total} on this account. Deleting a recording doesn&apos;t
+            give one back — the transcript was already generated.
+          </span>
+        </div>
+        <QuotaMeter
+          label="Transcripts"
+          used={quota.used}
+          total={quota.total}
+          tone="plain"
+          className="w-full max-w-[240px]"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center gap-3 px-4 py-9 text-center">
@@ -168,6 +247,19 @@ export function TranscriptPanel({
           Settings and new recordings do this on their own.
         </span>
       )}
+      {/*
+        The meter lives on the empty state rather than beside a finished
+        transcript: this is the screen where the next click spends one, so it is
+        the screen where the number matters.
+      */}
+      <QuotaMeter
+        label="Transcripts"
+        used={quota.used}
+        total={quota.total}
+        hint="Not refunded when you delete one."
+        tone="plain"
+        className="w-full max-w-[240px]"
+      />
     </div>
   );
 }

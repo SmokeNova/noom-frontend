@@ -21,6 +21,7 @@ import { useTranscript } from "@/lib/transcripts/use-transcript";
 import { toChapters } from "@/lib/transcripts/transcript-status";
 import { useViewTracking } from "@/lib/views/use-view-tracking";
 import type { Folder, Video } from "@/lib/types";
+import { plural } from "@/lib/format";
 
 /**
  * The owner's page for their own video.
@@ -38,11 +39,14 @@ export function OwnerVideoView({
   video,
   folders,
   aiEnabled,
+  transcriptQuota,
 }: {
   video: Video;
   /** Flattened depth-first, for the move menu. */
   folders: Folder[];
   aiEnabled: boolean;
+  /** Generations spent and the cap, resolved server-side from `GET /me`. */
+  transcriptQuota: { used: number; total: number };
 }) {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -119,8 +123,8 @@ export function OwnerVideoView({
             </h1>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-mono text-[12.5px] text-muted-foreground">
-                {video.createdAtLabel} · {video.views} {video.views === 1 ? "play" : "plays"}
-                {video.uniqueViews !== undefined && ` · ${video.uniqueViews} viewers`}
+                {video.createdAtLabel} · {plural(video.views, "play")}
+                {video.uniqueViews !== undefined && ` · ${plural(video.uniqueViews, "viewer")}`}
               </span>
               <PrivacyBadge privacy={video.privacy} />
               {video.hasPassword && (
@@ -184,6 +188,7 @@ export function OwnerVideoView({
               <TranscriptPanel
                 video={video}
                 aiEnabled={aiEnabled}
+                quota={transcriptQuota}
                 activeT={t}
                 onSeek={setT}
               />
