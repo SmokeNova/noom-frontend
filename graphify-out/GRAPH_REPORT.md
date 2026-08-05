@@ -1,7 +1,7 @@
 # Graph Report - noom-frontend  (2026-08-06)
 
 ## Corpus Check
-- 175 files · ~80,093 words
+- 175 files · ~80,207 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `93a09548`
+- Built from commit: `a0c0d1ee`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

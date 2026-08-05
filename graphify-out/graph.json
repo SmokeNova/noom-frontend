@@ -172,7 +172,7 @@
       "label": "The 404s",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L406",
+      "source_location": "L414",
       "_origin": "ast",
       "id": "readme_the_404s",
       "community": 26,
@@ -183,7 +183,7 @@
       "label": "Security headers",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L424",
+      "source_location": "L432",
       "_origin": "ast",
       "id": "readme_security_headers",
       "community": 26,
@@ -194,7 +194,7 @@
       "label": "Stack",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L454",
+      "source_location": "L462",
       "_origin": "ast",
       "id": "readme_stack",
       "community": 26,
@@ -205,7 +205,7 @@
       "label": "Codebase map",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L471",
+      "source_location": "L479",
       "_origin": "ast",
       "id": "readme_codebase_map",
       "community": 26,
@@ -216,7 +216,7 @@
       "label": "Conventions",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L480",
+      "source_location": "L488",
       "_origin": "ast",
       "id": "readme_conventions",
       "community": 26,
@@ -227,7 +227,7 @@
       "label": "Deployment",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L530",
+      "source_location": "L538",
       "_origin": "ast",
       "id": "readme_deployment",
       "community": 26,
@@ -240,10 +240,10 @@
       "source_file": "src/components/app-shell/app-shell.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "src_components_app_shell_app_shell",
       "community": 24,
       "community_name": "types.ts",
-      "norm_label": "app-shell.tsx"
+      "norm_label": "app-shell.tsx",
+      "id": "src_components_app_shell_app_shell"
     },
     {
       "label": "AppShell()",
@@ -251,10 +251,10 @@
       "source_file": "src/components/app-shell/app-shell.tsx",
       "source_location": "L19",
       "_origin": "ast",
-      "id": "src_components_app_shell_app_shell_appshell",
       "community": 24,
       "community_name": "types.ts",
-      "norm_label": "appshell()"
+      "norm_label": "appshell()",
+      "id": "src_components_app_shell_app_shell_appshell"
     },
     {
       "label": "topbar.tsx",
@@ -262,10 +262,10 @@
       "source_file": "src/components/app-shell/topbar.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "src_components_app_shell_topbar",
       "community": 4,
       "community_name": "button.tsx",
-      "norm_label": "topbar.tsx"
+      "norm_label": "topbar.tsx",
+      "id": "src_components_app_shell_topbar"
     },
     {
       "label": "useBreadcrumb()",
@@ -273,10 +273,10 @@
       "source_file": "src/components/app-shell/topbar.tsx",
       "source_location": "L21",
       "_origin": "ast",
-      "id": "src_components_app_shell_topbar_usebreadcrumb",
       "community": 4,
       "community_name": "button.tsx",
-      "norm_label": "usebreadcrumb()"
+      "norm_label": "usebreadcrumb()",
+      "id": "src_components_app_shell_topbar_usebreadcrumb"
     },
     {
       "label": "Topbar()",
@@ -284,10 +284,10 @@
       "source_file": "src/components/app-shell/topbar.tsx",
       "source_location": "L29",
       "_origin": "ast",
-      "id": "src_components_app_shell_topbar_topbar",
       "community": 4,
       "community_name": "button.tsx",
-      "norm_label": "topbar()"
+      "norm_label": "topbar()",
+      "id": "src_components_app_shell_topbar_topbar"
     },
     {
       "label": "next.config.ts",
@@ -9752,7 +9752,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L471",
+      "source_location": "L479",
       "weight": 1.0,
       "_origin": "ast",
       "source": "readme_noom_web_app",
@@ -9763,7 +9763,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L480",
+      "source_location": "L488",
       "weight": 1.0,
       "_origin": "ast",
       "source": "readme_noom_web_app",
@@ -9774,7 +9774,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L530",
+      "source_location": "L538",
       "weight": 1.0,
       "_origin": "ast",
       "source": "readme_noom_web_app",
@@ -9840,7 +9840,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L424",
+      "source_location": "L432",
       "weight": 1.0,
       "_origin": "ast",
       "source": "readme_noom_web_app",
@@ -9851,7 +9851,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L454",
+      "source_location": "L462",
       "weight": 1.0,
       "_origin": "ast",
       "source": "readme_noom_web_app",
@@ -9950,7 +9950,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L406",
+      "source_location": "L414",
       "weight": 1.0,
       "_origin": "ast",
       "source": "readme_error_handling_and_the_crash_that_was_not_obvious",
@@ -9976,9 +9976,9 @@
       "source_location": "L19",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_app_shell_app_shell_appshell",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_app_shell_appshell"
     },
     {
       "relation": "imports_from",
@@ -9988,9 +9988,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_app_shell_sidebar_content",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_sidebar_content"
     },
     {
       "relation": "imports",
@@ -10000,9 +10000,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_app_shell_sidebar_content_sidebarcontent",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_sidebar_content_sidebarcontent"
     },
     {
       "relation": "imports_from",
@@ -10012,9 +10012,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_app_shell_topbar",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_topbar"
     },
     {
       "relation": "imports",
@@ -10024,9 +10024,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_app_shell_topbar_topbar",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_topbar_topbar"
     },
     {
       "relation": "imports_from",
@@ -10036,9 +10036,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_recorder_new_recording_dialog",
-      "confidence_score": 1.0
+      "target": "src_components_recorder_new_recording_dialog"
     },
     {
       "relation": "imports",
@@ -10048,9 +10048,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_recorder_new_recording_dialog_newrecordingdialog",
-      "confidence_score": 1.0
+      "target": "src_components_recorder_new_recording_dialog_newrecordingdialog"
     },
     {
       "relation": "imports_from",
@@ -10060,9 +10060,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_recorder_recovery_prompt",
-      "confidence_score": 1.0
+      "target": "src_components_recorder_recovery_prompt"
     },
     {
       "relation": "imports",
@@ -10072,9 +10072,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_recorder_recovery_prompt_recoveryprompt",
-      "confidence_score": 1.0
+      "target": "src_components_recorder_recovery_prompt_recoveryprompt"
     },
     {
       "relation": "imports_from",
@@ -10084,9 +10084,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_ui_sheet",
-      "confidence_score": 1.0
+      "target": "src_components_ui_sheet"
     },
     {
       "relation": "imports",
@@ -10096,9 +10096,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_ui_sheet_sheet",
-      "confidence_score": 1.0
+      "target": "src_components_ui_sheet_sheet"
     },
     {
       "relation": "imports",
@@ -10108,9 +10108,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_ui_sheet_sheetcontent",
-      "confidence_score": 1.0
+      "target": "src_components_ui_sheet_sheetcontent"
     },
     {
       "relation": "imports",
@@ -10120,9 +10120,9 @@
       "source_location": "L4",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_components_ui_sheet_sheettitle",
-      "confidence_score": 1.0
+      "target": "src_components_ui_sheet_sheettitle"
     },
     {
       "relation": "imports_from",
@@ -10132,9 +10132,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_lib_auth_app_user",
-      "confidence_score": 1.0
+      "target": "src_lib_auth_app_user"
     },
     {
       "relation": "imports",
@@ -10144,9 +10144,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_lib_auth_app_user_appuser",
-      "confidence_score": 1.0
+      "target": "src_lib_auth_app_user_appuser"
     },
     {
       "relation": "imports_from",
@@ -10156,9 +10156,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_lib_library_summary",
-      "confidence_score": 1.0
+      "target": "src_lib_library_summary"
     },
     {
       "relation": "imports",
@@ -10168,9 +10168,9 @@
       "source_location": "L10",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_lib_library_summary_librarysummary",
-      "confidence_score": 1.0
+      "target": "src_lib_library_summary_librarysummary"
     },
     {
       "relation": "imports_from",
@@ -10180,9 +10180,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_lib_utils",
-      "confidence_score": 1.0
+      "target": "src_lib_utils"
     },
     {
       "relation": "imports",
@@ -10192,9 +10192,9 @@
       "source_location": "L11",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_app_shell",
-      "target": "src_lib_utils_cn",
-      "confidence_score": 1.0
+      "target": "src_lib_utils_cn"
     },
     {
       "relation": "imports",
@@ -10216,9 +10216,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_app_shell_primary_color_swatches",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_primary_color_swatches"
     },
     {
       "relation": "imports",
@@ -10228,9 +10228,9 @@
       "source_location": "L9",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_app_shell_primary_color_swatches_primarycolorswatches",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_primary_color_swatches_primarycolorswatches"
     },
     {
       "relation": "imports_from",
@@ -10240,9 +10240,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_app_shell_theme_toggle",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_theme_toggle"
     },
     {
       "relation": "imports",
@@ -10252,9 +10252,9 @@
       "source_location": "L8",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_app_shell_theme_toggle_themetoggle",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_theme_toggle_themetoggle"
     },
     {
       "relation": "contains",
@@ -10263,9 +10263,9 @@
       "source_location": "L29",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_app_shell_topbar_topbar",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_topbar_topbar"
     },
     {
       "relation": "contains",
@@ -10274,9 +10274,9 @@
       "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_app_shell_topbar_usebreadcrumb",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_topbar_usebreadcrumb"
     },
     {
       "relation": "imports_from",
@@ -10286,9 +10286,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_auth_sign_out_button",
-      "confidence_score": 1.0
+      "target": "src_components_auth_sign_out_button"
     },
     {
       "relation": "imports",
@@ -10298,9 +10298,9 @@
       "source_location": "L5",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_auth_sign_out_button_signoutbutton",
-      "confidence_score": 1.0
+      "target": "src_components_auth_sign_out_button_signoutbutton"
     },
     {
       "relation": "imports_from",
@@ -10310,9 +10310,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_ui_button",
-      "confidence_score": 1.0
+      "target": "src_components_ui_button"
     },
     {
       "relation": "imports",
@@ -10322,9 +10322,9 @@
       "source_location": "L6",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_ui_button_button",
-      "confidence_score": 1.0
+      "target": "src_components_ui_button_button"
     },
     {
       "relation": "imports_from",
@@ -10334,9 +10334,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_ui_separator",
-      "confidence_score": 1.0
+      "target": "src_components_ui_separator"
     },
     {
       "relation": "imports",
@@ -10346,9 +10346,9 @@
       "source_location": "L7",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar",
-      "target": "src_components_ui_separator_separator",
-      "confidence_score": 1.0
+      "target": "src_components_ui_separator_separator"
     },
     {
       "relation": "calls",
@@ -10358,9 +10358,9 @@
       "source_location": "L36",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "src_components_app_shell_topbar_topbar",
-      "target": "src_components_app_shell_topbar_usebreadcrumb",
-      "confidence_score": 1.0
+      "target": "src_components_app_shell_topbar_usebreadcrumb"
     },
     {
       "relation": "contains",
@@ -33354,5 +33354,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "93a0954853804e23632d276e2e63d08981caaf0f"
+  "built_at_commit": "a0c0d1eeb32baf36e1026f9bd6d63dd8c78bf3ba"
 }

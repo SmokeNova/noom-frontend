@@ -66,16 +66,42 @@ export default async function RootLayout({
           is where the flash of the default indigo lived.
 
           **If you are here because of "Encountered a script tag while rendering
-          React component", that warning is a symptom, not the bug.** React only
-          says it when a `<script>` is *mounted* on the client, which for this
-          element happens exactly once: when a Server Component throws, Next
-          tears the tree down and re-renders it in the browser, and the root
-          layout's head is mounted fresh along with everything else. Measured
-          against a dev log with 38 of these: every one landed in the same
-          millisecond as an `uncaughtError`, and none ever appeared without one.
-          So the thing to chase is whatever threw — the warning goes with it.
+          React component", it is a development-only warning and there is
+          nothing to fix.** React logs it whenever a `<script>` is *mounted* on
+          the client, which for this element happens whenever Next re-renders
+          the tree in the browser rather than hydrating a server render.
+
+          An earlier note here claimed that only ever happened alongside an
+          uncaught error, so the warning was a symptom to chase. That is not
+          true, and a Playwright run against `/v/<unknown-slug>` is what
+          disproved it: `notFound()` is caught by a *client* boundary, so the
+          fallback renders in the browser and this warning appears with no error
+          of any kind beside it. The pages that merely hydrate — `/`, `/login`,
+          `/library` — never log it.
+
+          Nothing is lost when it does fire. The script's whole job is to set
+          the theme before the first paint, which it did during SSR; by the time
+          React is mounting anything client-side, `next-themes` and
+          `PrimaryColorProvider` own those properties. React strips warnings
+          like this from production builds, so it never reaches a user.
         */}
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/*
+          `suppressHydrationWarning` is required, and not for the usual reason.
+          A CSP nonce is *hidden by the browser*: once the document has a
+          policy, the `nonce` content attribute is blanked to `""` while the
+          value survives only on the `.nonce` IDL property, so a page cannot be
+          made to leak its own nonce through an attribute selector. React
+          hydrates by comparing attributes, so it reads `""` where it rendered
+          the real value and reports a mismatch on every single page load.
+          Nothing is wrong and nothing can be fixed by re-rendering — the
+          browser did this on purpose. `next-themes` suppresses it on its own
+          injected script for exactly the same reason; see the note below.
+        */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
       </head>
       <body className="antialiased">
         {/*

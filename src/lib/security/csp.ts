@@ -90,7 +90,19 @@ export function contentSecurityPolicy(
      * the access guard answers accordingly (§14.3).
      */
     `frame-ancestors ${framable ? "*" : "'none'"}`,
-    "upgrade-insecure-requests",
+    /**
+     * **Production only, and leaving it on in development breaks the app.**
+     *
+     * The directive rewrites every `http:` URL the page requests to `https:`,
+     * navigations included — and it makes no exception for `localhost`. Against
+     * a dev server listening on `http://localhost:3000` with no TLS, the first
+     * client-side navigation after signing in becomes a request to
+     * `https://localhost:3000/library` and dies with `ERR_SSL_PROTOCOL_ERROR`,
+     * which surfaces as "failed to fetch RSC payload" and a page that will not
+     * move. In production every origin involved is already https and this is
+     * pure upside, which is why it stays.
+     */
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
 }
 

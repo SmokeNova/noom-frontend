@@ -44,6 +44,22 @@ describe("contentSecurityPolicy", () => {
   });
 
   /**
+   * The directive makes no exception for `localhost`, so in development it
+   * turns every client-side navigation into an https request to a dev server
+   * that speaks only http — `ERR_SSL_PROTOCOL_ERROR`, and an app that will not
+   * navigate. It has to stay on in production, where it costs nothing.
+   */
+  it("upgrades insecure requests in production and never in development", () => {
+    expect(directive(prod, "upgrade-insecure-requests")).toBe("upgrade-insecure-requests");
+    expect(
+      directive(
+        contentSecurityPolicy(NONCE, true, { framable: false }),
+        "upgrade-insecure-requests",
+      ),
+    ).toBeUndefined();
+  });
+
+  /**
    * Video, thumbnails and avatars are presigned URLs on a bucket whose hostname
    * this app is never told — narrowing these to a fixed origin is how you ship
    * a library with no thumbnails.
