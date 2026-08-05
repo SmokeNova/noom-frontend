@@ -3,7 +3,15 @@ export type VideoPrivacy = "private" | "link" | "emails";
 export interface Folder {
   id: string;
   name: string;
+  parentId: string | null;
+  /** 1 for a top-level folder. Compared against `MAX_FOLDER_DEPTH`. */
+  depth: number;
+  /** Videos filed directly here, not in its children. */
+  videoCount: number;
+  children: Folder[];
 }
+
+export type TranscriptStatus = "none" | "generating" | "ready" | "failed";
 
 export type VideoStatus =
   | "draft"
@@ -23,8 +31,25 @@ export interface Video {
   views: number;
   createdAtLabel: string;
   privacy: VideoPrivacy;
+  /** `""` is the library's top level — see `toVideo`. */
   folderId: string;
+  /**
+   * The AI summary once there is a transcript, or the owner's description.
+   * Both are prose about the recording and both render in the same place.
+   */
   summary: string;
+
+  /** The AI block (§12), present on any owner-scoped read. */
+  transcriptStatus?: TranscriptStatus;
+  transcriptError?: string | null;
+  /** Suggested by the model, until the owner accepts or dismisses it. */
+  aiTitleSuggested?: string | null;
+  /**
+   * Whether the recording captured any audio. A transcript of a silent screen
+   * capture is not a thing that can exist, so the button says so instead of
+   * spending a request to find out.
+   */
+  hasAudio?: boolean;
 
   /**
    * Presigned GET for the poster frame, or null while one is missing — a

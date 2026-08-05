@@ -6,8 +6,12 @@ import { Download, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { CommentsPanel } from "./comments-panel";
+import { TranscriptList } from "./transcript-list";
+import { ChaptersList } from "./chapters-list";
 import { VideoPlayer } from "./video-player";
 import { useComments, flattenComments } from "@/lib/comments/use-comments";
+import { useWatchTranscript } from "@/lib/transcripts/use-transcript";
+import { toChapters, toTranscriptLines } from "@/lib/transcripts/transcript-status";
 import { useViewTracking } from "@/lib/views/use-view-tracking";
 import { copyText } from "@/lib/share";
 import { formatClockMs, formatRelativeTime } from "@/lib/format";
@@ -21,10 +25,10 @@ import type { ApiWatchVideo } from "@/lib/api/client";
  * the view is counted (unless the owner is the one watching, which the API
  * decides and answers with a null session id).
  *
- * It deliberately does **not** show a transcript or chapters. Those are Phase 7,
- * and the mock payload that used to sit here read as a real transcript of a
- * video it had nothing to do with — a placeholder that lies is worse than a
- * panel that is not there yet.
+ * The transcript and chapters became real in Phase 7, and they are fetched
+ * **only when `hasTranscript` says there is one** — a viewer never learns that
+ * a transcript is being generated, or that one failed, because both are facts
+ * about the owner's activity rather than about the video.
  */
 export function PublicVideoView({
   video,
@@ -39,6 +43,10 @@ export function PublicVideoView({
 
   const tracking = useViewTracking(video.slug, true);
   const { data: comments } = useComments(video.slug);
+  const { data: transcript } = useWatchTranscript(video.slug, video.hasTranscript);
+
+  const lines = transcript?.transcript ? toTranscriptLines(transcript.transcript.segments) : [];
+  const chapters = transcript?.transcript ? toChapters(transcript.transcript.chapters) : [];
 
   const markers = (comments ? flattenComments(comments) : [])
     .filter((comment) => comment.timestampMs !== null)
@@ -87,7 +95,7 @@ export function PublicVideoView({
           status="ready"
           code={video.slug.slice(0, 6).toUpperCase()}
           durationSeconds={Math.round(video.durationMs / 1000)}
-          chapters={[]}
+          chapters={chapters}
           commentMarkers={markers}
           t={t}
           setT={setT}
@@ -130,12 +138,46 @@ export function PublicVideoView({
             )}
           </div>
 
-          {video.description && (
+          {/*
+            The AI summary wins over the owner's description, for the same reason
+            it does in the library: both are prose about the recording, and the
+            generated one is the more recent statement about its contents.
+          */}
+          {(video.summary ?? video.description) && (
             <p className="max-w-[64ch] pt-1 text-[14.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-              {video.description}
+              {video.summary ?? video.description}
             </p>
           )}
         </div>
+
+        {/*
+          Rendered only once the transcript has actually arrived, rather than as
+          an empty panel with a spinner. `hasTranscript` already told the page
+          whether one exists, so there is no state here where "loading" and
+          "there isn't one" look the same.
+        */}
+        {video.hasTranscript && (lines.length > 0 || chapters.length > 0) && (
+          <div className="flex flex-wrap items-start gap-4">
+            {chapters.length > 0 && (
+              <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-3 rounded-[22px] border border-border bg-card p-4.5">
+                <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                  Chapters
+                </span>
+                <ChaptersList chapters={chapters} activeT={t} onSeek={setT} compact />
+              </div>
+            )}
+            {lines.length > 0 && (
+              <div className="flex min-w-0 flex-1 basis-[320px] flex-col gap-3 rounded-[22px] border border-border bg-card p-4.5">
+                <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                  Transcript
+                </span>
+                <div className="max-h-[420px] overflow-y-auto">
+                  <TranscriptList lines={lines} activeT={t} onSeek={setT} />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="rounded-[22px] border border-border bg-card p-4.5">
           <CommentsPanel

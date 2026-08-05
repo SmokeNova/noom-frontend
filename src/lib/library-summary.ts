@@ -1,5 +1,6 @@
+import { countByPrivacy } from "@/lib/library-filters";
 import type { Me } from "@/lib/auth/dal";
-import type { Video } from "@/lib/types";
+import type { Folder, Video } from "@/lib/types";
 
 /**
  * Everything the sidebar needs to know about the library, resolved on the server
@@ -23,19 +24,31 @@ export interface LibrarySummary {
    * five minutes recording something that cannot be saved.
    */
   uploadsEnabled: boolean;
+  /** The user's folder tree, and the ceiling the "New folder" button respects. */
+  folders: Folder[];
+  maxFolders: number;
+  /** How many videos are filed nowhere — the sidebar's "Unfiled" row. */
+  unfiledCount: number;
 }
 
-export function toLibrarySummary(me: Me, videos: Video[]): LibrarySummary {
+export function toLibrarySummary(
+  me: Me,
+  videos: Video[],
+  folders: { folders: Folder[]; maxFolders: number } = { folders: [], maxFolders: 0 },
+): LibrarySummary {
   return {
-    counts: {
-      all: videos.length,
-      link: videos.filter((v) => v.privacy === "link").length,
-      emails: videos.filter((v) => v.privacy === "emails").length,
-      private: videos.filter((v) => v.privacy === "private").length,
-    },
+    counts: countByPrivacy(videos),
     quota: me.usage,
     uploadsEnabled: me.uploadsEnabled,
+    folders: folders.folders,
+    maxFolders: folders.maxFolders,
+    unfiledCount: videos.filter((v) => !v.folderId).length,
   };
+}
+
+/** Every folder in the tree, so a count can be compared against the quota. */
+export function countFolders(folders: Folder[]): number {
+  return folders.reduce((total, folder) => total + 1 + countFolders(folder.children), 0);
 }
 
 /**

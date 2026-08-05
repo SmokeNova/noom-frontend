@@ -10,20 +10,23 @@ import { PrivacyBadge } from "@/components/library/privacy-badge";
 import { VideoPlayer } from "./video-player";
 import { AnalyticsPanel } from "./analytics-panel";
 import { CommentsPanel } from "./comments-panel";
-import { TranscriptList } from "./transcript-list";
+import { TranscriptPanel } from "./transcript-panel";
 import { ChaptersList } from "./chapters-list";
+import { MoveToFolder } from "./move-to-folder";
+import { SuggestedTitle } from "./suggested-title";
 import { ShareDialog } from "./share-dialog";
 import { DeleteDialog } from "./delete-dialog";
 import { flattenComments, useComments } from "@/lib/comments/use-comments";
+import { useTranscript } from "@/lib/transcripts/use-transcript";
+import { toChapters } from "@/lib/transcripts/transcript-status";
 import { useViewTracking } from "@/lib/views/use-view-tracking";
-import type { Chapter, TranscriptLine, Video } from "@/lib/types";
+import type { Folder, Video } from "@/lib/types";
 
 /**
  * The owner's page for their own video.
  *
- * Comments, sharing and analytics are real as of Phase 5; the transcript and
- * chapters panel is still the shared mock payload, and stays that way until
- * Phase 7 generates one.
+ * Everything on it is real as of Phase 7 — the transcript and chapters were the
+ * last mock left, and they now come from `GET /videos/:id/transcript`.
  *
  * View tracking is mounted here too, and it costs nothing: `POST
  * /watch/:slug/views` answers `{ viewSessionId: null }` for the owner, which
@@ -33,12 +36,13 @@ import type { Chapter, TranscriptLine, Video } from "@/lib/types";
  */
 export function OwnerVideoView({
   video,
-  transcript,
-  chapters,
+  folders,
+  aiEnabled,
 }: {
   video: Video;
-  transcript: TranscriptLine[];
-  chapters: Chapter[];
+  /** Flattened depth-first, for the move menu. */
+  folders: Folder[];
+  aiEnabled: boolean;
 }) {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -47,6 +51,14 @@ export function OwnerVideoView({
 
   const tracking = useViewTracking(video.slug, video.status === "ready");
   const { data: comments } = useComments(video.slug, video.status === "ready");
+
+  /**
+   * The same query the transcript panel reads, by the same key — TanStack
+   * dedupes it, so the chapters tab and the scrubber's markers are one request
+   * rather than three.
+   */
+  const { data: transcript } = useTranscript(video.id, video.status === "ready" && aiEnabled);
+  const chapters = transcript?.transcript ? toChapters(transcript.transcript.chapters) : [];
 
   const markers = (comments ? flattenComments(comments) : [])
     .filter((comment) => comment.timestampMs !== null)
@@ -59,7 +71,12 @@ export function OwnerVideoView({
           <ArrowLeft className="size-4" strokeWidth={2.25} />
           Library
         </Button>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <MoveToFolder
+            videoId={video.id}
+            currentFolderId={video.folderId}
+            folders={folders}
+          />
           <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
             Delete
           </Button>
@@ -87,6 +104,14 @@ export function OwnerVideoView({
             setPlaying={setPlaying}
             tracking={tracking}
           />
+
+          {video.aiTitleSuggested && (
+            <SuggestedTitle
+              videoId={video.id}
+              suggestion={video.aiTitleSuggested}
+              currentTitle={video.title}
+            />
+          )}
 
           <div className="flex flex-col gap-2.5">
             <h1 className="text-[24px] leading-tight font-extrabold tracking-tight text-wrap-pretty sm:text-[27px]">
@@ -152,10 +177,21 @@ export function OwnerVideoView({
               <AnalyticsPanel videoId={video.id} />
             </TabsContent>
             <TabsContent value="transcript" className="max-h-[560px] overflow-y-auto p-2.5">
-              <TranscriptList lines={transcript} activeT={t} onSeek={setT} />
+              <TranscriptPanel
+                video={video}
+                aiEnabled={aiEnabled}
+                activeT={t}
+                onSeek={setT}
+              />
             </TabsContent>
             <TabsContent value="chapters" className="max-h-[560px] overflow-y-auto p-2.5">
-              <ChaptersList chapters={chapters} activeT={t} onSeek={setT} />
+              {chapters.length > 0 ? (
+                <ChaptersList chapters={chapters} activeT={t} onSeek={setT} />
+              ) : (
+                <div className="px-4 py-10 text-center text-wrap-pretty text-[13px] text-muted-foreground">
+                  Chapters arrive with the transcript — generate one on the Transcript tab.
+                </div>
+              )}
             </TabsContent>
           </Tabs>
         </div>

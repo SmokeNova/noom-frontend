@@ -12,12 +12,24 @@ import { cn } from "@/lib/utils";
  * by "Uploading 0%" reads as the work restarting. The steps below name what is
  * happening; the bar answers how much is left.
  */
-export type ProcessingStep = "finalizing" | "uploading" | "finishing" | "done";
+export type ProcessingStep =
+  | "finalizing"
+  | "uploading"
+  | "finishing"
+  | "transcribing"
+  | "done";
 
 const STEPS: { id: ProcessingStep; label: string }[] = [
   { id: "finalizing", label: "Preparing" },
   { id: "uploading", label: "Uploading" },
   { id: "finishing", label: "Finishing" },
+  /**
+   * Last, and only reached when the user has transcripts switched on. It sits
+   * *after* "Finishing" because by then the recording is saved and playable —
+   * this step can fail without costing anything, and the labels should not
+   * imply the save is still in doubt.
+   */
+  { id: "transcribing", label: "Transcribing" },
 ];
 
 export function UploadProgress({
@@ -32,6 +44,13 @@ export function UploadProgress({
 }) {
   const percent = Math.round(Math.min(Math.max(progress, 0), 1) * 100);
   const activeIndex = STEPS.findIndex((s) => s.id === step);
+  /**
+   * The bar is pinned at 100% while the transcript runs rather than reset or
+   * left mid-way. The upload — the thing the percentage measures — is genuinely
+   * finished; the transcript is extra work on a saved recording, and moving the
+   * bar backwards for it would read as the save being undone.
+   */
+  const barPercent = step === "transcribing" ? 100 : percent;
 
   return (
     <div className="flex flex-col gap-3">
@@ -40,11 +59,11 @@ export function UploadProgress({
           {step === "done" ? "Saved to your library" : (STEPS[activeIndex]?.label ?? "Working")}
         </span>
         <span className="font-mono text-[12.5px] text-muted-foreground tabular-nums">
-          {percent}%
+          {barPercent}%
         </span>
       </div>
 
-      <Progress value={percent} className="h-1.5" />
+      <Progress value={barPercent} className="h-1.5" />
 
       <div className="flex items-center gap-3.5">
         {STEPS.map((s, index) => {

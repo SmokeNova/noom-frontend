@@ -1,5 +1,5 @@
 import { AppShell } from "@/components/app-shell/app-shell";
-import { getMyVideos } from "@/lib/api/videos";
+import { getMyFolders, getMyVideos } from "@/lib/api/videos";
 import { toAppUser } from "@/lib/auth/app-user";
 import { requireOnboardedUser } from "@/lib/auth/dal";
 import { toLibrarySummary } from "@/lib/library-summary";
@@ -27,15 +27,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const me = await requireOnboardedUser();
 
   /**
-   * The sidebar's counts and quota meter come from here rather than from the
-   * page, so they are correct on `/settings` too. Both calls are memoized for
-   * the render, so the library page below reuses this exact list instead of
-   * asking again.
+   * The sidebar's counts, folder tree and quota meter come from here rather
+   * than from the page, so they are correct on `/settings` too.
+   *
+   * `getMyVideos()` with no arguments is the *whole* library — the counts are
+   * per-visibility totals and would be wrong computed over a filtered page. The
+   * page below calls it again with the active query; `cache()` keys on the
+   * arguments, so that is a second request rather than a second copy of this
+   * one, and each is made once however many components ask.
    */
-  const videos = await getMyVideos();
+  const [videos, folders] = await Promise.all([getMyVideos(), getMyFolders()]);
 
   return (
-    <AppShell user={toAppUser(me)} summary={toLibrarySummary(me, videos)}>
+    <AppShell user={toAppUser(me)} summary={toLibrarySummary(me, videos, folders)}>
       {children}
     </AppShell>
   );

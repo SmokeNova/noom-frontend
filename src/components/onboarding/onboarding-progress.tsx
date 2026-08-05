@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["/onboarding/profile", "/onboarding/workspace", "/onboarding/connect-ai"];
+const STEPS = ["/onboarding/profile", "/onboarding/workspace", "/onboarding/transcripts"];
 
 export function OnboardingProgress() {
   const pathname = usePathname();

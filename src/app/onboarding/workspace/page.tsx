@@ -76,7 +76,7 @@ export default function OnboardingWorkspacePage() {
 
       <OnboardingNav
         back={<OnboardingBackLink href="/onboarding/profile" />}
-        nextHref="/onboarding/connect-ai"
+        nextHref="/onboarding/transcripts"
         nextLabel="Continue"
       />
     </div>

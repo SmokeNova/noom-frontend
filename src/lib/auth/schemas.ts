@@ -49,6 +49,8 @@ export const onboardingSchema = z.object({
   workspaceName: z.string().trim().min(1).max(80).optional(),
   /** `restricted` is not offered: a new video has no access list to restrict to. */
   defaultVisibility: z.enum(["private", "link"]),
+  /** The last step's question — whether new recordings get a transcript (§12). */
+  transcriptsEnabled: z.boolean(),
 });
 
 export type SignInValues = z.infer<typeof signInSchema>;

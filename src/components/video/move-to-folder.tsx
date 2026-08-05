@@ -1,0 +1,92 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FolderInput } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { videosApi } from "@/lib/api/client";
+import { cn } from "@/lib/utils";
+import type { Folder } from "@/lib/types";
+
+/**
+ * Filing a recording (§13.1's drag-to-move, as a menu).
+ *
+ * A menu rather than drag-and-drop, and that is a decision rather than a
+ * shortcut: the destinations are a tree of at most twenty items, a menu shows
+ * all of them at once with their nesting intact, and it works from a keyboard
+ * and on a phone — none of which a drag target does without a second
+ * implementation for each. The API call is the same `PATCH /videos/:id
+ * { folderId }` §13.1 specifies either way.
+ *
+ * `router.refresh()` afterwards, because the move changes two things this
+ * component does not render: the sidebar's per-folder counts, and which videos
+ * the current folder page contains.
+ */
+export function MoveToFolder({
+  videoId,
+  currentFolderId,
+  folders,
+}: {
+  videoId: string;
+  /** `""` for a video that is not filed anywhere. */
+  currentFolderId: string;
+  /** Flattened depth-first, so the menu reads in tree order. */
+  folders: Folder[];
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+
+  const current = folders.find((f) => f.id === currentFolderId);
+
+  async function move(folderId: string | null) {
+    if (folderId === (currentFolderId || null)) return;
+    setBusy(true);
+    try {
+      await videosApi.update(videoId, { folderId });
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button variant="outline" disabled={busy} title="Move to folder">
+            <FolderInput className="size-4" strokeWidth={2.25} />
+            <span className="max-w-[140px] truncate">{current ? current.name : "Unfiled"}</span>
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuItem
+          onClick={() => void move(null)}
+          className={cn(!currentFolderId && "bg-primary-soft text-primary")}
+        >
+          Unfiled
+        </DropdownMenuItem>
+        {folders.length > 0 && <DropdownMenuSeparator />}
+        {folders.map((folder) => (
+          <DropdownMenuItem
+            key={folder.id}
+            onClick={() => void move(folder.id)}
+            className={cn(folder.id === currentFolderId && "bg-primary-soft text-primary")}
+            // Indented by depth so a subfolder is legibly inside its parent —
+            // the flattened list would otherwise read as twenty siblings.
+            style={{ paddingLeft: `${6 + (folder.depth - 1) * 14}px` }}
+          >
+            <span className="truncate">{folder.name}</span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
