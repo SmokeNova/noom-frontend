@@ -111,7 +111,7 @@ export function TranscriptPanel({
         <TranscriptList lines={lines} activeT={activeT} onSeek={onSeek} />
         <div className="flex items-center justify-between gap-2 border-t border-border px-1 pt-2.5">
           <span className="font-mono text-[10.5px] text-muted-foreground">
-            {lines.length} lines{data.transcript.model ? ` · ${data.transcript.model}` : ""}
+            {lines.length} lines
           </span>
           <div className="flex items-center gap-1">
             <Button

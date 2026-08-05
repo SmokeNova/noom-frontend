@@ -89,7 +89,13 @@ export interface ApiChapter {
   title: string;
 }
 
-/** Mirrors `TranscriptResponse`. The status lives on the video, the content here. */
+/**
+ * Mirrors `TranscriptResponse`. The status lives on the video, the content here.
+ *
+ * No model name: the API stopped sending one, on the grounds that which model
+ * wrote a transcript is the API's own bookkeeping and nothing this app renders
+ * or decides on.
+ */
 export interface ApiTranscript {
   videoId: string;
   status: "none" | "generating" | "ready" | "failed";
@@ -99,7 +105,6 @@ export interface ApiTranscript {
     text: string;
     segments: ApiTranscriptSegment[];
     chapters: ApiChapter[];
-    model: string | null;
     createdAt: string;
   } | null;
 }
@@ -422,6 +427,18 @@ export const watchApi = {
       method: "POST",
       body: JSON.stringify({ password }),
     });
+  },
+
+  /**
+   * A URL that saves the recording as a file.
+   *
+   * A round trip rather than reusing `playbackUrl`, because the two are not the
+   * same URL: this one carries a signed `Content-Disposition`, which is the only
+   * thing that makes a browser save instead of navigate. `<a download>` is
+   * ignored cross-origin, so the old button simply opened the storage host.
+   */
+  download(slug: string) {
+    return request<{ url: string; expiresInSec: number }>(`/watch/${slug}/download`);
   },
 
   /** Binds an invite token to the signed-in account, once and permanently. */

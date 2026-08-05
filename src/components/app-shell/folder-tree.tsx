@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronRight, FolderPlus, Inbox, MoreHorizontal } from "lucide-react";
+import { ChevronRight, Folder as FolderIcon, FolderPlus, Inbox, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -102,19 +102,32 @@ export function FolderTree({
         "Unfiled" is where every new recording lands, so without a way to ask
         for it the one view a user needs most would be unreachable — but it is a
         *filter*, not a place with a name, so it cannot be renamed or deleted.
+
+        It is built out of the same four columns as a folder row — disclosure,
+        icon, label, count — with the disclosure and the actions slot standing
+        empty, so its icon and its number sit on the same two vertical lines the
+        folders above use rather than a hand's width to the left of them.
       */}
-      <Link
-        href="/library?folderId=root"
-        onClick={onNavigate}
+      <div
         className={cn(
-          "flex h-8 items-center gap-2 rounded-full px-2 text-[13px] font-semibold",
+          "flex h-8 items-center gap-0.5 rounded-full pr-1",
           unfiledActive ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-muted",
         )}
       >
-        <Inbox className="size-3.5 flex-none" strokeWidth={2.25} />
-        <span className="flex-1 truncate">Unfiled</span>
-        <span className="font-mono text-[11px] opacity-60">{unfiledCount}</span>
-      </Link>
+        <span className="size-6 flex-none" aria-hidden />
+        <Link
+          href="/library?folderId=root"
+          onClick={onNavigate}
+          className="flex h-8 min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold"
+        >
+          <Inbox className="size-3.5 flex-none" strokeWidth={2.25} />
+          <span className="min-w-0 flex-1 truncate">Unfiled</span>
+          <span className="w-5 flex-none text-right font-mono text-[11px] opacity-60">
+            {unfiledCount}
+          </span>
+        </Link>
+        <span className="size-6 flex-none" aria-hidden />
+      </div>
 
       {dialog && (
         <FolderDialog
@@ -164,6 +177,14 @@ function FolderRow({
         )}
         style={{ paddingLeft: `${(folder.depth - 1) * 12}px` }}
       >
+        {/*
+          The disclosure column is always this wide, whether or not there is a
+          triangle to put in it, so a leaf and its siblings with children start
+          their names at the same x. What used to be *only* that gap is now
+          followed by a folder icon on every row, which is what makes a leaf
+          look like a folder rather than like a line of text that lost its
+          bullet.
+        */}
         {hasChildren ? (
           <Button
             variant="ghost"
@@ -178,7 +199,7 @@ function FolderRow({
             />
           </Button>
         ) : (
-          <span className="size-6 flex-none" />
+          <span className="size-6 flex-none" aria-hidden />
         )}
 
         <Link
@@ -187,8 +208,16 @@ function FolderRow({
           title={folder.name}
           className="flex h-8 min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold"
         >
+          <FolderIcon className="size-3.5 flex-none" strokeWidth={2.25} />
           <span className="min-w-0 flex-1 truncate">{folder.name}</span>
-          <span className="font-mono text-[11px] opacity-60">{folder.videoCount}</span>
+          {/*
+            A fixed column rather than a shrink-to-fit span: counts are
+            right-aligned against the actions button, so 1 and 12 end on the
+            same edge instead of drifting with the number of digits.
+          */}
+          <span className="w-5 flex-none text-right font-mono text-[11px] opacity-60">
+            {folder.videoCount}
+          </span>
         </Link>
 
         <DropdownMenu>

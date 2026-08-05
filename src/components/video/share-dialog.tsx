@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { Check, Copy, Loader2, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useIsClient } from "@/hooks/use-is-client";
 import { accessApi, videosApi, type ApiAccessGrant } from "@/lib/api/client";
+import { toISODate } from "@/lib/format";
 import { copyText, relativeShareUrl, shareUrlFor, withoutScheme } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import type { Video, VideoPrivacy } from "@/lib/types";
@@ -346,21 +348,28 @@ export function ShareDialog({
             <Label htmlFor="expires-at" className="text-[13.5px] font-bold">
               Link expires
             </Label>
-            <input
+            {/*
+              A themed calendar rather than `<input type="date">`, which is the
+              one control a browser will not let us style — it ignored the
+              custom primary colour and, in some browsers, dark mode too.
+
+              The saved value is still the end of the chosen day in the viewer's
+              own timezone: "expires on the 5th" means the link works all of the
+              5th, not until midnight as it starts.
+            */}
+            <DatePicker
               id="expires-at"
-              type="date"
+              aria-label="Link expiry date"
               value={expiresAt}
-              onChange={(e) => {
-                const next = e.target.value;
-                setExpiresAt(next);
-                // A date input gives midnight local; the link stops working at
-                // the end of the chosen day, which is what "expires on the 5th"
-                // means to a person.
+              placeholder="Never"
+              clearLabel="Never expires"
+              fromDate={toISODate(new Date())}
+              onChange={(next) => {
+                setExpiresAt(next ?? "");
                 void save({
                   expiresAt: next ? new Date(`${next}T23:59:59`).toISOString() : null,
                 });
               }}
-              className="h-9 rounded-full border border-border bg-card px-3 text-[13px] font-medium outline-none"
             />
           </div>
         </div>

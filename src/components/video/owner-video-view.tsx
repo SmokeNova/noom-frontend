@@ -161,13 +161,17 @@ export function OwnerVideoView({
               the panel's right edge instead of dividing the card. The horizontal
               padding matches the panels below it, so the first pill lines up with
               the content it switches to.
+
+              The pills are sized like the rest of the app's controls — a `sm`
+              button's height, a real gap between them, and equal air above and
+              below — rather than pressed against each other and against the rule.
             */}
-            <TabsList className="h-auto w-full gap-[3px] rounded-none border-b border-border bg-transparent px-3.5 py-2.5">
+            <TabsList className="h-auto w-full gap-1.5 rounded-none border-b border-border bg-transparent px-3 py-3">
               {["analytics", "transcript", "chapters"].map((tab) => (
                 <TabsTrigger
                   key={tab}
                   value={tab}
-                  className="h-8.5 flex-1 rounded-full text-[13px] font-bold capitalize data-active:bg-primary-soft data-active:text-primary"
+                  className="h-9 flex-1 rounded-full px-3.5 text-[13px] font-bold capitalize data-active:bg-primary-soft data-active:text-primary"
                 >
                   {tab}
                 </TabsTrigger>

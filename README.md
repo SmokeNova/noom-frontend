@@ -51,7 +51,10 @@ that is what lives under test: the optimistic reaction reducer, the status→scr
 the last hop of the access model into the UI, the clock formatters, the pre-paint theme script
 — which is a *string* of JavaScript, so nothing but a test keeps its colour maths in step with the
 functions the React side uses — the transcript error table (which failure codes are permanent and
-therefore get no retry button), and the library summary's folder and quota arithmetic. 70 tests.
+therefore get no retry button), the library summary's folder and quota arithmetic, and the local
+date parsing behind the share sheet's expiry picker (`new Date("2026-08-05")` is UTC midnight,
+which is the 4th for anyone west of Greenwich — a bug that never reproduces for whoever wrote it).
+75 tests.
 
 The Playwright script that does the browser pass is throwaway and lives in a scratch directory;
 Playwright is deliberately not a dependency here.
@@ -191,6 +194,14 @@ takes a live credential out of the address bar before it reaches a screenshot or
 /watch/:slug/password` sets an httpOnly cookie; `router.refresh()` re-runs the server render with
 it attached.
 
+**Download asks the API for a second URL rather than reusing the player's.** `<a href={playbackUrl}
+download>` looks right and does not work: the `download` attribute is ignored cross-origin, so the
+button navigated the viewer to the Backblaze host with their video playing and a bucket URL in the
+address bar. Saving requires `Content-Disposition: attachment` on the response, which has to be
+signed — so the button calls `GET /watch/:slug/download` and assigns `window.location`. Assigning
+rather than opening a tab: the response is an attachment, so the browser saves it and never leaves
+the page, where a new tab would flash open and a popup blocker could eat it.
+
 ### Comments and views
 
 - **Comments are polled, not pushed** — 15 seconds, TanStack Query, and only while the tab is
@@ -320,7 +331,7 @@ that survives that is an unprotected `link` video — precisely the set §14.3 s
 | --- | --- |
 | Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
 | Styling | Tailwind CSS v4 (CSS-first `@theme`, no `tailwind.config.*`) |
-| Components | shadcn/ui on **`@base-ui/react`** (not Radix — see `AGENTS.md`) |
+| Components | shadcn/ui on **`@base-ui/react`** (not Radix — see `AGENTS.md`); `react-day-picker` behind `DatePicker` |
 | Forms | react-hook-form + Zod via `standardSchemaResolver` |
 | Auth client | `better-auth/react` |
 | Server state | **TanStack Query** — comments, reactions, analytics (added at Phase 5) |
@@ -355,6 +366,16 @@ Beyond `AGENTS.md`'s rule that every control comes from `src/components/ui/`:
   the primary colour; anything hard-coded to black/white silently opts out of it.
 - **Override `hover:` whenever you override `bg-`** on a `<Button>`, or the variant's hover colour
   repaints your active state the moment the pointer lands on it.
+- **Dates use `<DatePicker>`, never `<input type="date">`.** The native control is the one form
+  element a browser refuses to theme — its text, its picker and its calendar glyph all come from
+  the platform, so it ignored the custom primary colour and, in some browsers, dark mode. The
+  replacement is shadcn's `Calendar` (react-day-picker) in a `Popover`, built out of the same
+  `Button` as everything else. It speaks `yyyy-mm-dd` strings, parsed as **local** dates via
+  `parseLocalDate`.
+- **`npx shadcn add` will overwrite `button.tsx` without asking.** Several primitives depend on it,
+  and the CLI installs its own copy — which drops this project's `cursor-pointer`, its pill radius,
+  its `xl`/`icon-*` sizes and the soft `destructive` variant, and quietly restyles every control in
+  the app. Check `git diff` after any `add` and revert that file.
 
 **Branches:** `<type>/<short-kebab-case-description>` (`feat/`, `fix/`, `chore/`, …), enforced by a
 `pre-commit` hook. **Commits:** Conventional Commits, enforced by commitlint. A `PR Build Check`

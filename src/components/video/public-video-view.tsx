@@ -15,7 +15,7 @@ import { toChapters, toTranscriptLines } from "@/lib/transcripts/transcript-stat
 import { useViewTracking } from "@/lib/views/use-view-tracking";
 import { copyText } from "@/lib/share";
 import { formatClockMs, formatRelativeTime } from "@/lib/format";
-import type { ApiWatchVideo } from "@/lib/api/client";
+import { watchApi, type ApiWatchVideo } from "@/lib/api/client";
 
 /**
  * The public watch page — the thing a shared link actually opens.
@@ -40,6 +40,8 @@ export function PublicVideoView({
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const tracking = useViewTracking(video.slug, true);
   const { data: comments } = useComments(video.slug);
@@ -51,6 +53,22 @@ export function PublicVideoView({
   const markers = (comments ? flattenComments(comments) : [])
     .filter((comment) => comment.timestampMs !== null)
     .map((comment) => ({ id: comment.id, t: comment.timestampMs! / 1000 }));
+
+  async function download() {
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      const { url } = await watchApi.download(video.slug);
+      // Assigning `location` rather than opening a tab: the response is an
+      // attachment, so the browser saves it and never leaves this page. A new
+      // tab would flash open and close, and a popup blocker could eat it.
+      window.location.href = url;
+    } catch {
+      setDownloadError("Couldn't start that download. Try again.");
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   async function copyLink() {
     // This page *is* the share link, so there is nothing to construct.
@@ -125,18 +143,31 @@ export function PublicVideoView({
           <div className="flex flex-wrap gap-2.5 pt-1">
             <Button onClick={() => void copyLink()}>{copied ? "Copied" : "Copy link"}</Button>
             {/*
-              Only when the owner allowed it, and it downloads from the same
-              presigned URL the player is already streaming — no second grant.
+              Only when the owner allowed it, and it asks the API for a URL
+              rather than reusing `playbackUrl`.
+
+              This used to be `<a href={playbackUrl} download>`, which does not
+              download: the `download` attribute is ignored for a cross-origin
+              href, so the browser followed the link and the viewer landed on
+              the storage host with their video playing and a bucket URL in the
+              address bar. The disposition has to be signed into the response,
+              and only the API can sign.
             */}
             {video.allowDownload && video.playbackUrl && (
-              <Button variant="outline" className="gap-2" nativeButton={false} render={
-                <a href={video.playbackUrl} download={`${video.title}.mp4`} />
-              }>
+              <Button
+                variant="outline"
+                className="gap-2"
+                disabled={downloading}
+                onClick={() => void download()}
+              >
                 <Download className="size-3.75" strokeWidth={2.25} />
-                Download
+                {downloading ? "Preparing…" : "Download"}
               </Button>
             )}
           </div>
+          {downloadError && (
+            <span className="text-[12.5px] font-semibold text-destructive">{downloadError}</span>
+          )}
 
           {/*
             The AI summary wins over the owner's description, for the same reason

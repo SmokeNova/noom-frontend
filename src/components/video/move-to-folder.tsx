@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FolderInput } from "lucide-react";
+import { ChevronDown, FolderInput } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -63,6 +63,15 @@ export function MoveToFolder({
           <Button variant="outline" disabled={busy} title="Move to folder">
             <FolderInput className="size-4" strokeWidth={2.25} />
             <span className="max-w-[140px] truncate">{current ? current.name : "Unfiled"}</span>
+            {/*
+              The caret is the only thing distinguishing this from the Delete
+              and Share buttons beside it — without it the control reads as
+              "press to file", and what it actually does is open a list.
+            */}
+            <ChevronDown
+              className="size-3.5 opacity-60 transition-transform group-aria-expanded/button:rotate-180"
+              strokeWidth={2.5}
+            />
           </Button>
         }
       />
@@ -81,7 +90,7 @@ export function MoveToFolder({
             className={cn(folder.id === currentFolderId && "bg-primary-soft text-primary")}
             // Indented by depth so a subfolder is legibly inside its parent —
             // the flattened list would otherwise read as twenty siblings.
-            style={{ paddingLeft: `${6 + (folder.depth - 1) * 14}px` }}
+            style={{ paddingLeft: `${10 + (folder.depth - 1) * 14}px` }}
           >
             <span className="truncate">{folder.name}</span>
           </DropdownMenuItem>
