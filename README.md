@@ -7,13 +7,15 @@ The API lives in a separate repository (`noom-backend`, NestJS). The full produc
 spec is `IMPLEMENTATION_PLAN.md`, one directory up — section numbers referenced here (`§2.4.2`,
 `§7.4`, …) point there.
 
-**Status: nothing in this app is a mock any more.** A recording is buffered to OPFS while it is
-captured, remuxed in the browser so seeking works, given a poster frame, and uploaded straight to
-the storage bucket in 8 MiB parts; the library reads real videos, thumbnails and quota from the
-API, and now sorts, searches and pages **server-side** inside a real **folder tree**; a shared link
-opens a real watch page with a real player, a real comment thread, and a view that gets counted;
-and **transcripts, chapters, summaries and suggested titles are real** — the browser extracts the
-recording's audio and the API hands it to Gemini. `src/lib/mock-data.ts` is deleted.
+**Status: Phases 0–8 complete.** Nothing in this app is a mock. A recording is buffered to OPFS
+while it is captured, remuxed in the browser so seeking works, given a poster frame, and uploaded
+straight to the storage bucket in 8 MiB parts; the library reads real videos, thumbnails and quota
+from the API, and sorts, searches and pages **server-side** inside a real **folder tree**; a shared
+link opens a real watch page with a real player, a real comment thread, and a view that gets
+counted; **transcripts, chapters, summaries and suggested titles are real** — the browser extracts
+the recording's audio and the API hands it to Gemini; and, as of the hardening pass, **a failed
+request no longer replaces the page with a crash** — see [Error handling](#error-handling-and-the-crash-that-was-not-obvious).
+`src/lib/mock-data.ts` is deleted.
 
 > **The AI provider is Gemini, called from the API — not Puter.js in this browser.**
 > `IMPLEMENTATION_PLAN.md` §12 specified Puter.js, which was reversed on 2026-08-05. There is no
@@ -53,8 +55,10 @@ the last hop of the access model into the UI, the clock formatters, the pre-pain
 functions the React side uses — the transcript error table (which failure codes are permanent and
 therefore get no retry button), the library summary's folder and quota arithmetic, and the local
 date parsing behind the share sheet's expiry picker (`new Date("2026-08-05")` is UTC midnight,
-which is the 4th for anyone west of Greenwich — a bug that never reproduces for whoever wrote it).
-75 tests.
+which is the 4th for anyone west of Greenwich — a bug that never reproduces for whoever wrote it),
+and the **Content Security Policy**, which belongs here for a reason the others do not share: a
+header is the one kind of code that regresses in complete silence, and this one already did once.
+83 tests.
 
 The Playwright script that does the browser pass is throwaway and lives in a scratch directory;
 Playwright is deliberately not a dependency here.
@@ -304,6 +308,38 @@ with a button in it, not a lost take.
 banner with "Use it" and a dismiss, and both clear it server-side. Renaming someone's recording
 because a model had an opinion is not a feature.
 
+## The Account card
+
+Settings → Account is the one card on that page whose values live on the server, so it is the only
+one that can fail — which is why it has a Save button where the theme controls save as you type. A
+name is a field somebody is *in the middle of* typing; committing every keystroke would write "M",
+"Ma", "May" and then race the last two.
+
+**The email field is disabled and stays that way.** Changing an address is a verification flow, and
+with no domain there is no way to send the message that proves the new one belongs to whoever typed
+it (§7.2.1). Accepting the change without it would let anyone rewrite their account to somebody
+else's address. It is shown read-only rather than hidden because the address is a fact about the
+account and people look for it here.
+
+**The picture is cropped and re-encoded in the browser, and that is the feature.** A profile picture
+arrives as a 4000 × 3000 phone photo and is rendered as a 30-pixel circle. `lib/media/prepare-avatar.ts`
+decodes it with `createImageBitmap({ imageOrientation: "from-image" })` — which is what stops a
+portrait photo arriving on its side, the most common way avatar uploads look broken — centre-crops
+the largest square it contains, and re-encodes to a 512 px JPEG. What leaves the tab is ~60 KB with
+no EXIF, so the storage budget, the GPS coordinates in a phone photo and the cropping question are
+all gone before the upload starts. The white fill under the draw is not cosmetic: JPEG has no
+alpha, so a transparent PNG would otherwise composite onto black.
+
+From there it is the recording pipeline in miniature: the API is asked *may I, and where*, answers
+with a presigned PUT whose `Content-Length` is **signed**, the browser writes straight to the
+bucket, and a second call adopts the object once `HeadObject` has seen it. Bytes never touch the
+API. The old picture is deleted server-side, so "one per user" is true of the bucket and not just
+of the row.
+
+The avatar shows in the sidebar and on the watch page's owner line — which is what "this is what
+viewers see on every video you share" on the card refers to. Both fall back to initials, because a
+presigned URL expires and an image can fail to load.
+
 ### Routes
 
 | Route                   | Access                                                     |
@@ -315,15 +351,105 @@ because a model had an opinion is not a feature.
 | `/onboarding/*`         | Signed in, and only until it is finished                    |
 | `/library`, `/library/f/:folderId`, `/library/:videoId`, `/settings`, `/record*` | Signed in **and** onboarded |
 
-**`/embed/:slug` is the only route that may be framed.** `next.config.ts` sends
+**`/embed/:slug` is the only route that may be framed.** `lib/security/csp.ts` sends
 `frame-ancestors *` there and `'none'` everywhere else — the second half being the one that
 matters, since without it the sign-in page and the library are frameable by anything, which is the
-setup for a clickjacking attack on a "delete" button.
+setup for a clickjacking attack on a "delete" button. It lived in `next.config.ts` until the CSP
+arrived; see [Security headers](#security-headers) for why it could not stay.
 
 What stops a private video being embedded is **not** that header. It is that a cross-site iframe
 sends no `SameSite=Lax` cookies, so the embed's server render reaches the API with no session and
 no password cookie, and the access guard answers exactly as it would for a stranger. The one video
 that survives that is an unprotected `link` video — precisely the set §14.3 says may be embedded.
+
+## Error handling, and the crash that was not obvious
+
+Until the hardening pass there was no `error.tsx`, `global-error.tsx` or
+`not-found.tsx` anywhere in `src/app/`. A dropped connection during a server render threw out of
+the layout, React unwound to the root, and the page was replaced by a crash — the dev overlay
+locally, a bare "Application error" in production.
+
+**The subtle part is which file fixes it.** `error.tsx` wraps a segment's pages and nested layouts;
+it does **not** wrap the `layout.tsx` beside it. Every protected route's layout awaits
+`requireOnboardedUser()` → `getMe()`, so an `(app)/error.tsx` could never have caught the one
+failure that actually took the app down. The boundary that does is `app/error.tsx`, one segment up.
+
+| File | Catches | Renders |
+| --- | --- | --- |
+| `app/global-error.tsx` | The root layout itself | Its own `<html>`, no app CSS — inline styles and `prefers-color-scheme`, because the layout that installs the theme is what failed |
+| `app/error.tsx` | Anything below the root layout, including `(app)/layout.tsx` | A full-page `StatusScreen` with retry |
+| `(app)/error.tsx` | A page inside a shell that is still standing | An `InlineError` panel — the sidebar, the quota meter and New recording keep working |
+| `v/[slug]/error.tsx` | The public watch page | Copy for somebody with no account who was sent a link |
+| `app/not-found.tsx`, `v/[slug]/not-found.tsx` | `notFound()`, and every unmatched URL | See below |
+
+**The boundaries do not claim to know what broke, because they cannot.** Next.js replaces a Server
+Component's error message with a generic one plus a digest in production, deliberately — so
+`error.message` carries nothing to branch on. What *is* knowable client-side is
+`navigator.onLine`, and that happens to separate the two cases a person can act on: reconnect, or
+wait. It is only ever used to add a line, never to decide the page, because `navigator.onLine`
+means "there is a network interface" and not "the internet works".
+
+`apiFetch` now converts a dropped socket and a timeout into an `ApiError` with `failure: "offline"`
+or `"timeout"`. That is for the server log and for callers that branch, not for the boundary.
+
+**Two reads are deliberately tolerant, and one deliberately is not.** The `(app)` layout's folder
+tree and library counts answer empty rather than throwing — a sidebar is chrome, and a flaky call
+used to take `/settings` down with it. `requireOnboardedUser()` still throws: there is no safe
+default for who is signed in, and rendering the app as nobody would show an empty library to
+somebody with ten recordings in it.
+
+**Toasts are for the third case.** A boundary is for a page that could not be built, `InlineError`
+for a region that could not, and `lib/toast.ts` for an action that failed while the page stayed
+correct. `move-to-folder.tsx` had no `catch` at all — invisible, because an error thrown in an
+event handler reaches no error boundary — so a failed move simply un-pressed the button.
+
+### The 404s
+
+`app/not-found.tsx` handles every unmatched URL as well as `notFound()`. It renders inside the root
+layout, so unlike Next's built-in page it follows the dark theme and the primary colour chosen in
+Settings — and it is `async`, because the only thing that makes a dead end not one is a way out the
+person can use: their library if they are signed in, the marketing page if they are not.
+
+`v/[slug]/not-found.tsx` is **deliberately vague about why**, and that is the feature. A private
+video, a restricted one you hold no grant for, and a slug that never existed are one byte-identical
+404 in the API precisely so a watch URL cannot be used to enumerate real recordings (§9.4). Copy
+that named the reason would hand back exactly what the API refuses to say. It lists the
+possibilities, commits to none, and — for the one mistake this page can genuinely help with — says
+which account you are currently signed in as, next to a real sign-out.
+
+Both share `components/status/status-screen.tsx`, whose illustration is CSS rather than an image: a
+PNG would be one theme's and one accent colour's, and another request on a page that exists because
+a request failed.
+
+## Security headers
+
+`proxy.ts` mints a fresh nonce per request and sends a full CSP with `script-src 'self'
+'nonce-…' 'strict-dynamic' 'wasm-unsafe-eval'`. `strict-dynamic` discards the host allow-list
+entirely, so an injected `<script src="/anything.js">` is blocked as firmly as an inline one.
+`lib/security/csp.ts` is the whole policy and explains every relaxation; two are load-bearing:
+
+- **`wasm-unsafe-eval` is required, not defensive.** mediabunny decodes and remuxes with
+  WebAssembly, so without it recording stops working. It is not `unsafe-eval`.
+- **`img-src`/`media-src`/`connect-src` allow any `https:` origin.** Playback, thumbnails and
+  avatars are presigned URLs on a bucket whose hostname this app is never told — it is the API's
+  `S3_ENDPOINT`. Pinning it would mean a `NEXT_PUBLIC_MEDIA_ORIGIN` that is wrong the day somebody
+  changes provider, and the symptom would be a library with no thumbnails and no explanation.
+
+**Both inline scripts are handed the nonce by hand.** Next stamps its own script tags by parsing
+the CSP off the request, but not a `<script>` we wrote — so the pre-paint theme script takes
+`nonce={…}` and `<ThemeProvider>` takes `nonce`. Miss either and the blocked script restores the
+exact flash it exists to prevent. Verified against the built app: 31 script tags, all nonced.
+
+> **Framing moved out of `next.config.ts`, and it had to.** A `Content-Security-Policy` set on the
+> proxy's response *replaces* the one `headers()` configured rather than being combined with it, so
+> `frame-ancestors 'none'` silently vanished from every page the moment the proxy started sending a
+> policy at all — taking with it the only thing stopping a clickjacking frame over a delete button.
+> `csp.spec.ts` pins it, because a header regresses with no symptom.
+
+The proxy also sends `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`
+(a watch URL *is* a credential — §9.1 — so a full path in a `Referer` would hand out access) and a
+`Permissions-Policy` that keeps `display-capture` and `microphone` and denies the rest, `camera=()`
+included: camera capture was removed by product decision, so a request for it is a bug or worse.
 
 ## Stack
 
@@ -375,9 +501,19 @@ Beyond `AGENTS.md`'s rule that every control comes from `src/components/ui/`:
 - **Counts go through `plural()`** from `@/lib/format`, never an inline ternary. The ternary is the
   version that shipped "1 videos" and "1 viewers"; a function is one an author can only get wrong
   by not using it.
-- **A dialog that scrolls clips at the popup and scrolls one level in.** A rounded box draws its
-  scrollbar in the padding box — the corner the radius cut away — so the bar appears to float
-  outside the sheet. `overflow-hidden` on `DialogContent`, `overflow-y-auto` on an inner div.
+- **Everything that can grow inside a dialog goes in a `<DialogBody>`.** A rounded box draws its
+  scrollbar in the padding box — the corner the radius cut away — so scrolling the popup itself puts
+  the bar outside the sheet; `DialogContent` therefore clips (`overflow-hidden`, and a
+  `max-h-[calc(100dvh-2rem)]` it now carries by default) and the scroll happens one level in.
+  The class that makes that work is **`min-h-0`** on the inner element, and it is why `DialogBody`
+  exists as a component rather than as this bullet: a flex or grid item's `min-height` defaults to
+  *at least as tall as my content*, so without it `overflow-y-auto` has nothing to scroll and the
+  dialog simply clips. That shipped — the share sheet had the inner div and still cut off, which
+  looks like a styling accident and is not.
+- **Toasts come from `@/lib/toast`, never `toast.add` directly.** `toastError` never
+  auto-dismisses (a failure that vanishes while somebody is looking elsewhere is one they never
+  learn about) and `messageOf` is the only thing allowed to decide whether a thrown value's text is
+  safe to show — the API's `message` is written for people, a `TypeError` from a dead socket is not.
 - **"Encountered a script tag while rendering React component" is a symptom, not a bug.** React
   only says it when a `<script>` is *mounted* on the client, which for the root layout's pre-paint
   theme script happens exactly when a Server Component throws and Next re-renders the tree in the
