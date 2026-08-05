@@ -7,12 +7,18 @@ The API lives in a separate repository (`noom-backend`, NestJS). The full produc
 spec is `IMPLEMENTATION_PLAN.md`, one directory up — section numbers referenced here (`§2.4.2`,
 `§7.4`, …) point there.
 
-**Status:** screen recording, upload, the library, **playback, sharing, comments and views are all
-real**. A recording is buffered to OPFS while it is captured, remuxed in the browser so seeking
-works, given a poster frame, and uploaded straight to the storage bucket in 8 MiB parts; the
-library reads real videos, thumbnails and quota from the API; and a shared link now opens a real
-watch page with a real player, a real comment thread, and a view that gets counted. Transcripts,
-chapters and folders are still the only mock left — see the roadmap in the API's README.
+**Status: nothing in this app is a mock any more.** A recording is buffered to OPFS while it is
+captured, remuxed in the browser so seeking works, given a poster frame, and uploaded straight to
+the storage bucket in 8 MiB parts; the library reads real videos, thumbnails and quota from the
+API, and now sorts, searches and pages **server-side** inside a real **folder tree**; a shared link
+opens a real watch page with a real player, a real comment thread, and a view that gets counted;
+and **transcripts, chapters, summaries and suggested titles are real** — the browser extracts the
+recording's audio and the API hands it to Gemini. `src/lib/mock-data.ts` is deleted.
+
+> **The AI provider is Gemini, called from the API — not Puter.js in this browser.**
+> `IMPLEMENTATION_PLAN.md` §12 specified Puter.js, which was reversed on 2026-08-05. There is no
+> Puter script tag, no second sign-in, and no "connect your AI account" step; see
+> [Transcripts](#transcripts-chapters-and-summaries).
 
 ## Getting started
 
@@ -42,9 +48,13 @@ polymorphism mistake, a hydration order, a media-permission deadlock — and tho
 driving the real thing in headless Chromium against a live API, which is how every phase here has
 been verified. What a browser pass is bad at is pinning arithmetic and branch tables cheaply, so
 that is what lives under test: the optimistic reaction reducer, the status→screen mapping that is
-the last hop of the access model into the UI, the clock formatters, and the pre-paint theme script
+the last hop of the access model into the UI, the clock formatters, the pre-paint theme script
 — which is a *string* of JavaScript, so nothing but a test keeps its colour maths in step with the
-functions the React side uses.
+functions the React side uses — the transcript error table (which failure codes are permanent and
+therefore get no retry button), the library summary's folder and quota arithmetic, and the local
+date parsing behind the share sheet's expiry picker (`new Date("2026-08-05")` is UTC midnight,
+which is the 4th for anyone west of Greenwich — a bug that never reproduces for whoever wrote it).
+75 tests.
 
 The Playwright script that does the browser pass is throwaway and lives in a scratch directory;
 Playwright is deliberately not a dependency here.
@@ -184,6 +194,14 @@ takes a live credential out of the address bar before it reaches a screenshot or
 /watch/:slug/password` sets an httpOnly cookie; `router.refresh()` re-runs the server render with
 it attached.
 
+**Download asks the API for a second URL rather than reusing the player's.** `<a href={playbackUrl}
+download>` looks right and does not work: the `download` attribute is ignored cross-origin, so the
+button navigated the viewer to the Backblaze host with their video playing and a bucket URL in the
+address bar. Saving requires `Content-Disposition: attachment` on the response, which has to be
+signed — so the button calls `GET /watch/:slug/download` and assigns `window.location`. Assigning
+rather than opening a tab: the response is an attachment, so the browser saves it and never leaves
+the page, where a new tab would flash open and a popup blocker could eat it.
+
 ### Comments and views
 
 - **Comments are polled, not pushed** — 15 seconds, TanStack Query, and only while the tab is
@@ -212,14 +230,79 @@ The client is created in `useState`, not at module scope. A module-level client 
 request the server handles, which on a server-rendered page means one user's comments can be served
 to the next.
 
-### What is not built here yet
+## Folders and the library
 
-- **Transcripts and chapters are still the shared mock payload** on the owner's page (Phase 7). The
-  public watch page shows neither rather than showing a fake transcript of a video it has nothing to
-  do with — a placeholder that lies is worse than a panel that is not there.
-- **Folders are gone from the sidebar** until Phase 6 builds them for real. Three fake folders
-  alongside real videos reads as broken rather than as unbuilt, and `/library/f/:id` had nothing to
-  resolve against.
+The sidebar tree is real (`components/app-shell/folder-tree.tsx`), and so is everything the library
+controls do — filtering, sorting, searching and paging all happen in Postgres now, not over an
+array in the browser. `filterVideos` is gone from `lib/library-filters.ts`; what is left is the
+list of sort options and the arithmetic the summary needs.
+
+**A folder is a route; everything else is a query string.** `/library/f/:id` is a place you can
+link someone to, bookmark, or reach with the back button, and `/library?folderId=root` is the
+"Unfiled" view — a value rather than an absence, because absent already means *every* folder.
+Search, sort and the "has transcript" pill live in `?q=`, `?sort=` and `?hasTranscript=`, which is
+the right shape for state that is a temporary lens over a place rather than a place of its own.
+A folder id that is not in the caller's tree is a `notFound()`, not an empty list.
+
+**Moving a video is a menu, not a drag.** `components/video/move-to-folder.tsx` issues the same
+`PATCH /videos/:id { folderId }` a drag would, and does it from a control that works with a
+keyboard, on a touch screen, and inside a list that scrolls — which drag-and-drop over a virtual
+grid does not, without a keyboard alternative that is the menu anyway.
+
+**Search is debounced by adjusting state during render, not in an effect.** 350 ms, and the draft
+value resets when the committed query changes underneath it. The `useEffect` version of this trips
+`react-hooks/set-state-in-effect` and costs a second render pass for the same result.
+
+**The sidebar treats its own failure as cosmetic.** `getMyFolders()` answers with an empty tree
+rather than throwing, because the folder list is chrome around the page — a folder read that fails
+should not take the library down with it.
+
+## Transcripts, chapters and summaries
+
+```
+recording ──► extractAudio() ──► POST /api/videos/:id/transcript ──► 202
+   in-tab       mediabunny            ~1.2 MB of Ogg/Opus            poll GET /videos/:id
+                                                                     until it settles
+```
+
+**The browser extracts the audio; the server calls the model.** `lib/media/extract-audio.ts` runs
+a mediabunny `Conversion` with the video track discarded and the audio re-encoded to 32 kbps mono
+16 kHz Opus — ~1.2 MB for a five-minute take that is ~95 MB as video. That is the only reason a
+media body may be POSTed to the API at all (its 4 MB cap is Vercel's 4.5 MB request-body ceiling,
+minus room for headers). The API key is never here; there is nothing in this repo that could leak
+it.
+
+**Generation is asynchronous and the UI is honest about it.** The POST answers 202, and
+`lib/transcripts/use-transcript.ts` polls at 5 s **only while the status is `generating`** — a
+finished or failed transcript stops the timer rather than settling into a permanent background
+poll.
+
+**Failures are not all the same, so the panel does not treat them as such.** `no_audio`,
+`no_speech` and `too_large` are permanent and get no "Try again" button, because retrying a
+recording with nothing to hear produces the same answer and spends a request from a daily budget.
+`provider_error`, `timed_out` and the rest are transient and do offer one
+(`lib/transcripts/transcript-status.ts` is the whole table, and is under test).
+
+**Transcribing after the fact costs a re-download, and the panel says so.** The tab that made the
+recording still has the bytes; a tab that opens the video a week later does not, so "Generate
+transcript" there fetches the video back from the bucket first. Saying that out loud is cheaper
+than a progress bar that appears to stall.
+
+**Three AI states, not two.** `aiEnabled` comes from `/me` and describes the *deployment* — if the
+API has no Gemini key, the transcript panel, the settings section and the onboarding question are
+not rendered at all, rather than rendered and disabled. `profile.transcriptsEnabled` is the
+*user's* preference, asked as the last onboarding step and changeable in Settings; it decides
+whether a save automatically requests a transcript. And a request for one transcript is neither —
+a user with the preference off can still transcribe a single recording by hand.
+
+**A failed transcript never fails a save.** `requestTranscript()` in
+`lib/recorder/use-recording-upload.ts` runs after the upload has completed and swallows its own
+errors. The recording is in the library either way; a transcript that did not happen is a panel
+with a button in it, not a lost take.
+
+**The suggested title is a suggestion.** `components/video/suggested-title.tsx` offers it in a
+banner with "Use it" and a dismiss, and both clear it server-side. Renaming someone's recording
+because a model had an opinion is not a feature.
 
 ### Routes
 
@@ -230,7 +313,7 @@ to the next.
 | `/v/:slug`              | Public — a shared link has to work for someone with no account |
 | `/embed/:slug`          | Public, and framed by anyone. See below                     |
 | `/onboarding/*`         | Signed in, and only until it is finished                    |
-| `/library*`, `/settings`, `/record*` | Signed in **and** onboarded                  |
+| `/library`, `/library/f/:folderId`, `/library/:videoId`, `/settings`, `/record*` | Signed in **and** onboarded |
 
 **`/embed/:slug` is the only route that may be framed.** `next.config.ts` sends
 `frame-ancestors *` there and `'none'` everywhere else — the second half being the one that
@@ -248,12 +331,12 @@ that survives that is an unprotected `link` video — precisely the set §14.3 s
 | --- | --- |
 | Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
 | Styling | Tailwind CSS v4 (CSS-first `@theme`, no `tailwind.config.*`) |
-| Components | shadcn/ui on **`@base-ui/react`** (not Radix — see `AGENTS.md`) |
+| Components | shadcn/ui on **`@base-ui/react`** (not Radix — see `AGENTS.md`); `react-day-picker` behind `DatePicker` |
 | Forms | react-hook-form + Zod via `standardSchemaResolver` |
 | Auth client | `better-auth/react` |
 | Server state | **TanStack Query** — comments, reactions, analytics (added at Phase 5) |
 | Client state | Zustand |
-| Media | **mediabunny** — remux, duration, poster frame, all in the browser |
+| Media | **mediabunny** — remux, duration, poster frame and audio extraction, all in the browser |
 | Theming | `next-themes` plus a custom CSS-variable primary-colour system |
 
 `fix-webm-duration` is gone. It patched only the duration and never added a seek index, which the
@@ -283,6 +366,26 @@ Beyond `AGENTS.md`'s rule that every control comes from `src/components/ui/`:
   the primary colour; anything hard-coded to black/white silently opts out of it.
 - **Override `hover:` whenever you override `bg-`** on a `<Button>`, or the variant's hover colour
   repaints your active state the moment the pointer lands on it.
+- **Dates use `<DatePicker>`, never `<input type="date">`.** The native control is the one form
+  element a browser refuses to theme — its text, its picker and its calendar glyph all come from
+  the platform, so it ignored the custom primary colour and, in some browsers, dark mode. The
+  replacement is shadcn's `Calendar` (react-day-picker) in a `Popover`, built out of the same
+  `Button` as everything else. It speaks `yyyy-mm-dd` strings, parsed as **local** dates via
+  `parseLocalDate`.
+- **Counts go through `plural()`** from `@/lib/format`, never an inline ternary. The ternary is the
+  version that shipped "1 videos" and "1 viewers"; a function is one an author can only get wrong
+  by not using it.
+- **A dialog that scrolls clips at the popup and scrolls one level in.** A rounded box draws its
+  scrollbar in the padding box — the corner the radius cut away — so the bar appears to float
+  outside the sheet. `overflow-hidden` on `DialogContent`, `overflow-y-auto` on an inner div.
+- **"Encountered a script tag while rendering React component" is a symptom, not a bug.** React
+  only says it when a `<script>` is *mounted* on the client, which for the root layout's pre-paint
+  theme script happens exactly when a Server Component throws and Next re-renders the tree in the
+  browser. Chase whatever threw; the warning goes with it. See the comment in `app/layout.tsx`.
+- **`npx shadcn add` will overwrite `button.tsx` without asking.** Several primitives depend on it,
+  and the CLI installs its own copy — which drops this project's `cursor-pointer`, its pill radius,
+  its `xl`/`icon-*` sizes and the soft `destructive` variant, and quietly restyles every control in
+  the app. Check `git diff` after any `add` and revert that file.
 
 **Branches:** `<type>/<short-kebab-case-description>` (`feat/`, `fix/`, `chore/`, …), enforced by a
 `pre-commit` hook. **Commits:** Conventional Commits, enforced by commitlint. A `PR Build Check`

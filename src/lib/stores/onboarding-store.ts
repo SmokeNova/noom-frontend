@@ -9,29 +9,28 @@ export type OnboardingPrivacy = "private" | "link";
  * the flow and belong to the account from then on, so persisting a copy to
  * localStorage would only create a second, staler answer.
  *
- * `name` and `workspaceName` start as `null` rather than `""` to mean *nothing
- * typed yet*. That is what lets the fields show a value derived from the
- * account (`onboarding-defaults.tsx`) without an effect racing the first
- * keystroke — and what lets a field the user deliberately cleared stay cleared.
+ * `name` starts as `null` rather than `""` to mean *nothing typed yet*. That is
+ * what lets the field show a value derived from the account
+ * (`onboarding-defaults.tsx`) without an effect racing the first keystroke —
+ * and what lets a field the user deliberately cleared stay cleared.
+ *
+ * `workspaceName` was here too, and is gone: Noom is single-user, so the name
+ * was collected, stored and rendered by nothing.
  */
 interface OnboardingState {
   name: string | null;
   role: OnboardingRole;
-  workspaceName: string | null;
   defaultPrivacy: OnboardingPrivacy;
   setName: (name: string) => void;
   setRole: (role: OnboardingRole) => void;
-  setWorkspaceName: (name: string) => void;
   setDefaultPrivacy: (privacy: OnboardingPrivacy) => void;
 }
 
 export const useOnboardingStore = create<OnboardingState>()((set) => ({
   name: null,
   role: "Founder",
-  workspaceName: null,
   defaultPrivacy: "private",
   setName: (name) => set({ name }),
   setRole: (role) => set({ role }),
-  setWorkspaceName: (workspaceName) => set({ workspaceName }),
   setDefaultPrivacy: (defaultPrivacy) => set({ defaultPrivacy }),
 }));

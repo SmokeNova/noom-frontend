@@ -47,6 +47,16 @@ export default function RootLayout({
           it. `PrimaryColorProvider` sets the same three custom properties once
           hydrated — this only closes the gap between paint and hydration, which
           is where the flash of the default indigo lived.
+
+          **If you are here because of "Encountered a script tag while rendering
+          React component", that warning is a symptom, not the bug.** React only
+          says it when a `<script>` is *mounted* on the client, which for this
+          element happens exactly once: when a Server Component throws, Next
+          tears the tree down and re-renders it in the browser, and the root
+          layout's head is mounted fresh along with everything else. Measured
+          against a dev log with 38 of these: every one landed in the same
+          millisecond as an `uncaughtError`, and none ever appeared without one.
+          So the thing to chase is whatever threw — the warning goes with it.
         */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

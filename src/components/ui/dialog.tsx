@@ -74,10 +74,18 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
+            /*
+              `top-3.5 right-3.5`, not the stock `top-2 right-2`. Dialogs in
+              this app are `rounded-xl` and several opt up to `rounded-3xl`, and
+              at a 24px corner radius an 8px inset puts the round button's edge
+              inside the curve — it reads as falling off the corner. This clears
+              the largest radius in use and still sits inside the 16px padding
+              of a default dialog.
+            */
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className="absolute top-3.5 right-3.5"
                 size="icon-sm"
               />
             }

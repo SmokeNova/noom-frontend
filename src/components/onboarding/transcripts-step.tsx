@@ -8,19 +8,17 @@ import { OnboardingBackLink } from "@/components/onboarding/onboarding-nav";
 import { useOnboardingDefaults } from "@/components/onboarding/onboarding-defaults";
 import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
-import { useIntegrationsStore } from "@/lib/stores/integrations-store";
 import { useOnboardingStore } from "@/lib/stores/onboarding-store";
 
 const PERKS = [
-  "Transcripts you can search and click",
+  "A transcript you can search and click",
   "Chapters and timestamps, generated for you",
-  "Runs on your account — we never see the bill",
+  "A suggested title you can take or leave",
 ];
 
-export default function OnboardingConnectAiPage() {
+export function OnboardingTranscriptsStep({ aiEnabled }: { aiEnabled: boolean }) {
   const router = useRouter();
   const defaults = useOnboardingDefaults();
-  const setPuterConnected = useIntegrationsStore((s) => s.setPuterConnected);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
 
@@ -30,22 +28,11 @@ export default function OnboardingConnectAiPage() {
    * would leave half-finished accounts behind every abandoned flow — and the
    * only state that outlives this page is the one the API stamps at the end.
    */
-  function finish(connectPuter: boolean) {
+  function finish(transcriptsEnabled: boolean) {
     setError(null);
 
     const state = useOnboardingStore.getState();
     const displayName = (state.name ?? defaults.name).trim();
-    /**
-     * The workspace suggestion is *not* folded in the way `defaults.name` is,
-     * and the difference is what each default means. `defaults.name` is the
-     * name already on the account, shown as the field's value; submitting it is
-     * submitting what the user saw and kept. "Maya's workspace" is a
-     * placeholder — grey, never a value — so submitting it would store a name
-     * the user never typed, and would put it back the moment they cleared the
-     * field on purpose. Left blank it stays blank; anything that needs a label
-     * derives the same suggestion, from whatever the name is by then.
-     */
-    const workspaceName = state.workspaceName?.trim() || undefined;
 
     if (!displayName) {
       setError("Go back to the first step and add your name.");
@@ -56,18 +43,20 @@ export default function OnboardingConnectAiPage() {
       const result = await completeOnboarding({
         displayName,
         role: state.role,
-        workspaceName,
         defaultVisibility: state.defaultPrivacy,
+        /**
+         * Sent even when the deployment has no AI provider, and `true` in that
+         * case. The column is a *preference*, not a capability: storing "off"
+         * because a key happened to be missing on the day someone signed up
+         * would silently opt them out of a feature that arrives later.
+         */
+        transcriptsEnabled: aiEnabled ? transcriptsEnabled : true,
       });
 
       if (!result.ok) {
         setError(result.message);
         return;
       }
-
-      // Puter is a browser-side integration with nothing stored server-side yet
-      // (§12), so this stays local — it is recorded only once the profile saved.
-      setPuterConnected(connectPuter);
 
       /**
        * `refresh()` **before** `replace()`, and the order is load-bearing.
@@ -81,6 +70,36 @@ export default function OnboardingConnectAiPage() {
     });
   }
 
+  /**
+   * With no provider configured there is nothing to ask, so the step stops
+   * being a question and becomes the last page of the flow. Showing the switch
+   * anyway would be offering a choice that changes nothing.
+   */
+  if (!aiEnabled) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[26px] leading-tight font-extrabold tracking-tight sm:text-[27px]">
+            That&apos;s everything
+          </h1>
+          <span className="text-sm leading-[1.6] text-muted-foreground text-wrap-pretty">
+            Your library is ready. Hit New recording whenever you want to capture your screen.
+          </span>
+        </div>
+
+        <FormError>{error}</FormError>
+
+        <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
+          <OnboardingBackLink href="/onboarding/workspace" />
+          <div className="flex-1" />
+          <Button size="lg" disabled={isSaving} onClick={() => finish(true)}>
+            {isSaving ? "Saving…" : "Go to my library"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-6">
@@ -89,8 +108,7 @@ export default function OnboardingConnectAiPage() {
             Want transcripts too?
           </h1>
           <span className="text-sm leading-[1.6] text-muted-foreground text-wrap-pretty">
-            Transcripts and auto chapters run on your own Puter account, so the AI is yours — not
-            ours, not metered by us.
+            Every recording you save can be transcribed automatically. Nothing to set up.
           </span>
         </div>
 
@@ -100,9 +118,9 @@ export default function OnboardingConnectAiPage() {
               <Sparkles className="size-4" strokeWidth={2.25} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-[14.5px] font-extrabold">Connect Puter</span>
+              <span className="text-[14.5px] font-extrabold">Transcribe automatically</span>
               <span className="text-[12.5px] text-muted-foreground">
-                Free account. Takes about ten seconds.
+                Adds a few seconds after each recording.
               </span>
             </div>
           </div>
@@ -117,9 +135,8 @@ export default function OnboardingConnectAiPage() {
         </div>
 
         <p className="text-[13.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-          Totally optional. Skip it and everything else works exactly the same — you just
-          won&apos;t get transcripts or chapters until you connect. You can do it later from
-          Settings, no rush.
+          Either way you can change your mind in Settings, and generate a transcript for any single
+          recording from its own page.
         </p>
 
         <FormError>{error}</FormError>
@@ -129,10 +146,10 @@ export default function OnboardingConnectAiPage() {
         <OnboardingBackLink href="/onboarding/workspace" />
         <div className="flex-1" />
         <Button variant="ghost" size="lg" disabled={isSaving} onClick={() => finish(false)}>
-          Skip for now
+          Not now
         </Button>
         <Button size="lg" disabled={isSaving} onClick={() => finish(true)}>
-          {isSaving ? "Saving…" : "Connect Puter"}
+          {isSaving ? "Saving…" : "Yes, transcribe them"}
         </Button>
       </div>
     </div>

@@ -2,8 +2,6 @@
 
 import { useOnboardingStore, type OnboardingPrivacy } from "@/lib/stores/onboarding-store";
 import { OnboardingBackLink, OnboardingNav } from "@/components/onboarding/onboarding-nav";
-import { useOnboardingDefaults } from "@/components/onboarding/onboarding-defaults";
-import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +10,17 @@ const PRIVACY_OPTIONS: { id: OnboardingPrivacy; label: string; hint: string }[] 
   { id: "link", label: "Anyone with the link", hint: "Fastest way to send a video." },
 ];
 
+/**
+ * The default-visibility step.
+ *
+ * It used to ask for a workspace name as well, and that field is gone: Noom is
+ * single-user by design (§24 open question 3), so the name was stored, returned
+ * by `GET /me`, and rendered by nothing at all — a question at signup whose
+ * answer no screen has ever shown. The route keeps its `/workspace` path so an
+ * in-flight session's back button still resolves; what it asks is the default,
+ * which stands perfectly well on its own.
+ */
 export default function OnboardingWorkspacePage() {
-  const defaults = useOnboardingDefaults();
-  const workspaceName = useOnboardingStore((s) => s.workspaceName);
-  const setWorkspaceName = useOnboardingStore((s) => s.setWorkspaceName);
   const defaultPrivacy = useOnboardingStore((s) => s.defaultPrivacy);
   const setDefaultPrivacy = useOnboardingStore((s) => s.setDefaultPrivacy);
 
@@ -30,13 +35,6 @@ export default function OnboardingWorkspacePage() {
             Change it per video anytime. Nothing is locked in.
           </span>
         </div>
-
-        <TextField
-          label="Workspace name"
-          placeholder={defaults.workspaceName}
-          value={workspaceName ?? ""}
-          onChange={(e) => setWorkspaceName(e.target.value)}
-        />
 
         <div className="flex flex-col gap-2.5">
           <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
@@ -76,7 +74,7 @@ export default function OnboardingWorkspacePage() {
 
       <OnboardingNav
         back={<OnboardingBackLink href="/onboarding/profile" />}
-        nextHref="/onboarding/connect-ai"
+        nextHref="/onboarding/transcripts"
         nextLabel="Continue"
       />
     </div>

@@ -40,10 +40,19 @@ const SOURCES: { value: RecordingSource; label: string; icon: typeof Monitor }[]
   { value: "window", label: "App window", icon: AppWindow },
 ];
 
+/**
+ * 720p and 1080p, and no 4K.
+ *
+ * A five-minute take is capped at 150 MB by `maxVideoBytes`, and the bitrate is
+ * fixed at 2.5 Mbps regardless of resolution — so asking for 3840×2160 never
+ * bought more detail, it spent the same bits over four times the pixels and
+ * gave back a softer picture along with four times the encode cost on the one
+ * machine that cannot afford it, the user's. A menu item that can only make the
+ * result worse is not a choice.
+ */
 const QUALITIES: { value: RecordingQuality; label: string }[] = [
   { value: "720p", label: "720p" },
   { value: "1080p", label: "1080p" },
-  { value: "4K", label: "4K" },
 ];
 
 /** Sentinel for "microphone on, but we don't know (or don't need) a specific device" -

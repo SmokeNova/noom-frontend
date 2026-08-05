@@ -6,6 +6,7 @@ import { Video, Link2, Lock, Users, Settings as SettingsIcon } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
+import { FolderTree } from "./folder-tree";
 import type { AppUser } from "@/lib/auth/app-user";
 import {
   formatBytes,
@@ -123,20 +124,17 @@ export function SidebarContent({
         </nav>
 
         {/*
-          Folders are Phase 6 (§20). The mock tree that used to live here was
-          removed with the mock library: three fake folders alongside real videos
-          reads as broken rather than as unbuilt, and `/library/f/:id` had nothing
-          to resolve against.
+          Real as of Phase 6. Hidden when the rail is collapsed rather than
+          squeezed into it: a folder is identified by its name, and a tree of
+          icons with no names is a worse answer than no tree.
         */}
         {showLabel && (
-          <div className="flex flex-col gap-2">
-            <span className="px-1 font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-              Folders
-            </span>
-            <span className="text-wrap-pretty px-1 text-[12px] text-muted-foreground">
-              Coming soon — you&apos;ll be able to group recordings here.
-            </span>
-          </div>
+          <FolderTree
+            folders={summary.folders}
+            maxFolders={summary.maxFolders}
+            unfiledCount={summary.unfiledCount}
+            onNavigate={onNavigate}
+          />
         )}
       </div>
 

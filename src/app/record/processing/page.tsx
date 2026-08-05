@@ -35,6 +35,7 @@ export default function RecordProcessingPage() {
   const [recordAgainOpen, setRecordAgainOpen] = useState(false);
   const {
     phase,
+    transcriptRequested,
     finalized,
     previewUrl,
     posterUrl,
@@ -80,7 +81,7 @@ export default function RecordProcessingPage() {
 
   if (!recordedBlob) return null;
 
-  const busy = phase === "finalizing" || phase === "uploading";
+  const busy = phase === "finalizing" || phase === "uploading" || phase === "transcribing";
   const sizeBytes = finalized?.data.size ?? recordedBlob.size;
   /**
    * The recorder's wall clock stands in until the container has been read.
@@ -99,10 +100,14 @@ export default function RecordProcessingPage() {
           </span>
           <span className="text-wrap-pretty text-[13px] text-muted-foreground">
             {phase === "uploaded"
-              ? "It's in your library and the link is live."
-              : phase === "finalizing"
-                ? "Getting your recording ready — this takes a few seconds."
-                : "Give it a title, then save it to your library."}
+              ? transcriptRequested
+                ? "It's in your library and the link is live. The transcript is being written — it'll appear on the video's page."
+                : "It's in your library and the link is live."
+              : phase === "transcribing"
+                ? "Saved. Pulling the audio out for a transcript — you can leave whenever you like."
+                : phase === "finalizing"
+                  ? "Getting your recording ready — this takes a few seconds."
+                  : "Give it a title, then save it to your library."}
           </span>
         </div>
 
@@ -125,7 +130,7 @@ export default function RecordProcessingPage() {
           placeholder="Untitled recording"
           // Editable while finalizing on purpose: the remux takes a few seconds
           // and naming the recording is exactly what there is to do meanwhile.
-          disabled={phase === "uploading" || phase === "uploaded"}
+          disabled={phase === "uploading" || phase === "transcribing" || phase === "uploaded"}
         />
 
         <div className="flex flex-wrap items-center gap-4 font-mono text-[12.5px] text-muted-foreground">
@@ -180,6 +185,21 @@ export default function RecordProcessingPage() {
           ) : phase === "uploading" ? (
             <Button variant="outline" size="lg" className="flex-1" onClick={cancel}>
               Cancel upload
+            </Button>
+          ) : phase === "transcribing" ? (
+            /*
+              No cancel here, and nothing to wait for. The recording is saved by
+              this point; the transcript is extra work on top of it, and the
+              only honest affordance is a way out of the screen.
+            */
+            <Button
+              variant="outline"
+              size="lg"
+              className="flex-1"
+              nativeButton={false}
+              render={<Link href="/library" />}
+            >
+              Go to library
             </Button>
           ) : (
             <>

@@ -43,8 +43,70 @@ export interface ApiVideo {
   uniqueViewCount: number;
   commentCount: number;
   folderId: string | null;
+
+  /**
+   * The AI block (§12). `transcriptStatus` is **derived** by the API, not the
+   * raw column: a generation whose process died reads as `failed` here, so the
+   * UI never shows a spinner nothing will stop.
+   */
+  transcriptStatus: "none" | "generating" | "ready" | "failed";
+  /** A machine code (`no_speech`, `provider_error`, …). Mapped in `transcripts.ts`. */
+  transcriptError: string | null;
+  summary: string | null;
+  /** Suggested, never applied. The owner accepts it with one click (§12.3). */
+  aiTitleSuggested: string | null;
+
   createdAt: string;
   updatedAt: string;
+}
+
+/** Mirrors `FolderNode` in the API's `folders/folder-tree.ts`. */
+export interface ApiFolder {
+  id: string;
+  parentId: string | null;
+  name: string;
+  /** 1 for a top-level folder, so it compares directly against the depth cap. */
+  depth: number;
+  /** Videos filed **directly** here, not in its children. */
+  videoCount: number;
+  children: ApiFolder[];
+}
+
+export interface ApiFolderTree {
+  folders: ApiFolder[];
+  maxFolders: number;
+}
+
+export interface ApiTranscriptSegment {
+  start: number;
+  end: number;
+  text: string;
+  speaker?: string;
+}
+
+export interface ApiChapter {
+  start: number;
+  title: string;
+}
+
+/**
+ * Mirrors `TranscriptResponse`. The status lives on the video, the content here.
+ *
+ * No model name: the API stopped sending one, on the grounds that which model
+ * wrote a transcript is the API's own bookkeeping and nothing this app renders
+ * or decides on.
+ */
+export interface ApiTranscript {
+  videoId: string;
+  status: "none" | "generating" | "ready" | "failed";
+  error: string | null;
+  transcript: {
+    language: string | null;
+    text: string;
+    segments: ApiTranscriptSegment[];
+    chapters: ApiChapter[];
+    createdAt: string;
+  } | null;
 }
 
 /**
@@ -68,6 +130,14 @@ export interface ApiWatchVideo {
   owner: { name: string; initials: string };
   viewCount: number;
   commentCount: number;
+  /**
+   * A boolean rather than the status, for the same reason the rest of this
+   * shape is narrower than `ApiVideo`: `generating` and `failed` are facts about
+   * the owner's activity, and a viewer has no business learning them. The
+   * contents come from `GET /watch/:slug/transcript`, behind the same guard.
+   */
+  hasTranscript: boolean;
+  summary: string | null;
   allowDownload: boolean;
   allowComments: boolean;
   /** `allowComments` **and** you are someone who may post. Already combined. */
@@ -134,6 +204,8 @@ export interface UpdateVideoInput {
   expiresAt?: string | null;
   /** A string sets it, `null` clears it — both revoke every existing cookie. */
   password?: string | null;
+  /** `null` is the library's top level. The API checks the folder is yours. */
+  folderId?: string | null;
 }
 
 /** The `GET /videos` envelope. Read on the server; see `lib/api/videos.ts`. */
@@ -255,6 +327,80 @@ export const videosApi = {
   },
 };
 
+/** Folders (§13.1). Read on the server for the sidebar; written from here. */
+export const foldersApi = {
+  create(input: { name: string; parentId?: string | null }) {
+    return request<ApiFolder>("/folders", { method: "POST", body: JSON.stringify(input) });
+  },
+
+  update(folderId: string, input: { name?: string; parentId?: string | null }) {
+    return request<ApiFolder>(`/folders/${folderId}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+
+  /**
+   * `move-to-root` is the default on the server too, and it is the reversible
+   * one: the folder goes, the recordings stay. `delete-contents` soft-deletes
+   * every video in the subtree, so the UI has to ask first.
+   */
+  remove(folderId: string, strategy: "move-to-root" | "delete-contents") {
+    return request<void>(`/folders/${folderId}?strategy=${strategy}`, { method: "DELETE" });
+  },
+};
+
+/**
+ * Transcripts (§12), generated on the API rather than in this tab.
+ *
+ * `create` is the one call in the app that sends bytes to our own API rather
+ * than to the bucket. That is affordable only because what it sends is the
+ * *audio* — ~1.2 MB of Opus, extracted here by `lib/media/extract-audio.ts` —
+ * and not the ~95 MB recording, which still goes straight to storage.
+ */
+export const transcriptsApi = {
+  get(videoId: string) {
+    return request<ApiTranscript>(`/videos/${videoId}/transcript`);
+  },
+
+  /** Answers 202 the moment the audio lands; poll `get` for the result. */
+  create(videoId: string, audio: Blob) {
+    return request<ApiTranscript>(`/videos/${videoId}/transcript`, {
+      method: "POST",
+      body: audio,
+      headers: { "content-type": audio.type || "audio/ogg" },
+    });
+  },
+
+  remove(videoId: string) {
+    return request<void>(`/videos/${videoId}/transcript`, { method: "DELETE" });
+  },
+
+  /** Accept (`true`) or dismiss (`false`) the suggested title. Both clear it. */
+  applyTitle(videoId: string, acceptTitle: boolean) {
+    return request<{ title: string }>(`/videos/${videoId}/ai-metadata`, {
+      method: "POST",
+      body: JSON.stringify({ acceptTitle }),
+    });
+  },
+};
+
+/** The viewer's transcript read, addressed by slug and behind the access guard. */
+export const watchTranscriptApi = {
+  get(slug: string) {
+    return request<ApiTranscript>(`/watch/${slug}/transcript`);
+  },
+};
+
+export const meApi = {
+  updatePreferences(input: { transcriptsEnabled?: boolean; defaultVisibility?: "private" | "link" }) {
+    return request<{ profile: { transcriptsEnabled: boolean } }>("/me/preferences", {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  },
+};
+
 /** Access grants — §9.3's invite tokens, minted and revoked by the owner. */
 export const accessApi = {
   list(videoId: string) {
@@ -281,6 +427,18 @@ export const watchApi = {
       method: "POST",
       body: JSON.stringify({ password }),
     });
+  },
+
+  /**
+   * A URL that saves the recording as a file.
+   *
+   * A round trip rather than reusing `playbackUrl`, because the two are not the
+   * same URL: this one carries a signed `Content-Disposition`, which is the only
+   * thing that makes a browser save instead of navigate. `<a download>` is
+   * ignored cross-origin, so the old button simply opened the storage host.
+   */
+  download(slug: string) {
+    return request<{ url: string; expiresInSec: number }>(`/watch/${slug}/download`);
   },
 
   /** Binds an invite token to the signed-in account, once and permanently. */

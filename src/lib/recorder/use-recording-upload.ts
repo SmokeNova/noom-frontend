@@ -11,7 +11,9 @@ import {
   type UploadPhase,
 } from "@/lib/uploader/multipart";
 import { revalidateLibraryAction } from "@/app/(app)/library/actions";
-import type { ApiVideo } from "@/lib/api/client";
+import { extractAudio } from "@/lib/media/extract-audio";
+import { transcriptsApi, type ApiVideo } from "@/lib/api/client";
+import { useTranscriptPreference } from "@/components/recorder/transcript-preference";
 import type { ProcessingStep } from "@/components/recorder/upload-progress";
 
 /**
@@ -32,6 +34,7 @@ export type ProcessingPhase =
   | "finalizing"
   | "ready"
   | "uploading"
+  | "transcribing"
   | "uploaded"
   | "error";
 
@@ -40,6 +43,11 @@ const FINALIZE_WEIGHT = 0.15;
 
 interface UseRecordingUploadResult {
   phase: ProcessingPhase;
+  /**
+   * Whether a transcript was requested for this recording. Purely informational
+   * — the save is finished either way, see `requestTranscript`.
+   */
+  transcriptRequested: boolean;
   finalized: FinalizedRecording | null;
   /** Object URL for the local preview, revoked when the blob changes. */
   previewUrl: string | null;
@@ -69,6 +77,10 @@ export function useRecordingUpload(): UseRecordingUploadResult {
   const [uploaded, setUploaded] = useState<ApiVideo | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
+  const [transcriptRequested, setTranscriptRequested] = useState(false);
+
+  /** Server-resolved: the deployment has a provider **and** this user wants one. */
+  const wantsTranscript = useTranscriptPreference();
 
   const abortRef = useRef<AbortController | null>(null);
   const finalizedForRef = useRef<Blob | null>(null);
@@ -170,6 +182,20 @@ export function useRecordingUpload(): UseRecordingUploadResult {
       });
 
       setUploaded(video);
+
+      /**
+       * The transcript, from the copy of the recording already in this tab.
+       *
+       * This is the moment it costs least. Generating one later means the
+       * browser downloading its own recording back out of the bucket — ~95 MB
+       * against a finite egress budget (§2.7) — whereas here the bytes are
+       * already local, so extraction is the only work.
+       */
+      if (wantsTranscript && finalized.data.size > 0) {
+        setPhase("transcribing");
+        setTranscriptRequested(await requestTranscript(video.id, finalized.data));
+      }
+
       setPhase("uploaded");
 
       // The library and its quota meter are a layout segment away; nothing about
@@ -191,7 +217,7 @@ export function useRecordingUpload(): UseRecordingUploadResult {
     } finally {
       abortRef.current = null;
     }
-  }, [finalized]);
+  }, [finalized, wantsTranscript]);
 
   const save = useCallback(() => void runUpload(), [runUpload]);
   const retry = useCallback(() => void runUpload(), [runUpload]);
@@ -208,6 +234,7 @@ export function useRecordingUpload(): UseRecordingUploadResult {
 
   return {
     phase,
+    transcriptRequested,
     finalized,
     previewUrl,
     posterUrl,
@@ -222,9 +249,32 @@ export function useRecordingUpload(): UseRecordingUploadResult {
   };
 }
 
+/**
+ * Asks the API for a transcript, and **never fails the save**.
+ *
+ * Everything here is best-effort by construction, the same way `finalize.ts` is.
+ * The recording is uploaded and playable by the time this runs; a browser that
+ * cannot encode Opus, a recording with no speech in it, or a provider having a
+ * bad afternoon are all reasons for there to be no transcript — none of them is
+ * a reason to tell someone their five-minute take did not save. Every one of
+ * them is also recoverable from the video's own page later.
+ *
+ * Returns whether the request was accepted, which is all the UI claims.
+ */
+async function requestTranscript(videoId: string, recording: Blob): Promise<boolean> {
+  try {
+    const audio = await extractAudio(recording);
+    await transcriptsApi.create(videoId, audio);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function toStep(phase: ProcessingPhase, uploadPhase: UploadPhase): ProcessingStep {
   if (phase === "uploaded") return "done";
   if (phase === "finalizing") return "finalizing";
+  if (phase === "transcribing") return "transcribing";
   if (phase === "uploading") {
     return uploadPhase === "finishing" || uploadPhase === "done" ? "finishing" : "uploading";
   }

@@ -1,27 +1,49 @@
 import "server-only";
 import { cache } from "react";
 import { apiJson } from "@/lib/api/server";
-import type { ApiVideo, ApiVideoPage } from "@/lib/api/client";
-import type { Video, VideoPrivacy } from "@/lib/types";
+import type { ApiFolder, ApiFolderTree, ApiVideo, ApiVideoPage } from "@/lib/api/client";
+import type { Folder, Video, VideoPrivacy } from "@/lib/types";
 
 /**
  * Reading the signed-in user's library from the server.
  *
- * `cache()` memoizes per render, which is what lets the `(app)` layout compute
- * sidebar counts from the same fetch the library page filters — one request,
- * not two, on every navigation inside the group.
+ * `cache()` memoizes per render **keyed on the arguments**, which is what lets
+ * the `(app)` layout compute sidebar counts from the whole library while the
+ * page below asks for a filtered, sorted slice — two calls, each made once,
+ * however many components ask.
  *
- * **It fetches the whole library rather than a filtered page**, and that is a
- * deliberate consequence of `QUOTAS.maxVideosPerUser: 10`: every user's entire
- * library fits in one request, so filtering it in memory is exact and free,
- * while a server round trip per filter change would not be. The API's `filter`
- * and `q` parameters exist and are correct — they are what this switches to the
- * day the quota stops fitting on one page.
+ * **Filtering moved to the server in Phase 6**, and the reason is `?q=`. Search
+ * now reaches spoken words as well as titles (§12.5), and a transcript is not
+ * something the browser has: the API answers it with a `tsvector` match the
+ * database already has an index for. Sorting followed for the same reason —
+ * "most viewed" over a filtered set has to agree with the cursor that pages it.
  */
 const PAGE_LIMIT = 50;
 
-export const getMyVideos = cache(async (): Promise<Video[]> => {
-  const page = await apiJson<ApiVideoPage>(`/videos?limit=${PAGE_LIMIT}`);
+export interface LibraryQuery {
+  filter?: "all" | "link" | "emails" | "private";
+  q?: string;
+  sort?: VideoSort;
+  /** A folder id, `"root"` for unfiled, or omitted for every folder. */
+  folderId?: string;
+  hasTranscript?: boolean;
+}
+
+export type VideoSort = "newest" | "oldest" | "most-viewed" | "longest";
+
+export const getMyVideos = cache(async (query: LibraryQuery = {}): Promise<Video[]> => {
+  const params = new URLSearchParams({ limit: String(PAGE_LIMIT) });
+
+  // `emails` is this app's word for the API's `restricted` — see `toPrivacy`.
+  if (query.filter && query.filter !== "all") {
+    params.set("filter", query.filter === "emails" ? "restricted" : query.filter);
+  }
+  if (query.q) params.set("q", query.q);
+  if (query.sort && query.sort !== "newest") params.set("sort", query.sort);
+  if (query.folderId) params.set("folderId", query.folderId);
+  if (query.hasTranscript !== undefined) params.set("hasTranscript", String(query.hasTranscript));
+
+  const page = await apiJson<ApiVideoPage>(`/videos?${params.toString()}`);
   return page.videos.map(toVideo);
 });
 
@@ -34,6 +56,40 @@ export const getMyVideo = cache(async (id: string): Promise<Video | null> => {
     return null;
   }
 });
+
+/**
+ * The folder tree, for the sidebar.
+ *
+ * Answers an empty tree rather than throwing if the call fails. A sidebar is
+ * chrome: the library behind it still works without folders, and taking the
+ * whole app down because one panel could not load would be the wrong trade.
+ */
+export const getMyFolders = cache(
+  async (): Promise<{ folders: Folder[]; maxFolders: number }> => {
+    try {
+      const tree = await apiJson<ApiFolderTree>("/folders");
+      return { folders: tree.folders.map(toFolder), maxFolders: tree.maxFolders };
+    } catch {
+      return { folders: [], maxFolders: 0 };
+    }
+  },
+);
+
+export function toFolder(folder: ApiFolder): Folder {
+  return {
+    id: folder.id,
+    name: folder.name,
+    parentId: folder.parentId,
+    depth: folder.depth,
+    videoCount: folder.videoCount,
+    children: folder.children.map(toFolder),
+  };
+}
+
+/** Depth-first, so a `<Select>` of destinations reads in tree order. */
+export function flattenFolders(folders: Folder[]): Folder[] {
+  return folders.flatMap((folder) => [folder, ...flattenFolders(folder.children)]);
+}
 
 /**
  * Maps the API's shape onto the view model the library components already speak.
@@ -58,7 +114,12 @@ export function toVideo(video: ApiVideo): Video {
     createdAtLabel: formatCreatedAt(video.createdAt),
     privacy: toPrivacy(video.visibility),
     folderId: video.folderId ?? "",
-    summary: video.description ?? "",
+    /**
+     * The AI summary wins over the owner's description when there is one. Both
+     * are prose about the recording and both render in the same paragraph; a
+     * generated summary is the more recent statement about the contents.
+     */
+    summary: video.summary ?? video.description ?? "",
     thumbnailUrl: video.thumbnailUrl,
     playbackUrl: video.playbackUrl,
     status: video.status,
@@ -70,6 +131,10 @@ export function toVideo(video: ApiVideo): Video {
     hasPassword: video.hasPassword,
     uniqueViews: video.uniqueViewCount,
     commentCount: video.commentCount,
+    transcriptStatus: video.transcriptStatus,
+    transcriptError: video.transcriptError,
+    aiTitleSuggested: video.aiTitleSuggested,
+    hasAudio: video.hasAudio,
   };
 }
 

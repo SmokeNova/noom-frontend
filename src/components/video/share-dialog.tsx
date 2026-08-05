@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { Check, Copy, Loader2, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useIsClient } from "@/hooks/use-is-client";
 import { accessApi, videosApi, type ApiAccessGrant } from "@/lib/api/client";
+import { toISODate } from "@/lib/format";
 import { copyText, relativeShareUrl, shareUrlFor, withoutScheme } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import type { Video, VideoPrivacy } from "@/lib/types";
@@ -169,7 +171,18 @@ export function ShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-      <DialogContent className="max-h-[86vh] max-w-[500px] overflow-y-auto rounded-3xl p-6.5">
+      {/*
+        `overflow-hidden` on the popup and the scroll on an inner div, rather
+        than scrolling the popup itself.
+
+        A rounded box that scrolls draws its scrollbar in the padding box — that
+        is, in the corner the `rounded-3xl` has cut away — so the bar appeared
+        to float outside the sheet with the rounded edge behind it. Clipping at
+        the popup and scrolling one level in puts the bar inside the shape, and
+        the padding moves in with it so the content is not pressed against it.
+      */}
+      <DialogContent className="max-h-[86vh] max-w-[500px] gap-0 overflow-hidden rounded-3xl p-0">
+        <div className="flex flex-col gap-4 overflow-y-auto p-6.5">
         <DialogTitle className="sr-only">Share {video.title}</DialogTitle>
         <div className="flex flex-col gap-1">
           <span className="text-[21px] font-extrabold tracking-tight">Share</span>
@@ -346,21 +359,28 @@ export function ShareDialog({
             <Label htmlFor="expires-at" className="text-[13.5px] font-bold">
               Link expires
             </Label>
-            <input
+            {/*
+              A themed calendar rather than `<input type="date">`, which is the
+              one control a browser will not let us style — it ignored the
+              custom primary colour and, in some browsers, dark mode too.
+
+              The saved value is still the end of the chosen day in the viewer's
+              own timezone: "expires on the 5th" means the link works all of the
+              5th, not until midnight as it starts.
+            */}
+            <DatePicker
               id="expires-at"
-              type="date"
+              aria-label="Link expiry date"
               value={expiresAt}
-              onChange={(e) => {
-                const next = e.target.value;
-                setExpiresAt(next);
-                // A date input gives midnight local; the link stops working at
-                // the end of the chosen day, which is what "expires on the 5th"
-                // means to a person.
+              placeholder="Never"
+              clearLabel="Never expires"
+              fromDate={toISODate(new Date())}
+              onChange={(next) => {
+                setExpiresAt(next ?? "");
                 void save({
                   expiresAt: next ? new Date(`${next}T23:59:59`).toISOString() : null,
                 });
               }}
-              className="h-9 rounded-full border border-border bg-card px-3 text-[13px] font-medium outline-none"
             />
           </div>
         </div>
@@ -418,6 +438,7 @@ export function ShareDialog({
           <Button className="min-w-0 flex-1" size="lg" onClick={close}>
             Done
           </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

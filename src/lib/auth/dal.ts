@@ -27,8 +27,9 @@ export interface Me {
     displayName: string | null;
     avatarUrl: string | null;
     role: string | null;
-    workspaceName: string | null;
     defaultVisibility: "private" | "link" | "restricted";
+    /** Whether a new recording gets a transcript without being asked (§12). */
+    transcriptsEnabled: boolean;
   };
   onboarding: {
     completed: boolean;
@@ -44,8 +45,25 @@ export interface Me {
     maxVideos: number;
     maxVideoDurationSec: number;
     storageBytes: number;
+    /**
+     * Generations spent, and the cap. Unlike `videoCount` this is **never
+     * given back** — deleting a transcript does not un-call the model — so the
+     * two meters need different copy even though they look alike.
+     */
+    transcriptCount: number;
+    maxTranscripts: number;
   };
   uploadsEnabled: boolean;
+  /**
+   * Whether the API has an AI provider configured at all.
+   *
+   * Distinct from `profile.transcriptsEnabled`, and the pair is what lets this
+   * app render three states rather than two: the feature does not exist on this
+   * deployment (hide it entirely, Settings toggle included — a switch for
+   * something that cannot happen is worse than no switch), the user has it off,
+   * and the user has it on.
+   */
+  aiEnabled: boolean;
 }
 
 /**
