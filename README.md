@@ -392,6 +392,14 @@ means "there is a network interface" and not "the internet works".
 `apiFetch` now converts a dropped socket and a timeout into an `ApiError` with `failure: "offline"`
 or `"timeout"`. That is for the server log and for callers that branch, not for the boundary.
 
+> **A server-render failure still answers 500, and the recovery UI renders on the client.** That is
+> App Router behaviour, not a gap: an error boundary is a Client Component, so when SSR itself
+> fails Next serves an `id="__next_error__"` shell plus the flight payload and React renders the
+> boundary during hydration. Verified by pointing the built app at a dead API with a session cookie
+> in hand — the response is a 500 whose payload wires `error` to the chunk containing
+> `app/error.tsx`, where it used to wire it to Next's default. The status code staying 500 is
+> correct; what changed is what a person sees a beat later.
+
 **Two reads are deliberately tolerant, and one deliberately is not.** The `(app)` layout's folder
 tree and library counts answer empty rather than throwing — a sidebar is chrome, and a flaky call
 used to take `/settings` down with it. `requireOnboardedUser()` still throws: there is no safe

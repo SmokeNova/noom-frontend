@@ -110,8 +110,8 @@
     "semantic_hash": ""
   },
   "src/components/app-shell/app-shell.tsx": {
-    "mtime": 1785842370.3162584,
-    "ast_hash": "6b0f3f889b1643bf8619b19977e8d384",
+    "mtime": 1785958291.8159325,
+    "ast_hash": "e240fe881a731018c84f0d7cd3c05a35",
     "semantic_hash": ""
   },
   "src/components/app-shell/primary-color-swatches.tsx": {
@@ -130,8 +130,8 @@
     "semantic_hash": "604cd729ac978c6256b38b47a05e02ba"
   },
   "src/components/app-shell/topbar.tsx": {
-    "mtime": 1785842370.3243735,
-    "ast_hash": "d2235671786179713bce12ea928b1f66",
+    "mtime": 1785958303.830735,
+    "ast_hash": "8aa9fba554cb71c993ff7f5377c9ec9e",
     "semantic_hash": ""
   },
   "src/components/brand-mark.tsx": {
@@ -410,8 +410,8 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1785956101.846696,
-    "ast_hash": "e56615f03ea78d883dfaa01efbd6ffd7",
+    "mtime": 1785958427.4982092,
+    "ast_hash": "f10c3f7dae79ac59ea14b9b373ebaaab",
     "semantic_hash": ""
   },
   "public/file.svg": {
