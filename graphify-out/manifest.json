@@ -65,8 +65,8 @@
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
-    "mtime": 1785957992.175706,
-    "ast_hash": "4f1dac982da29147a5a3745a574d967b",
+    "mtime": 1785965550.3838563,
+    "ast_hash": "dc975d97cb95b5939c8b8c55c989fdc2",
     "semantic_hash": ""
   },
   "src/app/login/page.tsx": {
@@ -890,13 +890,13 @@
     "semantic_hash": ""
   },
   "src/lib/security/csp.spec.ts": {
-    "mtime": 1785958164.6243155,
-    "ast_hash": "a380f6cb95567a85c8ec19e6b3013849",
+    "mtime": 1785964451.6326442,
+    "ast_hash": "69108db148743a1f9b4e3acf20a6528f",
     "semantic_hash": ""
   },
   "src/lib/security/csp.ts": {
-    "mtime": 1785958083.0560868,
-    "ast_hash": "c5892ed581c27543b733f74a900feb6f",
+    "mtime": 1785964437.6300318,
+    "ast_hash": "77a9a4a5d4c63bd808c959c777af6e88",
     "semantic_hash": ""
   },
   "src/lib/toast.ts": {

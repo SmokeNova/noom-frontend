@@ -1,7 +1,7 @@
 # Graph Report - noom-frontend  (2026-08-06)
 
 ## Corpus Check
-- 175 files · ~80,207 words
+- 175 files · ~80,584 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a0c0d1ee`
+- Built from commit: `55687e37`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -196,7 +196,7 @@ Cohesion: 0.07
 Nodes (46): LibrarySkeleton(), DatePicker(), Skeleton(), Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger() (+38 more)
 
 ## Knowledge Gaps
-- **193 isolated node(s):** `What the tests cover, and what they deliberately do not`, `Environment`, `How authentication works`, `Recording → uploaded`, `Comments and views` (+188 more)
+- **193 isolated node(s):** `plusJakartaSans`, `jetbrainsMono`, `metadata`, `What the tests cover, and what they deliberately do not`, `Environment` (+188 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -209,7 +209,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.145) - this node is a cross-community bridge._
 - **Why does `react` connect `date-picker.tsx` to `owner-video-view.tsx`, `dependencies`?**
   _High betweenness centrality (0.143) - this node is a cross-community bridge._
-- **What connects `What the tests cover, and what they deliberately do not`, `Environment`, `How authentication works` to the rest of the system?**
+- **What connects `plusJakartaSans`, `jetbrainsMono`, `metadata` to the rest of the system?**
   _193 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._

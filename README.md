@@ -57,8 +57,9 @@ therefore get no retry button), the library summary's folder and quota arithmeti
 date parsing behind the share sheet's expiry picker (`new Date("2026-08-05")` is UTC midnight,
 which is the 4th for anyone west of Greenwich — a bug that never reproduces for whoever wrote it),
 and the **Content Security Policy**, which belongs here for a reason the others do not share: a
-header is the one kind of code that regresses in complete silence, and this one already did once.
-83 tests.
+header is the one kind of code that regresses in complete silence, and this one already did once —
+twice now, counting the `upgrade-insecure-requests` directive that only a browser could have caught.
+84 tests.
 
 The Playwright script that does the browser pass is throwaway and lives in a scratch directory;
 Playwright is deliberately not a dependency here.
@@ -447,6 +448,20 @@ entirely, so an injected `<script src="/anything.js">` is blocked as firmly as a
 the CSP off the request, but not a `<script>` we wrote — so the pre-paint theme script takes
 `nonce={…}` and `<ThemeProvider>` takes `nonce`. Miss either and the blocked script restores the
 exact flash it exists to prevent. Verified against the built app: 31 script tags, all nonced.
+
+Both of those scripts also carry `suppressHydrationWarning`, and it is not optional. **A CSP nonce
+is hidden by the browser**: once a document has a policy the `nonce` content attribute is blanked
+to `""` and the value survives only on the `.nonce` IDL property, so a page cannot be made to leak
+its own nonce through an attribute selector. React hydrates by comparing attributes, reads `""`
+where it rendered the nonce, and reports a mismatch on *every* page load. Nothing is wrong and
+nothing re-renders its way out of it.
+
+> **`upgrade-insecure-requests` is production-only, and leaving it on in development breaks the
+> app.** It rewrites every `http:` URL the page requests to `https:` — navigations included — and
+> makes no exception for `localhost`. Against a dev server with no TLS the first client-side
+> navigation after signing in becomes `https://localhost:3000/library` and dies with
+> `ERR_SSL_PROTOCOL_ERROR`, which surfaces as "failed to fetch RSC payload" and a page that will
+> not move while the sign-in itself succeeded. `csp.spec.ts` pins both directions.
 
 > **Framing moved out of `next.config.ts`, and it had to.** A `Content-Security-Policy` set on the
 > proxy's response *replaces* the one `headers()` configured rather than being combined with it, so

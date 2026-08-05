@@ -4,15 +4,136 @@
   "graph": {},
   "nodes": [
     {
+      "label": "app/layout.tsx",
+      "file_type": "code",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_app_layout",
+      "community": 8,
+      "community_name": "app/layout.tsx",
+      "norm_label": "app/layout.tsx"
+    },
+    {
+      "label": "plusJakartaSans",
+      "file_type": "code",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "src_app_layout_plusjakartasans",
+      "community": 8,
+      "community_name": "app/layout.tsx",
+      "norm_label": "plusjakartasans"
+    },
+    {
+      "label": "jetbrainsMono",
+      "file_type": "code",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "src_app_layout_jetbrainsmono",
+      "community": 8,
+      "community_name": "app/layout.tsx",
+      "norm_label": "jetbrainsmono"
+    },
+    {
+      "label": "metadata",
+      "file_type": "code",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L25",
+      "_origin": "ast",
+      "id": "src_app_layout_metadata",
+      "community": 8,
+      "community_name": "app/layout.tsx",
+      "norm_label": "metadata"
+    },
+    {
+      "label": "RootLayout()",
+      "file_type": "code",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L34",
+      "_origin": "ast",
+      "id": "src_app_layout_rootlayout",
+      "community": 8,
+      "community_name": "app/layout.tsx",
+      "norm_label": "rootlayout()"
+    },
+    {
+      "label": "csp.spec.ts",
+      "file_type": "code",
+      "source_file": "src/lib/security/csp.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_lib_security_csp_spec",
+      "community": 34,
+      "community_name": "sign-in-form.tsx",
+      "norm_label": "csp.spec.ts"
+    },
+    {
+      "label": "directive()",
+      "file_type": "code",
+      "source_file": "src/lib/security/csp.spec.ts",
+      "source_location": "L4",
+      "_origin": "ast",
+      "id": "src_lib_security_csp_spec_directive",
+      "community": 34,
+      "community_name": "sign-in-form.tsx",
+      "norm_label": "directive()"
+    },
+    {
+      "label": "csp.ts",
+      "file_type": "code",
+      "source_file": "src/lib/security/csp.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "src_lib_security_csp",
+      "community": 34,
+      "community_name": "sign-in-form.tsx",
+      "norm_label": "csp.ts"
+    },
+    {
+      "label": "contentSecurityPolicy()",
+      "file_type": "code",
+      "source_file": "src/lib/security/csp.ts",
+      "source_location": "L53",
+      "_origin": "ast",
+      "id": "src_lib_security_csp_contentsecuritypolicy",
+      "community": 34,
+      "community_name": "sign-in-form.tsx",
+      "norm_label": "contentsecuritypolicy()"
+    },
+    {
+      "label": "isFramablePath()",
+      "file_type": "code",
+      "source_file": "src/lib/security/csp.ts",
+      "source_location": "L110",
+      "_origin": "ast",
+      "id": "src_lib_security_csp_isframablepath",
+      "community": 34,
+      "community_name": "sign-in-form.tsx",
+      "norm_label": "isframablepath()"
+    },
+    {
+      "label": "generateNonce()",
+      "file_type": "code",
+      "source_file": "src/lib/security/csp.ts",
+      "source_location": "L119",
+      "_origin": "ast",
+      "id": "src_lib_security_csp_generatenonce",
+      "community": 34,
+      "community_name": "sign-in-form.tsx",
+      "norm_label": "generatenonce()"
+    },
+    {
       "label": "README.md",
       "file_type": "document",
       "source_file": "README.md",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "readme",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "readme.md"
+      "norm_label": "readme.md",
+      "id": "readme"
     },
     {
       "label": "Noom \u2014 web app",
@@ -20,10 +141,10 @@
       "source_file": "README.md",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "readme_noom_web_app",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "noom \u2014 web app"
+      "norm_label": "noom \u2014 web app",
+      "id": "readme_noom_web_app"
     },
     {
       "label": "Getting started",
@@ -31,10 +152,10 @@
       "source_file": "README.md",
       "source_location": "L25",
       "_origin": "ast",
-      "id": "readme_getting_started",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "getting started"
+      "norm_label": "getting started",
+      "id": "readme_getting_started"
     },
     {
       "label": "What the tests cover, and what they deliberately do not",
@@ -42,10 +163,10 @@
       "source_file": "README.md",
       "source_location": "L45",
       "_origin": "ast",
-      "id": "readme_what_the_tests_cover_and_what_they_deliberately_do_not",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "what the tests cover, and what they deliberately do not"
+      "norm_label": "what the tests cover, and what they deliberately do not",
+      "id": "readme_what_the_tests_cover_and_what_they_deliberately_do_not"
     },
     {
       "label": "Environment",
@@ -53,10 +174,10 @@
       "source_file": "README.md",
       "source_location": "L66",
       "_origin": "ast",
-      "id": "readme_environment",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "environment"
+      "norm_label": "environment",
+      "id": "readme_environment"
     },
     {
       "label": "How authentication works",
@@ -64,10 +185,10 @@
       "source_file": "README.md",
       "source_location": "L77",
       "_origin": "ast",
-      "id": "readme_how_authentication_works",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "how authentication works"
+      "norm_label": "how authentication works",
+      "id": "readme_how_authentication_works"
     },
     {
       "label": "Recording \u2192 uploaded",
@@ -75,10 +196,10 @@
       "source_file": "README.md",
       "source_location": "L114",
       "_origin": "ast",
-      "id": "readme_recording_uploaded",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "recording \u2192 uploaded"
+      "norm_label": "recording \u2192 uploaded",
+      "id": "readme_recording_uploaded"
     },
     {
       "label": "Watching a shared link",
@@ -86,10 +207,10 @@
       "source_file": "README.md",
       "source_location": "L171",
       "_origin": "ast",
-      "id": "readme_watching_a_shared_link",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "watching a shared link"
+      "norm_label": "watching a shared link",
+      "id": "readme_watching_a_shared_link"
     },
     {
       "label": "Comments and views",
@@ -97,10 +218,10 @@
       "source_file": "README.md",
       "source_location": "L209",
       "_origin": "ast",
-      "id": "readme_comments_and_views",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "comments and views"
+      "norm_label": "comments and views",
+      "id": "readme_comments_and_views"
     },
     {
       "label": "TanStack Query, added here and not before",
@@ -108,10 +229,10 @@
       "source_file": "README.md",
       "source_location": "L224",
       "_origin": "ast",
-      "id": "readme_tanstack_query_added_here_and_not_before",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "tanstack query, added here and not before"
+      "norm_label": "tanstack query, added here and not before",
+      "id": "readme_tanstack_query_added_here_and_not_before"
     },
     {
       "label": "Folders and the library",
@@ -119,10 +240,10 @@
       "source_file": "README.md",
       "source_location": "L237",
       "_origin": "ast",
-      "id": "readme_folders_and_the_library",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "folders and the library"
+      "norm_label": "folders and the library",
+      "id": "readme_folders_and_the_library"
     },
     {
       "label": "Transcripts, chapters and summaries",
@@ -130,10 +251,10 @@
       "source_file": "README.md",
       "source_location": "L264",
       "_origin": "ast",
-      "id": "readme_transcripts_chapters_and_summaries",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "transcripts, chapters and summaries"
+      "norm_label": "transcripts, chapters and summaries",
+      "id": "readme_transcripts_chapters_and_summaries"
     },
     {
       "label": "The Account card",
@@ -141,10 +262,10 @@
       "source_file": "README.md",
       "source_location": "L311",
       "_origin": "ast",
-      "id": "readme_the_account_card",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "the account card"
+      "norm_label": "the account card",
+      "id": "readme_the_account_card"
     },
     {
       "label": "Routes",
@@ -152,10 +273,10 @@
       "source_file": "README.md",
       "source_location": "L343",
       "_origin": "ast",
-      "id": "readme_routes",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "routes"
+      "norm_label": "routes",
+      "id": "readme_routes"
     },
     {
       "label": "Error handling, and the crash that was not obvious",
@@ -163,10 +284,10 @@
       "source_file": "README.md",
       "source_location": "L365",
       "_origin": "ast",
-      "id": "readme_error_handling_and_the_crash_that_was_not_obvious",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "error handling, and the crash that was not obvious"
+      "norm_label": "error handling, and the crash that was not obvious",
+      "id": "readme_error_handling_and_the_crash_that_was_not_obvious"
     },
     {
       "label": "The 404s",
@@ -174,10 +295,10 @@
       "source_file": "README.md",
       "source_location": "L414",
       "_origin": "ast",
-      "id": "readme_the_404s",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "the 404s"
+      "norm_label": "the 404s",
+      "id": "readme_the_404s"
     },
     {
       "label": "Security headers",
@@ -185,10 +306,10 @@
       "source_file": "README.md",
       "source_location": "L432",
       "_origin": "ast",
-      "id": "readme_security_headers",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "security headers"
+      "norm_label": "security headers",
+      "id": "readme_security_headers"
     },
     {
       "label": "Stack",
@@ -196,10 +317,10 @@
       "source_file": "README.md",
       "source_location": "L462",
       "_origin": "ast",
-      "id": "readme_stack",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "stack"
+      "norm_label": "stack",
+      "id": "readme_stack"
     },
     {
       "label": "Codebase map",
@@ -207,10 +328,10 @@
       "source_file": "README.md",
       "source_location": "L479",
       "_origin": "ast",
-      "id": "readme_codebase_map",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "codebase map"
+      "norm_label": "codebase map",
+      "id": "readme_codebase_map"
     },
     {
       "label": "Conventions",
@@ -218,10 +339,10 @@
       "source_file": "README.md",
       "source_location": "L488",
       "_origin": "ast",
-      "id": "readme_conventions",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "conventions"
+      "norm_label": "conventions",
+      "id": "readme_conventions"
     },
     {
       "label": "Deployment",
@@ -229,10 +350,10 @@
       "source_file": "README.md",
       "source_location": "L538",
       "_origin": "ast",
-      "id": "readme_deployment",
       "community": 26,
       "community_name": "Noom \u2014 web app",
-      "norm_label": "deployment"
+      "norm_label": "deployment",
+      "id": "readme_deployment"
     },
     {
       "label": "app-shell.tsx",
@@ -508,61 +629,6 @@
       "community_name": "global-error.tsx",
       "norm_label": "globalerror()",
       "id": "src_app_global_error_globalerror"
-    },
-    {
-      "label": "app/layout.tsx",
-      "file_type": "code",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "app/layout.tsx",
-      "norm_label": "app/layout.tsx",
-      "id": "src_app_layout"
-    },
-    {
-      "label": "plusJakartaSans",
-      "file_type": "code",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L13",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "app/layout.tsx",
-      "norm_label": "plusjakartasans",
-      "id": "src_app_layout_plusjakartasans"
-    },
-    {
-      "label": "jetbrainsMono",
-      "file_type": "code",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L19",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "app/layout.tsx",
-      "norm_label": "jetbrainsmono",
-      "id": "src_app_layout_jetbrainsmono"
-    },
-    {
-      "label": "metadata",
-      "file_type": "code",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L25",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "app/layout.tsx",
-      "norm_label": "metadata",
-      "id": "src_app_layout_metadata"
-    },
-    {
-      "label": "RootLayout()",
-      "file_type": "code",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L34",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "app/layout.tsx",
-      "norm_label": "rootlayout()",
-      "id": "src_app_layout_rootlayout"
     },
     {
       "label": "app/not-found.tsx",
@@ -2125,72 +2191,6 @@
       "community_name": "types.ts",
       "norm_label": "prepareavatar()",
       "id": "src_lib_media_prepare_avatar_prepareavatar"
-    },
-    {
-      "label": "csp.spec.ts",
-      "file_type": "code",
-      "source_file": "src/lib/security/csp.spec.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "sign-in-form.tsx",
-      "norm_label": "csp.spec.ts",
-      "id": "src_lib_security_csp_spec"
-    },
-    {
-      "label": "directive()",
-      "file_type": "code",
-      "source_file": "src/lib/security/csp.spec.ts",
-      "source_location": "L4",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "sign-in-form.tsx",
-      "norm_label": "directive()",
-      "id": "src_lib_security_csp_spec_directive"
-    },
-    {
-      "label": "csp.ts",
-      "file_type": "code",
-      "source_file": "src/lib/security/csp.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "sign-in-form.tsx",
-      "norm_label": "csp.ts",
-      "id": "src_lib_security_csp"
-    },
-    {
-      "label": "contentSecurityPolicy()",
-      "file_type": "code",
-      "source_file": "src/lib/security/csp.ts",
-      "source_location": "L53",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "sign-in-form.tsx",
-      "norm_label": "contentsecuritypolicy()",
-      "id": "src_lib_security_csp_contentsecuritypolicy"
-    },
-    {
-      "label": "isFramablePath()",
-      "file_type": "code",
-      "source_file": "src/lib/security/csp.ts",
-      "source_location": "L98",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "sign-in-form.tsx",
-      "norm_label": "isframablepath()",
-      "id": "src_lib_security_csp_isframablepath"
-    },
-    {
-      "label": "generateNonce()",
-      "file_type": "code",
-      "source_file": "src/lib/security/csp.ts",
-      "source_location": "L107",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "sign-in-form.tsx",
-      "norm_label": "generatenonce()",
-      "id": "src_lib_security_csp_generatenonce"
     },
     {
       "label": "toast.ts",
@@ -9740,13 +9740,401 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_app_layout_jetbrainsmono",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L25",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_app_layout_metadata",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_app_layout_plusjakartasans",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L34",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_app_layout_rootlayout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_primary_color_provider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_primary_color_provider_primarycolorprovider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_query_provider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_query_provider_queryprovider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_recorder_recording_banner",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_recorder_recording_banner_recordingbanner",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_theme_provider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_theme_provider_themeprovider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_ui_toast",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_ui_toast_toaster",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_ui_tooltip",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_components_ui_tooltip_tooltipprovider",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_lib_theme_script",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/app/layout.tsx",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_app_layout",
+      "target": "src_lib_theme_script_themescript",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp_spec",
+      "target": "src_lib_security_csp",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp_spec",
+      "target": "src_lib_security_csp_contentsecuritypolicy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp_spec",
+      "target": "src_lib_security_csp_generatenonce",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.spec.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp_spec",
+      "target": "src_lib_security_csp_isframablepath",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp_spec",
+      "target": "src_lib_security_csp_spec_directive",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.ts",
+      "source_location": "L53",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp",
+      "target": "src_lib_security_csp_contentsecuritypolicy",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.ts",
+      "source_location": "L119",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp",
+      "target": "src_lib_security_csp_generatenonce",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/security/csp.ts",
+      "source_location": "L110",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_lib_security_csp",
+      "target": "src_lib_security_csp_isframablepath",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/proxy.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_proxy",
+      "target": "src_lib_security_csp"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/proxy.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_proxy",
+      "target": "src_lib_security_csp_contentsecuritypolicy"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/proxy.ts",
+      "source_location": "L62",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_proxy_proxy",
+      "target": "src_lib_security_csp_contentsecuritypolicy"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/proxy.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_proxy",
+      "target": "src_lib_security_csp_isframablepath"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/proxy.ts",
+      "source_location": "L63",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_proxy_proxy",
+      "target": "src_lib_security_csp_isframablepath"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/proxy.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_origin": "ast",
+      "confidence_score": 1.0,
+      "source": "src_proxy",
+      "target": "src_lib_security_csp_generatenonce"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/proxy.ts",
+      "source_location": "L61",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "src_proxy_proxy",
+      "target": "src_lib_security_csp_generatenonce"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "README.md",
       "source_location": "L1",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme",
-      "target": "readme_noom_web_app",
-      "confidence_score": 1.0
+      "target": "readme_noom_web_app"
     },
     {
       "relation": "contains",
@@ -9755,9 +10143,9 @@
       "source_location": "L479",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_codebase_map",
-      "confidence_score": 1.0
+      "target": "readme_codebase_map"
     },
     {
       "relation": "contains",
@@ -9766,9 +10154,9 @@
       "source_location": "L488",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_conventions",
-      "confidence_score": 1.0
+      "target": "readme_conventions"
     },
     {
       "relation": "contains",
@@ -9777,9 +10165,9 @@
       "source_location": "L538",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_deployment",
-      "confidence_score": 1.0
+      "target": "readme_deployment"
     },
     {
       "relation": "contains",
@@ -9788,9 +10176,9 @@
       "source_location": "L365",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_error_handling_and_the_crash_that_was_not_obvious",
-      "confidence_score": 1.0
+      "target": "readme_error_handling_and_the_crash_that_was_not_obvious"
     },
     {
       "relation": "contains",
@@ -9799,9 +10187,9 @@
       "source_location": "L237",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_folders_and_the_library",
-      "confidence_score": 1.0
+      "target": "readme_folders_and_the_library"
     },
     {
       "relation": "contains",
@@ -9810,9 +10198,9 @@
       "source_location": "L25",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_getting_started",
-      "confidence_score": 1.0
+      "target": "readme_getting_started"
     },
     {
       "relation": "contains",
@@ -9821,9 +10209,9 @@
       "source_location": "L77",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_how_authentication_works",
-      "confidence_score": 1.0
+      "target": "readme_how_authentication_works"
     },
     {
       "relation": "contains",
@@ -9832,9 +10220,9 @@
       "source_location": "L114",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_recording_uploaded",
-      "confidence_score": 1.0
+      "target": "readme_recording_uploaded"
     },
     {
       "relation": "contains",
@@ -9843,9 +10231,9 @@
       "source_location": "L432",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_security_headers",
-      "confidence_score": 1.0
+      "target": "readme_security_headers"
     },
     {
       "relation": "contains",
@@ -9854,9 +10242,9 @@
       "source_location": "L462",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_stack",
-      "confidence_score": 1.0
+      "target": "readme_stack"
     },
     {
       "relation": "contains",
@@ -9865,9 +10253,9 @@
       "source_location": "L311",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_the_account_card",
-      "confidence_score": 1.0
+      "target": "readme_the_account_card"
     },
     {
       "relation": "contains",
@@ -9876,9 +10264,9 @@
       "source_location": "L264",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_transcripts_chapters_and_summaries",
-      "confidence_score": 1.0
+      "target": "readme_transcripts_chapters_and_summaries"
     },
     {
       "relation": "contains",
@@ -9887,9 +10275,9 @@
       "source_location": "L171",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_noom_web_app",
-      "target": "readme_watching_a_shared_link",
-      "confidence_score": 1.0
+      "target": "readme_watching_a_shared_link"
     },
     {
       "relation": "contains",
@@ -9898,9 +10286,9 @@
       "source_location": "L66",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_getting_started",
-      "target": "readme_environment",
-      "confidence_score": 1.0
+      "target": "readme_environment"
     },
     {
       "relation": "contains",
@@ -9909,9 +10297,9 @@
       "source_location": "L45",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_getting_started",
-      "target": "readme_what_the_tests_cover_and_what_they_deliberately_do_not",
-      "confidence_score": 1.0
+      "target": "readme_what_the_tests_cover_and_what_they_deliberately_do_not"
     },
     {
       "relation": "contains",
@@ -9920,9 +10308,9 @@
       "source_location": "L209",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_watching_a_shared_link",
-      "target": "readme_comments_and_views",
-      "confidence_score": 1.0
+      "target": "readme_comments_and_views"
     },
     {
       "relation": "contains",
@@ -9931,9 +10319,9 @@
       "source_location": "L224",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_watching_a_shared_link",
-      "target": "readme_tanstack_query_added_here_and_not_before",
-      "confidence_score": 1.0
+      "target": "readme_tanstack_query_added_here_and_not_before"
     },
     {
       "relation": "contains",
@@ -9942,9 +10330,9 @@
       "source_location": "L343",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_the_account_card",
-      "target": "readme_routes",
-      "confidence_score": 1.0
+      "target": "readme_routes"
     },
     {
       "relation": "contains",
@@ -9953,9 +10341,9 @@
       "source_location": "L414",
       "weight": 1.0,
       "_origin": "ast",
+      "confidence_score": 1.0,
       "source": "readme_error_handling_and_the_crash_that_was_not_obvious",
-      "target": "readme_the_404s",
-      "confidence_score": 1.0
+      "target": "readme_the_404s"
     },
     {
       "relation": "imports_from",
@@ -10902,218 +11290,6 @@
       "confidence_score": 1.0,
       "source": "src_app_global_error",
       "target": "src_app_global_error_globalerror"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L19",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_app_layout_jetbrainsmono"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L25",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_app_layout_metadata"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L13",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_app_layout_plusjakartasans"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L34",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_app_layout_rootlayout"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L5",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_primary_color_provider"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L5",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_primary_color_provider_primarycolorprovider"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L8",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_query_provider"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L8",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_query_provider_queryprovider"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L7",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_recorder_recording_banner"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L7",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_recorder_recording_banner_recordingbanner"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_theme_provider"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_theme_provider_themeprovider"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L9",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_ui_toast"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L9",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_ui_toast_toaster"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L6",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_ui_tooltip"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L6",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_components_ui_tooltip_tooltipprovider"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_lib_theme_script"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/app/layout.tsx",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_app_layout",
-      "target": "src_lib_theme_script_themescript"
     },
     {
       "relation": "contains",
@@ -17094,182 +17270,6 @@
       "confidence_score": 1.0,
       "source": "src_lib_media_prepare_avatar_avatarerror",
       "target": "src_lib_media_prepare_avatar_avatarerror_constructor"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.spec.ts",
-      "source_location": "L2",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp_spec",
-      "target": "src_lib_security_csp"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.spec.ts",
-      "source_location": "L2",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp_spec",
-      "target": "src_lib_security_csp_contentsecuritypolicy"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.spec.ts",
-      "source_location": "L2",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp_spec",
-      "target": "src_lib_security_csp_generatenonce"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.spec.ts",
-      "source_location": "L2",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp_spec",
-      "target": "src_lib_security_csp_isframablepath"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.spec.ts",
-      "source_location": "L4",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp_spec",
-      "target": "src_lib_security_csp_spec_directive"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.ts",
-      "source_location": "L53",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp",
-      "target": "src_lib_security_csp_contentsecuritypolicy"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.ts",
-      "source_location": "L107",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp",
-      "target": "src_lib_security_csp_generatenonce"
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "src/lib/security/csp.ts",
-      "source_location": "L98",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_lib_security_csp",
-      "target": "src_lib_security_csp_isframablepath"
-    },
-    {
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/proxy.ts",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_proxy",
-      "target": "src_lib_security_csp"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/proxy.ts",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_proxy",
-      "target": "src_lib_security_csp_contentsecuritypolicy"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/proxy.ts",
-      "source_location": "L62",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_proxy_proxy",
-      "target": "src_lib_security_csp_contentsecuritypolicy"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/proxy.ts",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_proxy",
-      "target": "src_lib_security_csp_isframablepath"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/proxy.ts",
-      "source_location": "L63",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_proxy_proxy",
-      "target": "src_lib_security_csp_isframablepath"
-    },
-    {
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "src/proxy.ts",
-      "source_location": "L10",
-      "weight": 1.0,
-      "_origin": "ast",
-      "confidence_score": 1.0,
-      "source": "src_proxy",
-      "target": "src_lib_security_csp_generatenonce"
-    },
-    {
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/proxy.ts",
-      "source_location": "L61",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "src_proxy_proxy",
-      "target": "src_lib_security_csp_generatenonce"
     },
     {
       "relation": "contains",
@@ -33354,5 +33354,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "a0c0d1eeb32baf36e1026f9bd6d63dd8c78bf3ba"
+  "built_at_commit": "55687e377b9e7330d9b714ddd142c53ffbef4b47"
 }
