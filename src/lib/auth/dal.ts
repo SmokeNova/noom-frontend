@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { apiFetch } from "@/lib/api/server";
+import { ApiError, apiFetch } from "@/lib/api/server";
 import { ONBOARDING_START, SIGNED_IN_HOME, SIGN_IN_PATH } from "@/lib/auth/routes";
 
 /**
@@ -78,8 +78,23 @@ export const getMe = cache(async (): Promise<Me | null> => {
   // 401 is an ordinary answer: signed out, or a cookie the API no longer honours.
   if (response.status === 401) return null;
 
+  /**
+   * Anything else throws, and it has to: this is *who is signed in*, and there
+   * is no safe default for that — rendering the app as nobody would show an
+   * empty library to someone with ten recordings in it.
+   *
+   * What changed is the shape. It used to be a bare `Error`, which reached the
+   * error boundary as a sentence about a status code; an `ApiError` carries
+   * whether the API refused or was simply unreachable, which is the difference
+   * between "something is broken" and "try that again". `apiFetch` has already
+   * converted a dropped connection or a timeout into one of these.
+   */
   if (!response.ok) {
-    throw new Error(`GET /me failed with ${response.status}`);
+    throw new ApiError(
+      response.status,
+      "me_failed",
+      `GET /me failed with ${response.status}`,
+    );
   }
 
   return (await response.json()) as Me;

@@ -172,9 +172,22 @@ export function SidebarContent({
             pathname === "/settings" && "bg-primary-soft"
           )}
         >
-          <span className="flex size-[30px] flex-none items-center justify-center rounded-full border border-border bg-muted text-[12px] font-extrabold">
-            {user.initials}
-          </span>
+          {user.avatarUrl ? (
+            /* eslint-disable-next-line @next/next/no-img-element --
+               a short-lived presigned GET on a private bucket; `next/image`
+               would cache the signed URL's response past its expiry. */
+            <img
+              src={user.avatarUrl}
+              alt=""
+              width={30}
+              height={30}
+              className="size-[30px] flex-none rounded-full border border-border object-cover"
+            />
+          ) : (
+            <span className="flex size-[30px] flex-none items-center justify-center rounded-full border border-border bg-muted text-[12px] font-extrabold">
+              {user.initials}
+            </span>
+          )}
           {showLabel && (
             <>
               <span className="flex-1 text-left text-[13.5px] font-bold whitespace-nowrap">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -60,7 +60,8 @@ export function FolderDialog({
     const nested = folder.children.length;
     return (
       <Dialog open={open} onOpenChange={busy ? () => undefined : onOpenChange}>
-        <DialogContent className="max-w-[440px] rounded-3xl p-6.5">
+        <DialogContent className="max-w-[440px] gap-0 rounded-3xl p-6.5">
+          <DialogBody>
           <DialogTitle className="text-[19px] font-extrabold tracking-tight">
             Delete “{folder.name}”?
           </DialogTitle>
@@ -102,6 +103,7 @@ export function FolderDialog({
               Cancel
             </Button>
           </div>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     );
@@ -112,7 +114,8 @@ export function FolderDialog({
 
   return (
     <Dialog open={open} onOpenChange={busy ? () => undefined : onOpenChange}>
-      <DialogContent className="max-w-[420px] rounded-3xl p-6.5">
+      <DialogContent className="max-w-[420px] gap-0 rounded-3xl p-6.5">
+        <DialogBody>
         <DialogTitle className="text-[19px] font-extrabold tracking-tight">
           {creating ? (parentId ? "New subfolder" : "New folder") : "Rename folder"}
         </DialogTitle>
@@ -154,6 +157,7 @@ export function FolderDialog({
             </Button>
           </div>
         </form>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

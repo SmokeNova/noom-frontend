@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { videosApi } from "@/lib/api/client";
+import { messageOf, toastError } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Folder } from "@/lib/types";
 
@@ -51,6 +52,18 @@ export function MoveToFolder({
     try {
       await videosApi.update(videoId, { folderId });
       router.refresh();
+    } catch (error) {
+      /**
+       * There was no `catch` here at all, and the absence was invisible: an
+       * error thrown in an event handler is not caught by any error boundary,
+       * so a failed move un-pressed the button and left the menu showing the
+       * old folder with no explanation. A toast is the right surface — the page
+       * underneath is still correct, it is the action that did not happen.
+       */
+      toastError(
+        "Couldn’t move this recording.",
+        messageOf(error, "The server didn’t accept the change. Try again in a moment."),
+      );
     } finally {
       setBusy(false);
     }

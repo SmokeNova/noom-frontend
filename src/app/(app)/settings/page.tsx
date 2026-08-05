@@ -18,6 +18,17 @@ export default async function SettingsPage() {
 
   return (
     <SettingsView
+      account={{
+        email: me.user.email,
+        /**
+         * `profile.displayName` first, then the sign-up name — the same
+         * precedence `toAppUser` uses for the sidebar, so the field shows the
+         * name that is actually on the user's videos rather than one they have
+         * already replaced.
+         */
+        displayName: me.profile.displayName ?? me.user.name,
+        avatarUrl: me.profile.avatarUrl,
+      }}
       aiEnabled={me.aiEnabled}
       transcriptsEnabled={me.profile.transcriptsEnabled}
       transcriptQuota={{ used: me.usage.transcriptCount, total: me.usage.maxTranscripts }}

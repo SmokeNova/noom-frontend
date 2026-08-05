@@ -14,7 +14,11 @@ const FEATURES = [
   {
     icon: Sparkles,
     title: "Transcripts, on your account",
-    description: "AI transcripts, titles, summaries and chapters — generated on your own connected account.",
+    // "on your own connected account" was Puter-era copy and outlived it by a
+    // release: there is no account to connect, and there never was one for
+    // anybody who signed up after 2026-08-05.
+    description:
+      "Every recording can come back with a transcript, a suggested title, a summary and chapters — and search finds a word that was only ever spoken.",
   },
   {
     icon: MessageSquare,

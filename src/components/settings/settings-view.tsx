@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { PRIMARY_PRESETS, useThemeStore } from "@/lib/stores/theme-store";
 import { useRecordingDefaultsStore } from "@/lib/stores/recording-defaults-store";
 import { useIsClient } from "@/hooks/use-is-client";
+import { AccountSection } from "./account-section";
 import { AiTranscriptsSection } from "./ai-transcripts-section";
 
 const THEME_TILES = [
@@ -60,10 +61,13 @@ function SettingsSection({
 }
 
 export function SettingsView({
+  account,
   aiEnabled,
   transcriptsEnabled,
   transcriptQuota,
 }: {
+  /** Server-owned, unlike everything below it — see `AccountSection`. */
+  account: { email: string; displayName: string; avatarUrl: string | null };
   aiEnabled: boolean;
   transcriptsEnabled: boolean;
   transcriptQuota: { used: number; total: number };
@@ -84,6 +88,17 @@ export function SettingsView({
           Make it yours. Two clicks, no menus.
         </span>
       </div>
+
+      {/*
+        First, because it is the only card here that describes the *person*
+        rather than this browser — and because it is what somebody opening
+        Settings for the first time is most likely looking for.
+      */}
+      <AccountSection
+        email={account.email}
+        displayName={account.displayName}
+        avatarUrl={account.avatarUrl}
+      />
 
       <SettingsSection title="Appearance">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

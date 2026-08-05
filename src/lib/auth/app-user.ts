@@ -5,6 +5,15 @@ export interface AppUser {
   name: string;
   email: string;
   initials: string;
+  /**
+   * A presigned GET on the profile picture, or null.
+   *
+   * Both are sent rather than one being derived from the other's absence: the
+   * URL expires, and `initials` is what renders when it is null *and* what
+   * renders if the image fails to load. A shell that had only the URL would show
+   * an empty circle in both cases.
+   */
+  avatarUrl: string | null;
 }
 
 /**
@@ -18,7 +27,12 @@ export interface AppUser {
 export function toAppUser(me: Me): AppUser {
   const name = me.profile.displayName?.trim() || me.user.name.trim() || me.user.email;
 
-  return { name, email: me.user.email, initials: initialsOf(name) };
+  return {
+    name,
+    email: me.user.email,
+    initials: initialsOf(name),
+    avatarUrl: me.profile.avatarUrl,
+  };
 }
 
 /**

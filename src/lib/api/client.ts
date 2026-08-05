@@ -127,7 +127,8 @@ export interface ApiWatchVideo {
   createdAt: string;
   thumbnailUrl: string | null;
   playbackUrl: string | null;
-  owner: { name: string; initials: string };
+  /** `avatarUrl` is presigned and short-lived, or null — then `initials` show. */
+  owner: { name: string; initials: string; avatarUrl: string | null };
   viewCount: number;
   commentCount: number;
   /**
@@ -392,12 +393,52 @@ export const watchTranscriptApi = {
   },
 };
 
+/** The `GET /me` shape, as far as anything on this side needs it back. */
+export interface ApiMe {
+  user: { id: string; email: string; name: string };
+  profile: { displayName: string | null; avatarUrl: string | null; transcriptsEnabled: boolean };
+}
+
 export const meApi = {
   updatePreferences(input: { transcriptsEnabled?: boolean; defaultVisibility?: "private" | "link" }) {
     return request<{ profile: { transcriptsEnabled: boolean } }>("/me/preferences", {
       method: "PATCH",
       body: JSON.stringify(input),
     });
+  },
+
+  /**
+   * The Account card's name. A route of its own rather than a field on
+   * `preferences`, because this is the name on every video the user shares and
+   * "preferences" is the wrong place for it. There is no `email` here: changing
+   * an address needs a verification mail nothing can send (§7.2.1).
+   */
+  updateProfile(input: { displayName: string }) {
+    return request<ApiMe>("/me/profile", { method: "PATCH", body: JSON.stringify(input) });
+  },
+
+  /**
+   * Somewhere to write a profile picture, and nothing else — the profile is
+   * untouched until `commitAvatar`.
+   *
+   * `sizeBytes` is signed into the URL as `Content-Length`, so the blob PUT to
+   * it must be **exactly** this many bytes or the bucket answers 403. Same trap
+   * as the multipart part URLs; see `uploader/multipart.ts`.
+   */
+  avatarUploadUrl(input: { contentType: string; sizeBytes: number }) {
+    return request<{ key: string; url: string; expiresInSec: number; maxBytes: number }>(
+      "/me/avatar/upload-url",
+      { method: "POST", body: JSON.stringify(input) },
+    );
+  },
+
+  /** Adopts the uploaded object and deletes the picture it replaces. */
+  commitAvatar(key: string) {
+    return request<ApiMe>("/me/avatar", { method: "PUT", body: JSON.stringify({ key }) });
+  },
+
+  removeAvatar() {
+    return request<ApiMe>("/me/avatar", { method: "DELETE" });
   },
 };
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppWindow, Globe, Mic, MicOff, Monitor } from "lucide-react";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogTitle,
@@ -257,7 +258,10 @@ export function NewRecordingDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-[440px] gap-5 rounded-3xl p-6">
+      <DialogContent className="max-w-[440px] gap-0 rounded-3xl p-6">
+        {/* Everything scrolls: the four setting rows plus a permission notice
+            overflow a short laptop window in landscape. */}
+        <DialogBody className="gap-5">
         <div className="flex flex-col gap-1">
           <DialogTitle className="text-[21px] font-extrabold tracking-tight">
             New recording
@@ -375,6 +379,7 @@ export function NewRecordingDialog({
             </div>
           </>
         )}
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

@@ -7,6 +7,7 @@ import {
   isAuthPath,
   isProtectedPath,
 } from "@/lib/auth/routes";
+import { contentSecurityPolicy, generateNonce, isFramablePath } from "@/lib/security/csp";
 
 /**
  * Optimistic route protection. (Next.js 16 renamed Middleware to Proxy; same
@@ -37,14 +38,72 @@ export function proxy(req: NextRequest) {
     // Come back here after signing in — `safeNextPath` rejects anything that is
     // not a path of ours before it is used.
     signIn.searchParams.set(NEXT_PARAM, `${pathname}${req.nextUrl.search}`);
-    return NextResponse.redirect(signIn);
+    return withSecurityHeaders(NextResponse.redirect(signIn), null);
   }
 
   if (isAuthPath(pathname) && hasSessionCookie) {
-    return NextResponse.redirect(new URL(SIGNED_IN_HOME, req.nextUrl));
+    return withSecurityHeaders(NextResponse.redirect(new URL(SIGNED_IN_HOME, req.nextUrl)), null);
   }
 
-  return NextResponse.next();
+  /**
+   * The nonce has to exist before the render, which is the whole reason the CSP
+   * is minted here rather than in `next.config.ts`: a per-request random value
+   * cannot come from a static config.
+   *
+   * It goes on the **request** as well as the response, and both matter for
+   * different reasons. Next.js reads the request's `Content-Security-Policy`,
+   * pulls the `'nonce-…'` out of it and stamps that on its own script tags; the
+   * root layout reads `x-nonce` to stamp the one inline script we wrote
+   * ourselves. Set only on the response, the header would be enforced by the
+   * browser against a page whose scripts carry no nonce at all — a blank page,
+   * every time.
+   */
+  const nonce = generateNonce();
+  const csp = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development", {
+    framable: isFramablePath(pathname),
+  });
+
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+
+  return withSecurityHeaders(
+    NextResponse.next({ request: { headers: requestHeaders } }),
+    csp,
+  );
+}
+
+/**
+ * The headers every response from this app carries.
+ *
+ * A redirect gets the small headers and no CSP: there is no document to apply a
+ * policy to, and no nonce was minted for one.
+ */
+function withSecurityHeaders(response: NextResponse, csp: string | null): NextResponse {
+  if (csp) response.headers.set("Content-Security-Policy", csp);
+
+  // Belt and braces beside `frame-ancestors`, for the handful of clients that
+  // still only understand this one.
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  /**
+   * `strict-origin-when-cross-origin` is already Next's default; it is spelled
+   * out because of what the URLs here contain. A watch URL *is* the credential
+   * for a `link` video (§9.1), so leaking the full path in a `Referer` to
+   * whatever a viewer clicks through to would hand out access.
+   */
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  /**
+   * The recorder asks for `display-capture` and `microphone` on this origin and
+   * must keep them; nothing here has any business with the rest. `camera=()` is
+   * the notable one — camera capture was removed by product decision, so a
+   * request for it is a bug or worse.
+   */
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(), geolocation=(), payment=(), usb=(), display-capture=(self), microphone=(self)",
+  );
+
+  return response;
 }
 
 export const config = {
