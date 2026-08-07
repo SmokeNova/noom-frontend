@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TriangleAlert } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { deleteVideoAction } from "@/app/(app)/library/actions";
 
@@ -52,7 +52,8 @@ export function DeleteDialog({
 
   return (
     <Dialog open={open} onOpenChange={deleting ? () => undefined : onOpenChange}>
-      <DialogContent className="max-w-[420px] rounded-3xl p-6.5">
+      <DialogContent className="max-w-[420px] gap-0 rounded-3xl p-6.5">
+        <DialogBody>
         <DialogTitle className="sr-only">Delete {videoTitle}</DialogTitle>
         <div className="flex items-start gap-3.5">
           <div className="flex size-11 flex-none items-center justify-center rounded-full bg-destructive-soft text-destructive">
@@ -96,6 +97,7 @@ export function DeleteDialog({
             {deleting ? "Deleting…" : "Delete forever"}
           </Button>
         </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

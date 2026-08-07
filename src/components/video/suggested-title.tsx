@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { transcriptsApi } from "@/lib/api/client";
+import { messageOf, toastError } from "@/lib/toast";
 
 /**
  * §12.3's "the owner accepts it with one click — never silently overwrite
@@ -42,9 +43,15 @@ export function SuggestedTitle({
       await transcriptsApi.applyTitle(videoId, accept);
       setDismissed(true);
       router.refresh();
-    } catch {
+    } catch (error) {
       // Nothing is lost by a failure here — the suggestion is still on the row,
       // so the banner comes back on the next load and the choice is still open.
+      // It still gets said out loud: a button that visibly did nothing is how a
+      // working app comes across as a broken one.
+      toastError(
+        accept ? "Couldn’t apply that title." : "Couldn’t dismiss that suggestion.",
+        messageOf(error, "The change wasn’t saved. The suggestion is still here — try again."),
+      );
       setBusy(false);
     }
   }

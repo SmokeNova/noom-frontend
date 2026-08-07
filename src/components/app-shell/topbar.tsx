@@ -41,6 +41,14 @@ export function Topbar({
         variant="outline"
         size="icon"
         className="hidden lg:flex"
+        /*
+          `aria-label` beside the tooltip, not instead of it. `title` alone is a
+          last-resort accessible name — it is skipped when anything else is
+          present, is not exposed at all on touch, and several screen readers
+          are configured to ignore it. Every other icon-only control in the app
+          already carries one; these two were the pair that did not.
+        */
+        aria-label="Toggle sidebar"
         title="Toggle sidebar"
         onClick={onToggleSidebar}
       >
@@ -50,6 +58,7 @@ export function Topbar({
         variant="outline"
         size="icon"
         className="lg:hidden"
+        aria-label="Open menu"
         title="Open menu"
         onClick={onOpenMobileNav}
       >

@@ -29,15 +29,32 @@ import { serverEnv } from "@/lib/env";
  */
 const REQUEST_TIMEOUT_MS = 10_000;
 
+/**
+ * What went wrong, at the coarsest grain a person could act on.
+ *
+ * `offline` and `timeout` are not the API refusing anything — nothing reached
+ * it, or nothing came back — and the honest thing to tell someone is "we
+ * couldn't reach Noom", with a retry that might genuinely work. `http` is the
+ * API answering, and then `status` and `code` say what it answered.
+ */
+export type ApiFailure = "http" | "offline" | "timeout";
+
 export class ApiError extends Error {
   constructor(
+    /** 0 for a request that never got an answer. */
     readonly status: number,
     /** The API's machine-readable `error` code, when it sent one. */
     readonly code: string | undefined,
     message: string,
+    readonly failure: ApiFailure = "http",
   ) {
     super(message);
     this.name = "ApiError";
+  }
+
+  /** True when nothing reached the API — worth a retry, unlike a 404. */
+  get isUnreachable(): boolean {
+    return this.failure !== "http";
   }
 }
 
@@ -61,13 +78,41 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     headers.set("content-type", "application/json");
   }
 
-  return fetch(`${INTERNAL_API_URL}${path}`, {
-    ...init,
-    headers,
-    // Session-scoped data. Caching it would serve one user's answer to another.
-    cache: "no-store",
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
+  try {
+    return await fetch(`${INTERNAL_API_URL}${path}`, {
+      ...init,
+      headers,
+      // Session-scoped data. Caching it would serve one user's answer to another.
+      cache: "no-store",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (cause) {
+    /**
+     * `fetch` rejects for exactly two reasons that matter here, and neither is
+     * an answer from the API: the connection could not be made (a `TypeError`,
+     * which is also what a DNS failure and a refused socket look like) or the
+     * 10-second signal fired (`TimeoutError`).
+     *
+     * Turning both into an `ApiError` is what lets a caller tell "the API said
+     * no" from "the API said nothing" — and, one level up, lets a page render
+     * *retry* rather than *this does not exist*. A bare `TypeError` reaching an
+     * error boundary carries a message about `fetch failed` and nothing else.
+     */
+    throw toUnreachable(path, cause);
+  }
+}
+
+function toUnreachable(path: string, cause: unknown): ApiError {
+  const timedOut = cause instanceof Error && cause.name === "TimeoutError";
+
+  return new ApiError(
+    0,
+    timedOut ? "api_timeout" : "api_unreachable",
+    timedOut
+      ? `Request to ${path} timed out after ${REQUEST_TIMEOUT_MS}ms`
+      : `Could not reach the API for ${path}`,
+    timedOut ? "timeout" : "offline",
+  );
 }
 
 /** As `apiFetch`, but throws `ApiError` on a non-2xx and parses the body. */

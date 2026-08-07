@@ -36,7 +36,25 @@ export default async function AppLayout({ children }: { children: React.ReactNod
    * arguments, so that is a second request rather than a second copy of this
    * one, and each is made once however many components ask.
    */
-  const [videos, folders] = await Promise.all([getMyVideos(), getMyFolders()]);
+  /**
+   * Both reads are tolerant, and only these two.
+   *
+   * `getMyFolders()` has answered with an empty tree since Phase 6 on the
+   * grounds that a sidebar is chrome; the same argument applies to the counts,
+   * and it had been missed. A failed library read here threw out of the *layout*
+   * — above `(app)/error.tsx`, which cannot catch its own segment's layout — so
+   * one flaky call took down `/settings` and every page in the group with it.
+   * Now the sidebar renders with zeros and the page below shows the real error
+   * next to a working New recording button.
+   *
+   * `requireOnboardedUser()` above is deliberately *not* tolerant: there is no
+   * safe default for who is signed in, and rendering the app as nobody would
+   * show an empty library to someone who has ten recordings.
+   */
+  const [videos, folders] = await Promise.all([
+    getMyVideos().catch(() => []),
+    getMyFolders(),
+  ]);
 
   return (
     <AppShell user={toAppUser(me)} summary={toLibrarySummary(me, videos, folders)}>

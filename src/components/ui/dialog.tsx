@@ -65,7 +65,24 @@ function DialogContent({
             the app was silently 384px wide no matter what it asked for. The
             share sheet's own footer buttons were what overflowed it.
           */
-          "fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          /*
+            `flex flex-col`, not `grid`, and that is the whole of the scrolling
+            fix.
+
+            A grid item's `min-height` defaults to `auto`, which means *at least
+            as tall as my content* — so an inner `overflow-y-auto` div could
+            never shrink below its own content and never had anything to scroll.
+            With the popup clipping at `overflow-hidden`, the result was a dialog
+            whose bottom was simply cut off and a scroll region that did nothing.
+            A flex item has the same default, which is why `DialogBody` carries
+            `min-h-0` explicitly: the two together are what make the pair work.
+
+            `max-h` here rather than at each call site, because a dialog that
+            overflows the viewport is a bug on a laptop in landscape as much as
+            on a phone, and no caller thinks to guard for it. `dvh`, not `vh`,
+            so the mobile URL bar collapsing does not push the buttons under it.
+          */
+          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}
@@ -97,6 +114,38 @@ function DialogContent({
         )}
       </DialogPrimitive.Popup>
     </DialogPortal>
+  )
+}
+
+/**
+ * The scrolling region of a dialog. Put everything that can grow inside one.
+ *
+ * `min-h-0` is the load-bearing class and the reason this exists as a component
+ * rather than as a note in a doc: without it a flex (or grid) item refuses to
+ * shrink below its content, `overflow-y-auto` has nothing to scroll, and the
+ * popup's `overflow-hidden` silently cuts the rest of the dialog off. That is a
+ * bug that looks like a styling accident and gets rediscovered every time
+ * somebody adds a long dialog.
+ *
+ * `flex-1` so it takes the space a header or footer outside it does not, and
+ * `overscroll-contain` so reaching the end of a scrolled dialog does not start
+ * scrolling the page behind it.
+ *
+ * Where the padding goes is the caller's choice and it is a visible one. Padding
+ * on `DialogContent` puts the scrollbar inside the padding, floating in a gap;
+ * padding here puts it against the popup's own edge with the content held off
+ * it, which is what the share sheet wants and why it sets `p-0` on the content.
+ */
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-body"
+      className={cn(
+        "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain",
+        className
+      )}
+      {...props}
+    />
   )
 }
 
@@ -168,6 +217,7 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Loader2, Trash2 } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -172,17 +172,21 @@ export function ShareDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       {/*
-        `overflow-hidden` on the popup and the scroll on an inner div, rather
-        than scrolling the popup itself.
+        `overflow-hidden` on the popup and the scroll on an inner `DialogBody`,
+        rather than scrolling the popup itself.
 
         A rounded box that scrolls draws its scrollbar in the padding box — that
         is, in the corner the `rounded-3xl` has cut away — so the bar appeared
         to float outside the sheet with the rounded edge behind it. Clipping at
         the popup and scrolling one level in puts the bar inside the shape, and
         the padding moves in with it so the content is not pressed against it.
+
+        This is the longest dialog in the app and it is the one that showed the
+        `min-h-0` bug: the inner div was there, and until `DialogBody` carried
+        that class it clipped instead of scrolling.
       */}
-      <DialogContent className="max-h-[86vh] max-w-[500px] gap-0 overflow-hidden rounded-3xl p-0">
-        <div className="flex flex-col gap-4 overflow-y-auto p-6.5">
+      <DialogContent className="max-w-[500px] gap-0 rounded-3xl p-0">
+        <DialogBody className="p-6.5">
         <DialogTitle className="sr-only">Share {video.title}</DialogTitle>
         <div className="flex flex-col gap-1">
           <span className="text-[21px] font-extrabold tracking-tight">Share</span>
@@ -439,7 +443,7 @@ export function ShareDialog({
             Done
           </Button>
           </div>
-        </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

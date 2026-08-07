@@ -4,7 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LifeBuoy } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   findRecoverableRecording,
   removeSession,
@@ -77,7 +83,8 @@ export function RecoveryPrompt() {
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : discard())}>
-      <DialogContent className="max-w-[440px] gap-5 rounded-3xl p-6">
+      <DialogContent className="max-w-[440px] gap-0 rounded-3xl p-6">
+        <DialogBody className="gap-5">
         <div className="flex items-start gap-3.5">
           <div className="flex size-11 flex-none items-center justify-center rounded-full bg-primary-soft text-primary">
             <LifeBuoy className="size-5" strokeWidth={2.25} />
@@ -106,6 +113,7 @@ export function RecoveryPrompt() {
             Recover it
           </Button>
         </div>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );
