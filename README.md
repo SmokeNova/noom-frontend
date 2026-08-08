@@ -570,6 +570,19 @@ Beyond `AGENTS.md`'s rule that every control comes from `src/components/ui/`:
   `margin: -1px` form-participation inputs Base UI renders inside each `Select` and `Switch`. Eleven
   pixels of nothing, one full-width scrollbar. A body that genuinely needs sideways scrolling puts
   its own `overflow-x-auto` container inside.
+
+  `pb-px` is the vertical half of the same problem. Every `Button` presses in with
+  `active:translate-y-px`, and **a transform on the last element in a scroll container extends that
+  container's scrollable overflow by the distance it moved** — so holding the mouse on a dialog's
+  Save button made `scrollHeight` 1px taller than `clientHeight`, and `overflow-y-auto` answered
+  with a full-height scrollbar on a dialog that had nothing to scroll. One pixel of bottom padding
+  gives the press somewhere to go. The sidebar's folder list carries it for the same reason.
+- **A fixed height in a variant-prefixed class cannot be overridden, so use `min-h-*`.**
+  `TabsList` had `group-data-horizontal/tabs:h-8`; the video page asked for `h-9` pills in a `py-3`
+  list, needed 60px, was given 32, and the row read as squashed — and its `h-auto` was silently
+  ignored, because tailwind-merge drops an earlier `h-*` for a later one but cannot drop a
+  `group-data-…:h-8` for a plain `h-auto`. Same trap as `sm:max-w-sm` on `DialogContent`. A
+  minimum keeps the compact default and lets content decide when it needs more.
 - **Indeterminate waits use `<Spinner>` / `<LoadingScreen>` from `@/components/ui/spinner`**, never
   a bare `Loader2` and `animate-spin`. There were four of those, in four sizes and three colours,
   and none of them followed the primary colour Settings lets a user pick. The shared one is a ring

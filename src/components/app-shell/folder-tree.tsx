@@ -122,7 +122,7 @@ export function FolderTree({
         margin pushes part of the scrollbar out of the visible box — which is
         how a bar can be present, painted, and still look absent.
       */}
-      <div className="-mr-1 flex min-h-0 flex-1 flex-col gap-[2px] overflow-x-hidden overflow-y-auto pr-1.5 scrollbar-thin">
+      <div className="-mr-1 flex min-h-0 flex-1 flex-col gap-[2px] overflow-x-hidden overflow-y-auto pr-1.5 pb-px scrollbar-thin">
         {/*
           Not a folder, and at the **top** of the section rather than under the
           tree. "Unsorted" is where every recording lands until it is filed, so

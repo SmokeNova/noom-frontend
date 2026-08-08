@@ -23,8 +23,23 @@ function Tabs({
   )
 }
 
+/**
+ * `min-h-8`, and unprefixed — it used to be `group-data-horizontal/tabs:h-8`,
+ * which is a trap with two halves.
+ *
+ * A *fixed* height means a taller trigger cannot fit: the video page asks for
+ * `h-9` pills inside a `py-3` list, which needs 60px and was given 32, so the
+ * pills overflowed their own container and the row read as squashed.
+ *
+ * And it could not be overridden. tailwind-merge drops an earlier `h-*` for a
+ * later one, but it cannot drop a `group-data-…:h-8` for a plain `h-auto` —
+ * different variant, different group — so the call site's `h-auto` was ignored
+ * and the fix looked like it had been applied. Exactly the trap `DialogContent`
+ * documents for `sm:max-w-sm`. A minimum keeps the compact default (an empty
+ * list is still 32px tall) while letting content decide when it needs more.
+ */
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list inline-flex w-fit min-h-8 items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {
