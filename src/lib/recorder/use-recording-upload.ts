@@ -174,6 +174,13 @@ export function useRecordingUpload(): UseRecordingUploadResult {
         height: finalized.height ?? undefined,
         recordingMode: surfaceToRecordingMode(state.resolvedSource),
         hasAudio: state.mic || state.gotSystemAudio,
+        /**
+         * Sent with the create rather than PATCHed afterwards, so a recording
+         * the user filed into "Client work" is never briefly in Unsorted — and
+         * so a failure to file is a failure to save, which the screen already
+         * knows how to report, rather than a silent no-op after a green tick.
+         */
+        folderId: state.draftFolderId,
         signal: controller.signal,
         onProgress: (p) => {
           setUploadPhase(p.phase);

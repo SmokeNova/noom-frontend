@@ -224,6 +224,12 @@ export interface CreateVideoInput {
   height?: number;
   recordingMode?: "screen" | "window" | "tab";
   hasAudio?: boolean;
+  /**
+   * Where to file it, chosen on the save screen. `null` or omitted is the
+   * library's top level. The API checks the folder is yours, exactly as
+   * `UpdateVideoInput.folderId` does.
+   */
+  folderId?: string | null;
 }
 
 export interface UploadInit {

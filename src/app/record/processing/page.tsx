@@ -3,14 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Download, RotateCcw, Upload } from "lucide-react";
+import { Check, Download, FolderInput, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
+import { useRecordingFolders } from "@/components/recorder/recording-folders";
 import { UploadProgress } from "@/components/recorder/upload-progress";
 import { formatClock } from "@/lib/format";
 import { useRecordingUpload } from "@/lib/recorder/use-recording-upload";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
+
+/** `<Select>` values are strings; "no folder" is `null` on the wire. */
+const UNSORTED = "root";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -31,6 +42,15 @@ export default function RecordProcessingPage() {
   const recordedMimeType = useRecorderStore((s) => s.recordedMimeType);
   const draftTitle = useRecorderStore((s) => s.draftTitle);
   const setDraftTitle = useRecorderStore((s) => s.setDraftTitle);
+  const draftFolderId = useRecorderStore((s) => s.draftFolderId);
+  const setDraftFolderId = useRecorderStore((s) => s.setDraftFolderId);
+
+  /** Flattened depth-first by `/record`'s layout, so this reads in tree order. */
+  const folders = useRecordingFolders();
+  const folderItems = [
+    { value: UNSORTED, label: "Unsorted" },
+    ...folders.map((folder) => ({ value: folder.id, label: folder.name })),
+  ];
 
   const [recordAgainOpen, setRecordAgainOpen] = useState(false);
   const {
@@ -82,6 +102,14 @@ export default function RecordProcessingPage() {
   if (!recordedBlob) return null;
 
   const busy = phase === "finalizing" || phase === "uploading" || phase === "transcribing";
+  /**
+   * Past the point where the title and the folder are still the user's to
+   * choose — the create request has gone, so changing either here would be a
+   * lie. Finalizing is deliberately not in this set: the remux takes a few
+   * seconds, and naming and filing the recording is exactly what there is to do
+   * meanwhile.
+   */
+  const settled = phase === "uploading" || phase === "transcribing" || phase === "uploaded";
   const sizeBytes = finalized?.data.size ?? recordedBlob.size;
   /**
    * The recorder's wall clock stands in until the container has been read.
@@ -122,16 +150,64 @@ export default function RecordProcessingPage() {
           )}
         </div>
 
-        <Input
-          value={draftTitle}
-          onChange={(e) => setDraftTitle(e.target.value)}
-          aria-label="Recording title"
-          className="h-10 rounded-full bg-background px-3.5 text-sm font-bold"
-          placeholder="Untitled recording"
-          // Editable while finalizing on purpose: the remux takes a few seconds
-          // and naming the recording is exactly what there is to do meanwhile.
-          disabled={phase === "uploading" || phase === "transcribing" || phase === "uploaded"}
-        />
+        <div className="flex flex-col gap-2.5 sm:flex-row">
+          <Input
+            value={draftTitle}
+            onChange={(e) => setDraftTitle(e.target.value)}
+            aria-label="Recording title"
+            className="h-10 flex-1 rounded-full bg-background px-3.5 text-sm font-bold"
+            placeholder="Untitled recording"
+            // Editable while finalizing on purpose: the remux takes a few seconds
+            // and naming the recording is exactly what there is to do meanwhile.
+            disabled={settled}
+          />
+
+          {/*
+            Filing, at the one moment the user is thinking about this recording.
+
+            Until now the only route into a folder was to save, open the video's
+            page, and use Move — three steps after the decision was already made,
+            which is why recordings pile up in Unsorted. The destination is sent
+            with `POST /videos`, so the recording is *created* in the folder
+            rather than moved into it a request later.
+
+            Hidden when the account has no folders: a picker whose only option is
+            "Unsorted" is a control that cannot be used. The folders page is
+            where they get made, and the sidebar links to it.
+          */}
+          {folders.length > 0 && (
+            <Select
+              items={folderItems}
+              value={draftFolderId ?? UNSORTED}
+              onValueChange={(next) =>
+                setDraftFolderId(String(next) === UNSORTED ? null : String(next))
+              }
+              disabled={settled}
+            >
+              <SelectTrigger
+                aria-label="Folder"
+                className="h-10 w-full rounded-full bg-background px-3.5 text-[13px] font-semibold data-[size=default]:h-10 sm:w-[196px] sm:flex-none"
+              >
+                <FolderInput className="size-4 flex-none text-muted-foreground" strokeWidth={2.25} />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={UNSORTED}>Unsorted</SelectItem>
+                {folders.map((folder) => (
+                  <SelectItem
+                    key={folder.id}
+                    value={folder.id}
+                    // Indented by depth, as the Move menu is, so a subfolder
+                    // reads as being inside its parent rather than beside it.
+                    style={{ paddingLeft: `${10 + (folder.depth - 1) * 14}px` }}
+                  >
+                    {folder.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center gap-4 font-mono text-[12.5px] text-muted-foreground">
           <span>{formatClock(Math.round(durationMs / 1000))}</span>

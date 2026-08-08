@@ -86,10 +86,12 @@ export function toFolder(folder: ApiFolder): Folder {
   };
 }
 
-/** Depth-first, so a `<Select>` of destinations reads in tree order. */
-export function flattenFolders(folders: Folder[]): Folder[] {
-  return folders.flatMap((folder) => [folder, ...flattenFolders(folder.children)]);
-}
+/**
+ * Re-exported rather than defined here: it is a pure tree walk, and Client
+ * Components need it too — see `lib/folders.ts`, which this file's
+ * `server-only` import would otherwise keep them out of.
+ */
+export { flattenFolders } from "@/lib/folders";
 
 /**
  * Maps the API's shape onto the view model the library components already speak.

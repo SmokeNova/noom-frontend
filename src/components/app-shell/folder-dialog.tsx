@@ -84,7 +84,7 @@ export function FolderDialog({
             >
               <span className="text-[14px] font-bold">Keep the recordings</span>
               <span className="text-[12.5px] font-medium opacity-80">
-                They move to Unfiled. Subfolders go with the folder.
+                They move to Unsorted. Subfolders go with the folder.
               </span>
             </Button>
             <Button

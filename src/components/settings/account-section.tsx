@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { meApi } from "@/lib/api/client";
 import { initialsOf } from "@/lib/auth/app-user";
 import { AVATAR, AvatarError, prepareAvatar } from "@/lib/media/prepare-avatar";
@@ -181,7 +182,7 @@ export function AccountSection({
           )}
           {busy && (
             <div className="absolute inset-0 flex items-center justify-center rounded-full bg-background/70">
-              <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+              <Spinner size="md" label="Saving your picture" />
             </div>
           )}
         </div>

@@ -22,6 +22,14 @@ function useBreadcrumb() {
   const pathname = usePathname();
 
   if (pathname === "/settings") return "Settings";
+  /*
+    The two named segments under `/library` come first. Without them the
+    catch-all below claimed the folders page and every folder route as
+    "Library / Video", which is the one thing a breadcrumb must not do — say
+    you are somewhere you are not.
+  */
+  if (pathname === "/library/folders") return "Library / Folders";
+  if (pathname.startsWith("/library/f/")) return "Library / Folder";
   if (pathname.startsWith("/library/")) return "Library / Video";
   return "Library";
 }

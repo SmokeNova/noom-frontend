@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Loader2, Trash2 } from "lucide-react";
+import { Check, Copy, Trash2 } from "lucide-react";
 import { Dialog, DialogBody, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { useIsClient } from "@/hooks/use-is-client";
@@ -293,7 +294,7 @@ export function ShareDialog({
                 className="flex-1 border-none bg-transparent text-[13.5px] font-medium outline-none placeholder:text-muted-foreground"
               />
               <Button size="sm" className="h-8" onClick={() => void invite()} disabled={inviting}>
-                {inviting ? <Loader2 className="size-3.5 animate-spin" /> : "Create link"}
+                {inviting ? <Spinner size="sm" label="Creating a link" /> : "Create link"}
               </Button>
             </div>
           </div>

@@ -131,6 +131,16 @@ function DialogContent({
  * `overscroll-contain` so reaching the end of a scrolled dialog does not start
  * scrolling the page behind it.
  *
+ * **`overflow-x-hidden` is not belt and braces — it is the other half of
+ * `overflow-y-auto`.** CSS computes `overflow-x: visible` to `auto` the moment
+ * the other axis is not `visible`, so asking for vertical scrolling alone
+ * silently opts a dialog into *horizontal* scrolling too. That is what put a
+ * scrollbar along the bottom of the New recording dialog after the Phase 8
+ * scroll fix: a few stray pixels of a focus ring or a `whitespace-nowrap`
+ * label is enough to trip it, and a dialog is a fixed-width column that should
+ * never scroll sideways in the first place. A body that genuinely needs it —
+ * a wide table, say — puts its own `overflow-x-auto` container inside.
+ *
  * Where the padding goes is the caller's choice and it is a visible one. Padding
  * on `DialogContent` puts the scrollbar inside the padding, floating in a gap;
  * padding here puts it against the popup's own edge with the content held off
@@ -141,7 +151,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain",
+        "flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto overscroll-contain scrollbar-thin",
         className
       )}
       {...props}

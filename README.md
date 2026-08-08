@@ -242,9 +242,25 @@ controls do — filtering, sorting, searching and paging all happen in Postgres 
 array in the browser. `filterVideos` is gone from `lib/library-filters.ts`; what is left is the
 list of sort options and the arithmetic the summary needs.
 
+**`/library/folders` is the management view, and the tree is the navigation one.** Two surfaces
+because they answer two questions. The rail answers *take me to that folder* and is the right shape
+for three of them; at twenty it is a postage stamp with a nested list in it, which is why the page
+exists. It is a **flat, searchable grid rather than a second tree** — deliberately, since the one
+thing a tree cannot do is show a subfolder without its parent expanded, which is exactly what
+searching for a name has to do. Each card names its parent instead of implying it with an indent.
+Both surfaces write through the same `FolderDialog`, so `folder_name_taken` becomes a sentence in
+one place. The sidebar's "Folders" heading is the link to it.
+
+**The rail scrolls in exactly one place: the folder list.** It used to be one `overflow-y-auto`
+over the nav *and* the tree, wearing `scrollbar-none` — so four folders were enough to put "All
+videos" behind an invisible scrollbar. The nav is four fixed rows and the tree is the only thing
+that grows, so the nav and the "Folders" header are `flex-none` and the list underneath them takes
+`min-h-0 flex-1` and scrolls inside it. The bar is `scrollbar-thin` and visible: a hidden scrollbar
+on a list that clips is indistinguishable from a list that ends.
+
 **A folder is a route; everything else is a query string.** `/library/f/:id` is a place you can
 link someone to, bookmark, or reach with the back button, and `/library?folderId=root` is the
-"Unfiled" view — a value rather than an absence, because absent already means *every* folder.
+"Unsorted" view — a value rather than an absence, because absent already means *every* folder.
 Search, sort and the "has transcript" pill live in `?q=`, `?sort=` and `?hasTranscript=`, which is
 the right shape for state that is a temporary lens over a place rather than a place of its own.
 A folder id that is not in the caller's tree is a `notFound()`, not an empty list.
@@ -253,6 +269,15 @@ A folder id that is not in the caller's tree is a `notFound()`, not an empty lis
 `PATCH /videos/:id { folderId }` a drag would, and does it from a control that works with a
 keyboard, on a touch screen, and inside a list that scrolls — which drag-and-drop over a virtual
 grid does not, without a keyboard alternative that is the menu anyway.
+
+**Filing happens at save time, not after it.** The destination picker beside the title on
+`/record/processing` sends `folderId` with `POST /videos`, so a recording is *created* in its
+folder rather than moved into it a request later — no second round trip, and no window in which a
+take the user filed into "Client work" is sitting in Unsorted. The tree comes from `/record`'s
+layout via `RecordingFoldersProvider`, alongside the transcript preference and for the same reason:
+that layout already reads the session, and the page below it is a Client Component outside the app
+shell. The picker is hidden for an account with no folders, since its only option would be
+"Unsorted".
 
 **Search is debounced by adjusting state during render, not in an effect.** 350 ms, and the draft
 value resets when the committed query changes underneath it. The `useEffect` version of this trips
@@ -350,7 +375,10 @@ presigned URL expires and an image can fail to load.
 | `/v/:slug`              | Public — a shared link has to work for someone with no account |
 | `/embed/:slug`          | Public, and framed by anyone. See below                     |
 | `/onboarding/*`         | Signed in, and only until it is finished                    |
-| `/library`, `/library/f/:folderId`, `/library/:videoId`, `/settings`, `/record*` | Signed in **and** onboarded |
+| `/library`, `/library/folders`, `/library/f/:folderId`, `/library/:videoId`, `/settings`, `/record*` | Signed in **and** onboarded |
+
+`/library/folders` is a static segment beside the dynamic `[videoId]`, which Next matches first —
+and there is nothing to disambiguate besides, since a video id is a uuid.
 
 **`/embed/:slug` is the only route that may be framed.** `lib/security/csp.ts` sends
 `frame-ancestors *` there and `'none'` everywhere else — the second half being the one that
@@ -533,6 +561,27 @@ Beyond `AGENTS.md`'s rule that every control comes from `src/components/ui/`:
   *at least as tall as my content*, so without it `overflow-y-auto` has nothing to scroll and the
   dialog simply clips. That shipped — the share sheet had the inner div and still cut off, which
   looks like a styling accident and is not.
+
+  `DialogBody` also carries **`overflow-x-hidden`**, and that is the other half of `overflow-y-auto`
+  rather than belt and braces: CSS computes `overflow-x: visible` to `auto` the moment the other
+  axis is not `visible`, so asking for vertical scrolling alone silently opts a dialog into
+  *horizontal* scrolling too. The New recording dialog grew a scrollbar along its bottom edge that
+  way, and what was overflowing was not content — it was the four 1px, `position: fixed`,
+  `margin: -1px` form-participation inputs Base UI renders inside each `Select` and `Switch`. Eleven
+  pixels of nothing, one full-width scrollbar. A body that genuinely needs sideways scrolling puts
+  its own `overflow-x-auto` container inside.
+- **Indeterminate waits use `<Spinner>` / `<LoadingScreen>` from `@/components/ui/spinner`**, never
+  a bare `Loader2` and `animate-spin`. There were four of those, in four sizes and three colours,
+  and none of them followed the primary colour Settings lets a user pick. The shared one is a ring
+  around a pulsing dot — the same dot as the record button and the recording banner — built from
+  `--primary` and the app's own `animate-noom-spin` keyframes, so everything on screen turns at one
+  rate. **Prefer a skeleton where there is geometry to mirror**: the `loading.tsx` files copy each
+  page's layout so nothing moves when the content lands, and a spinner in their place would reflow
+  the page on arrival, which reads as slower than the wait it replaced.
+- **A scrollable panel gets `scrollbar-thin`.** The utility sets `scrollbar-width`/`scrollbar-color`
+  *and* the `::-webkit-scrollbar` pseudo-elements, because the two engines understand different
+  halves of the problem, and both read `--scrollbar-thumb` — a token of its own rather than
+  `--border`, since a thumb the colour of the panel edges beside it is one nobody can see.
 - **Toasts come from `@/lib/toast`, never `toast.add` directly.** `toastError` never
   auto-dismisses (a failure that vanishes while somebody is looking elsewhere is one they never
   learn about) and `messageOf` is the only thing allowed to decide whether a thrown value's text is

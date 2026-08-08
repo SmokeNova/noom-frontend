@@ -65,6 +65,16 @@
   --input: #e6e6ee;
   --ring: var(--primary);
 
+  /*
+    The scrollbar is a token rather than `--border`, and the two are deliberately
+    different values. A track divider at `--border` is invisible as a *thumb* —
+    it is the same colour as the panel edges beside it — so a scrollable folder
+    list read as a clipped one. This is the border colour a notch darker, with a
+    hover state, so "there is more below" is legible without the bar shouting.
+  */
+  --scrollbar-thumb: #cfcfdd;
+  --scrollbar-thumb-hover: #b3b3c7;
+
   --radius: 1rem;
 }
 
@@ -94,6 +104,9 @@
   --border: #26262f;
   --input: #26262f;
   --ring: var(--primary);
+
+  --scrollbar-thumb: #3a3a48;
+  --scrollbar-thumb-hover: #4e4e60;
 }
 
 @layer base {
@@ -109,13 +122,41 @@
 }
 
 @layer utilities {
+  /*
+    A scrollbar that is *visible*, because on this app's panels an invisible one
+    is a lie: the sidebar's folder list clips at a fixed height and nothing but
+    the bar says so. Two declarations rather than one because the two engines
+    disagree — Firefox only understands `scrollbar-width`/`scrollbar-color`,
+    WebKit and Blink only the pseudo-elements — so both are spelled out and both
+    read the same theme tokens.
+
+    `border: 2px solid transparent` with `background-clip: padding-box` is what
+    insets the thumb inside the gutter: without it a 10px bar paints edge to
+    edge and reads as a scrollbar from 2004.
+  */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
   .scrollbar-thin::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: var(--border);
+    background: var(--scrollbar-thumb);
+    border: 2px solid transparent;
+    background-clip: padding-box;
     border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+    background-clip: padding-box;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
   }
   .scrollbar-none::-webkit-scrollbar {
     width: 0;

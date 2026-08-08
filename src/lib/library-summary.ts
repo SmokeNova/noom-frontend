@@ -29,7 +29,7 @@ export interface LibrarySummary {
   /** The user's folder tree, and the ceiling the "New folder" button respects. */
   folders: Folder[];
   maxFolders: number;
-  /** How many videos are filed nowhere — the sidebar's "Unfiled" row. */
+  /** How many videos are filed nowhere — the sidebar's "Unsorted" row. */
   unfiledCount: number;
 }
 
@@ -48,10 +48,9 @@ export function toLibrarySummary(
   };
 }
 
-/** Every folder in the tree, so a count can be compared against the quota. */
-export function countFolders(folders: Folder[]): number {
-  return folders.reduce((total, folder) => total + 1 + countFolders(folder.children), 0);
-}
+/** Lives in `lib/folders.ts` with the rest of the tree arithmetic; re-exported
+ * here because the sidebar has always imported it from this module. */
+export { countFolders } from "@/lib/folders";
 
 /**
  * Whether this user may start another recording, and why not if they may not.

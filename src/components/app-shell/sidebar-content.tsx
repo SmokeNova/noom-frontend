@@ -85,8 +85,17 @@ export function SidebarContent({
         </span>
       )}
 
-      <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overflow-x-hidden px-1 scrollbar-none">
-        <nav className="flex flex-col gap-[3px]">
+      {/*
+        This column does **not** scroll, and that is the fix rather than an
+        omission. It used to be one `overflow-y-auto` over the nav *and* the
+        folder tree with `scrollbar-none` on top, so four folders was enough to
+        put "All videos" out of reach behind a scrollbar nobody could see. The
+        nav is four fixed rows and the tree is the only thing that grows, so the
+        scroll belongs to the tree's list — see `FolderTree`, which takes the
+        space this leaves and scrolls inside it.
+      */}
+      <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-hidden px-1">
+        <nav className="flex flex-none flex-col gap-[3px]">
           {NAV_ITEMS.map((item) => {
             const active = pathname === "/library" && activeFilter === item.id;
             const Icon = item.icon;

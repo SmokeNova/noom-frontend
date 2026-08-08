@@ -66,13 +66,34 @@ export function FolderTree({
   const total = countFolders(folders);
   const atQuota = maxFolders > 0 && total >= maxFolders;
   const unsortedActive = pathname === "/library" && searchParams.get("folderId") === "root";
+  const allFoldersActive = pathname === "/library/folders";
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 px-1">
-        <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+    /*
+      `min-h-0 flex-1` so this section takes whatever the nav above it leaves and
+      no more. The header below is `flex-none` and the list is the only thing
+      that scrolls — the whole point of the layout, see `SidebarContent`.
+    */
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      <div className="flex flex-none items-center justify-between gap-2 px-1">
+        {/*
+          A link as well as a heading. Twenty folders do not fit in a rail on a
+          laptop, and scrolling a 200px window is a poor way to find one of them
+          — so the label doubles as the way into the page that shows them all.
+        */}
+        <Button
+          variant="ghost"
+          size="sm"
+          nativeButton={false}
+          render={<Link href="/library/folders" onClick={onNavigate} />}
+          title="All folders"
+          className={cn(
+            "-ml-1 h-6 rounded-full px-1.5 font-mono text-[10.5px] font-bold tracking-[0.14em] uppercase",
+            allFoldersActive ? "text-primary" : "text-muted-foreground",
+          )}
+        >
           Folders
-        </span>
+        </Button>
         <Button
           variant="ghost"
           size="sm"
@@ -86,7 +107,22 @@ export function FolderTree({
         </Button>
       </div>
 
-      <div className="flex flex-col gap-[2px]">
+      {/*
+        The scroll region, and the only one in the sidebar.
+
+        `scrollbar-thin` rather than the `scrollbar-none` this list used to
+        inherit: a hidden scrollbar on a list that clips is indistinguishable
+        from a list that ends, and "where did my folder go" is the bug that
+        produced.
+
+        `-mr-1` cancels exactly the `px-1` on the column above, putting the bar
+        on the rail's own edge, and `pr-1.5` holds the rows off it so a hovered
+        row's rounded highlight is never cut by the gutter. It has to be exactly
+        that 4px: the parent clips at `overflow-hidden`, so a wider negative
+        margin pushes part of the scrollbar out of the visible box — which is
+        how a bar can be present, painted, and still look absent.
+      */}
+      <div className="-mr-1 flex min-h-0 flex-1 flex-col gap-[2px] overflow-x-hidden overflow-y-auto pr-1.5 scrollbar-thin">
         {/*
           Not a folder, and at the **top** of the section rather than under the
           tree. "Unsorted" is where every recording lands until it is filed, so
