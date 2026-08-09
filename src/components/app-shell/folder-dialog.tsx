@@ -75,33 +75,45 @@ export function FolderDialog({
 
           <FormError>{error}</FormError>
 
-          <div className="flex flex-col gap-2.5">
-            <Button
-              size="lg"
-              className="h-auto flex-col items-start gap-1 rounded-2xl px-4 py-3.5 text-left whitespace-normal"
-              disabled={busy}
-              onClick={() => void submit("move-to-root")}
-            >
-              <span className="text-[14px] font-bold">Keep the recordings</span>
-              <span className="text-[12.5px] font-medium opacity-80">
-                They move to Unsorted. Subfolders go with the folder.
-              </span>
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-auto flex-col items-start gap-1 rounded-2xl border-destructive/40 px-4 py-3.5 text-left whitespace-normal text-destructive hover:bg-destructive/8"
-              disabled={busy}
-              onClick={() => void submit("delete-contents")}
-            >
-              <span className="text-[14px] font-bold">Delete the recordings too</span>
-              <span className="text-[12.5px] font-medium opacity-80">
-                Everything inside is deleted. Their storage goes back to your quota.
-              </span>
-            </Button>
-            <Button variant="ghost" size="lg" disabled={busy} onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
+          <div className="flex flex-col gap-4 pt-1">
+            <div className="flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start">
+              <div className="min-w-0">
+                <p className="text-[14px] font-bold">Keep the recordings</p>
+                <p className="mt-0.5 text-[12.5px] leading-[1.5] text-muted-foreground">
+                  Move them to Unsorted. Subfolders move with the folder.
+                </p>
+              </div>
+              <Button
+                size="sm"
+                className="shrink-0 rounded-lg"
+                disabled={busy}
+                onClick={() => void submit("move-to-root")}
+              >
+                Keep recordings
+              </Button>
+            </div>
+            <div className="flex items-center justify-between gap-4 border-t border-border/70 pt-4 max-sm:flex-col max-sm:items-start">
+              <div className="min-w-0">
+                <p className="text-[14px] font-bold text-destructive">Delete all recordings</p>
+                <p className="mt-0.5 text-[12.5px] leading-[1.5] text-muted-foreground">
+                  Permanently delete everything in this folder and return its storage to your quota.
+                </p>
+              </div>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="shrink-0 rounded-lg"
+                disabled={busy}
+                onClick={() => void submit("delete-contents")}
+              >
+                Delete all
+              </Button>
+            </div>
+            <div className="flex justify-end border-t border-border/70 pt-3">
+              <Button variant="ghost" size="sm" className="rounded-lg" disabled={busy} onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+            </div>
           </div>
           </DialogBody>
         </DialogContent>
