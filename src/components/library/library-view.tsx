@@ -39,7 +39,7 @@ export async function LibraryView({
   const view = params.view === "list" ? "list" : "grid";
   const hasTranscript = params.hasTranscript === "true" ? true : undefined;
   /**
-   * `?folderId=root` is the "Unfiled" view, and it is a *query* rather than a
+   * `?folderId=root` is the "Unsorted" view, and it is a *query* rather than a
    * route because it names an absence rather than a place. The route parameter
    * wins when both are present — a URL cannot be inside a folder and outside
    * every folder at once.
@@ -59,7 +59,7 @@ export async function LibraryView({
   const title = folder
     ? folder.name
     : folderScope === "root"
-      ? "Unfiled"
+      ? "Unsorted"
       : filter === "all"
         ? "All videos"
         : (FILTER_OPTIONS.find((f) => f.id === filter)?.label ?? "All videos");

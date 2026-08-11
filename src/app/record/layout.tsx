@@ -1,5 +1,7 @@
 import { requireOnboardedUser } from "@/lib/auth/dal";
 import { TranscriptPreferenceProvider } from "@/components/recorder/transcript-preference";
+import { RecordingFoldersProvider } from "@/components/recorder/recording-folders";
+import { flattenFolders, getMyFolders } from "@/lib/api/videos";
 
 /**
  * The wrapper for `/record/processing`, the one screen the recorder still owns.
@@ -19,7 +21,17 @@ import { TranscriptPreferenceProvider } from "@/components/recorder/transcript-p
 export const dynamic = "force-dynamic";
 
 export default async function RecordLayout({ children }: { children: React.ReactNode }) {
-  const me = await requireOnboardedUser();
+  /**
+   * The folder tree comes along with the session read, so the save screen can
+   * offer a destination before the upload starts rather than making the user
+   * save first and move afterwards. Tolerant, like every other read of it: a
+   * picker that could not load is a missing convenience, and refusing to show
+   * the screen that saves a five-minute recording over it would be absurd.
+   */
+  const [me, tree] = await Promise.all([
+    requireOnboardedUser(),
+    getMyFolders().catch(() => ({ folders: [], maxFolders: 0 })),
+  ]);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -36,7 +48,9 @@ export default async function RecordLayout({ children }: { children: React.React
           me.usage.transcriptCount < me.usage.maxTranscripts
         }
       >
-        {children}
+        <RecordingFoldersProvider folders={flattenFolders(tree.folders)}>
+          {children}
+        </RecordingFoldersProvider>
       </TranscriptPreferenceProvider>
     </div>
   );

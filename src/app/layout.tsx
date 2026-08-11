@@ -79,6 +79,25 @@ export default async function RootLayout({
           of any kind beside it. The pages that merely hydrate — `/`, `/login`,
           `/library` — never log it.
 
+          Narrowed further, by measurement, because it keeps being reported:
+
+          - **`/v/<unknown-slug>` is the only route in the app that logs it.**
+            `/nope` is a 404 too and stays silent, because no route matched and
+            Next renders `app/not-found.tsx` as the page — nothing is thrown.
+            `/library/f/<unknown-id>` throws `notFound()` and also stays silent,
+            because its segment streams behind a `loading.tsx` and the answer is
+            already a 200. The warning needs the combination this one route has:
+            a thrown `notFound()` on a page that has *not* streamed, which is
+            what earns a real 404 status and, with it, a client-rendered body.
+          - **Deleting this script does not silence it.** Verified by removing
+            it and re-running: the warning still fires, from `next-themes`,
+            which renders its own `<script>` into the same tree. Both would have
+            to go, and next-themes offers no way to opt out of its.
+
+          So the choice is the warning or the 404 status, and the 404 is worth
+          more than a message React strips from production builds. Do not spend
+          another afternoon on it.
+
           Nothing is lost when it does fire. The script's whole job is to set
           the theme before the first paint, which it did during SSR; by the time
           React is mounting anything client-side, `next-themes` and

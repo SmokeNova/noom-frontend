@@ -224,6 +224,12 @@ export interface CreateVideoInput {
   height?: number;
   recordingMode?: "screen" | "window" | "tab";
   hasAudio?: boolean;
+  /**
+   * Where to file it, chosen on the save screen. `null` or omitted is the
+   * library's top level. The API checks the folder is yours, exactly as
+   * `UpdateVideoInput.folderId` does.
+   */
+  folderId?: string | null;
 }
 
 export interface UploadInit {
@@ -254,11 +260,29 @@ export interface CompletedPart {
  * `storage_paused` mean genuinely different things to a user (§16), and
  * `quota_videos_exceeded` has a different remedy from either.
  */
+/**
+ * Field-level detail on a rejected body, when the API sends it.
+ *
+ * `path` is dotted and empty-string means the body itself — an unrecognised key
+ * belongs to no field. See `AllExceptionsFilter` in the API.
+ */
+export interface ApiErrorDetail {
+  path: string;
+  code: string;
+  message: string;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
+    /**
+     * Present only on `zod_validation`. The `message` already summarises the
+     * first three; this is the whole list, for a form that wants to put each
+     * one against its own field.
+     */
+    readonly details: ApiErrorDetail[] = [],
   ) {
     super(message);
     this.name = "ApiError";
@@ -287,11 +311,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const error = (body ?? {}) as { error?: string; message?: string };
+    const error = (body ?? {}) as {
+      error?: string;
+      message?: string;
+      details?: ApiErrorDetail[];
+    };
     throw new ApiError(
       response.status,
       error.error ?? "unknown_error",
       error.message ?? `Request to ${path} failed with ${response.status}`,
+      Array.isArray(error.details) ? error.details : [],
     );
   }
 

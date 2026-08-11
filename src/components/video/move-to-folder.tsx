@@ -75,7 +75,7 @@ export function MoveToFolder({
         render={
           <Button variant="outline" disabled={busy} title="Move to folder">
             <FolderInput className="size-4" strokeWidth={2.25} />
-            <span className="max-w-[140px] truncate">{current ? current.name : "Unfiled"}</span>
+            <span className="max-w-[140px] truncate">{current ? current.name : "Unsorted"}</span>
             {/*
               The caret is the only thing distinguishing this from the Delete
               and Share buttons beside it — without it the control reads as
@@ -93,7 +93,7 @@ export function MoveToFolder({
           onClick={() => void move(null)}
           className={cn(!currentFolderId && "bg-primary-soft text-primary")}
         >
-          Unfiled
+          Unsorted
         </DropdownMenuItem>
         {folders.length > 0 && <DropdownMenuSeparator />}
         {folders.map((folder) => (

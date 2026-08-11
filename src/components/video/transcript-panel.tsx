@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Sparkles, Trash2 } from "lucide-react";
+import { Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadingScreen } from "@/components/ui/spinner";
 import { QuotaMeter } from "@/components/ui/quota-meter";
 import { plural } from "@/lib/format";
 import { TranscriptList } from "./transcript-list";
@@ -97,17 +98,15 @@ export function TranscriptPanel({
 
   if (busy || status === "generating") {
     return (
-      <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
-        <Loader2 className="size-5 animate-spin text-primary" strokeWidth={2.5} />
-        <span className="text-[13.5px] font-bold">
-          {stage ? STAGE_LABEL[stage] : "Writing the transcript…"}
-        </span>
-        <span className="max-w-[34ch] text-wrap-pretty text-[12.5px] text-muted-foreground">
-          {stage === "downloading"
+      <LoadingScreen
+        className="min-h-0 px-4 py-10"
+        label={stage ? STAGE_LABEL[stage] : "Writing the transcript…"}
+        hint={
+          stage === "downloading"
             ? "Your browser needs the recording to pull the audio out of it."
-            : "This usually takes a few seconds. You can leave this page — it keeps going."}
-        </span>
-      </div>
+            : "This usually takes a few seconds. You can leave this page — it keeps going."
+        }
+      />
     );
   }
 

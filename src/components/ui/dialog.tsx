@@ -131,6 +131,29 @@ function DialogContent({
  * `overscroll-contain` so reaching the end of a scrolled dialog does not start
  * scrolling the page behind it.
  *
+ * **`overflow-x-hidden` is not belt and braces — it is the other half of
+ * `overflow-y-auto`.** CSS computes `overflow-x: visible` to `auto` the moment
+ * the other axis is not `visible`, so asking for vertical scrolling alone
+ * silently opts a dialog into *horizontal* scrolling too. That is what put a
+ * scrollbar along the bottom of the New recording dialog after the Phase 8
+ * scroll fix. What overflowed was measured rather than guessed, and it was not
+ * content: 11px of it, from the four 1px `position: fixed`, `margin: -1px`
+ * form-participation inputs Base UI renders inside each `Select` and `Switch`.
+ * A dialog is a fixed-width column and should never scroll sideways; one that
+ * genuinely needs to puts its own `overflow-x-auto` container inside.
+ *
+ * **`pb-px` is the vertical half of the same problem, and it is not a nudge.**
+ * Every `Button` in this app presses in with `active:translate-y-px`, and a
+ * transform on the last element in a scroll container extends that container's
+ * *scrollable overflow* by exactly the distance it moved. So holding the mouse
+ * on a dialog's Save button made `scrollHeight` one pixel taller than
+ * `clientHeight`, `overflow-y-auto` did what it was told, and a full-height
+ * scrollbar appeared — on a dialog with nothing to scroll — for as long as the
+ * press plus the button's `transition-all` lasted. Reproduced at exactly 1px in
+ * every dialog at every viewport height. One pixel of bottom padding gives the
+ * press somewhere to go inside the padding box, and the scrollbar stops
+ * appearing for a reason that was never about content.
+ *
  * Where the padding goes is the caller's choice and it is a visible one. Padding
  * on `DialogContent` puts the scrollbar inside the padding, floating in a gap;
  * padding here puts it against the popup's own edge with the content held off
@@ -141,7 +164,7 @@ function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-body"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain",
+        "flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto overscroll-contain pb-px scrollbar-thin",
         className
       )}
       {...props}
