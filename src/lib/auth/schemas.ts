@@ -44,11 +44,7 @@ export const signUpSchema = z.object({
 });
 
 export const onboardingSchema = z.object({
-  displayName: z.string().trim().min(1, "Enter your name").max(80),
-  role: z.string().trim().min(1).max(40).optional(),
-  /** `restricted` is not offered: a new video has no access list to restrict to. */
   defaultVisibility: z.enum(["private", "link"]),
-  /** The last step's question — whether new recordings get a transcript (§12). */
   transcriptsEnabled: z.boolean(),
 });
 

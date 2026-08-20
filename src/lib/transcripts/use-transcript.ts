@@ -11,9 +11,8 @@ import { extractAudio, ExtractAudioError } from "@/lib/media/extract-audio";
 /**
  * How often a `generating` transcript is re-read.
  *
- * Five seconds, against comments' fifteen, and the difference is what the user
- * is doing: a comment thread is ambient, but somebody who just pressed
- * "Generate transcript" is watching the spinner. A generation takes ~10 s, so
+ * Five seconds is responsive while somebody who just pressed “Generate
+ * transcript” is watching the spinner. A generation takes ~10 s, so
  * this is two or three polls per run rather than a background drip.
  *
  * Polling **stops by itself** the moment the status settles — see

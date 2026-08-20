@@ -31,6 +31,7 @@ export default async function SettingsPage() {
       }}
       aiEnabled={me.aiEnabled}
       transcriptsEnabled={me.profile.transcriptsEnabled}
+      defaultVisibility={me.profile.defaultVisibility}
       transcriptQuota={{ used: me.usage.transcriptCount, total: me.usage.maxTranscripts }}
     />
   );

@@ -4,7 +4,6 @@ import type { VideoPrivacy } from "@/lib/types";
 
 const STYLES: Record<VideoPrivacy, string> = {
   link: "bg-primary-soft text-primary",
-  emails: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400",
   private: "bg-muted text-muted-foreground",
 };
 

@@ -41,7 +41,7 @@ export function isAuthPath(pathname: string): boolean {
 
 export const SIGNED_IN_HOME = "/library";
 export const SIGN_IN_PATH = "/login";
-export const ONBOARDING_START = "/onboarding/profile";
+export const ONBOARDING_START = "/onboarding/workspace";
 
 /** The query parameter carrying where the user was headed before sign-in. */
 export const NEXT_PARAM = "next";

@@ -68,7 +68,7 @@ export function DeleteDialog({
         <div className="flex flex-col gap-1.5 rounded-[18px] bg-muted p-4">
           <span className="truncate text-[13.5px] font-bold">{videoTitle}</span>
           <span className="text-[12.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-            The recording, transcript, comments and share link will be gone forever — nobody will
+            The recording, transcript, analytics and share link will be gone forever — nobody will
             be able to open it again. Its storage goes straight back to your quota.
           </span>
         </div>

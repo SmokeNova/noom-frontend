@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["/onboarding/profile", "/onboarding/workspace", "/onboarding/transcripts"];
+const STEPS = ["/onboarding/workspace", "/onboarding/transcripts"];
 
 export function OnboardingProgress() {
   const pathname = usePathname();
@@ -15,12 +15,12 @@ export function OnboardingProgress() {
         Step {currentIndex + 1} of {STEPS.length}
       </span>
       <div className="flex gap-1.5">
-        {STEPS.map((step, i) => (
+        {STEPS.map((step, index) => (
           <div
             key={step}
             className={cn(
               "h-[5px] flex-1 rounded-full transition-colors",
-              i <= currentIndex ? "bg-primary" : "bg-border"
+              index <= currentIndex ? "bg-primary" : "bg-border",
             )}
           />
         ))}

@@ -8,21 +8,6 @@ import { QuotaMeter } from "@/components/ui/quota-meter";
 import { meApi } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
-/**
- * The AI section of Settings, and what replaced "Connect your Puter account".
- *
- * The plan's §12 ran the model in the browser on the *user's* Puter credits, so
- * this panel used to be a connection: an account to link, a status badge, and a
- * caveat that AI features stayed off until you linked it. Generation moved to
- * the API with the project's own key, which deleted the question entirely —
- * there is nothing to connect, and no credentials of the user's involved. What
- * is left is a preference: should new recordings get a transcript on their own?
- *
- * **The whole section is absent when `aiEnabled` is false.** A deployment with
- * no provider key is a supported configuration, and a switch for something that
- * cannot happen is worse than no switch — it promises a feature and then does
- * nothing.
- */
 export function AiTranscriptsSection({
   aiEnabled,
   initialEnabled,
@@ -30,7 +15,6 @@ export function AiTranscriptsSection({
 }: {
   aiEnabled: boolean;
   initialEnabled: boolean;
-  /** Generations spent and the cap. */
   quota: { used: number; total: number };
 }) {
   const router = useRouter();
@@ -38,19 +22,13 @@ export function AiTranscriptsSection({
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  if (!aiEnabled) return null;
-
   async function toggle(next: boolean) {
-    // Optimistic, and rolled back on failure. A switch that waits for a round
-    // trip before it moves reads as a switch that did not register the click.
     setEnabled(next);
     setSaving(true);
     setError(null);
 
     try {
       await meApi.updatePreferences({ transcriptsEnabled: next });
-      // The preference is read server-side by the record flow, so the layout's
-      // copy of `/me` has to be re-fetched rather than left one save behind.
       router.refresh();
     } catch {
       setEnabled(!next);
@@ -61,13 +39,20 @@ export function AiTranscriptsSection({
   }
 
   return (
-    <div className="flex flex-col gap-4.5 rounded-3xl border border-border p-5.5">
+    <section className="flex flex-col gap-4.5 rounded-3xl border border-border p-5.5">
       <div className="flex flex-col gap-1">
-        <span className="text-[17px] font-extrabold tracking-tight">AI transcripts</span>
-        <span className="text-[13.5px] text-muted-foreground">
+        <h2 className="text-[17px] font-extrabold tracking-tight">AI transcripts</h2>
+        <p className="text-[13.5px] text-muted-foreground">
           Searchable transcripts, chapters and a suggested title.
-        </span>
+        </p>
       </div>
+
+      {!aiEnabled && (
+        <p className="rounded-2xl bg-muted px-4 py-3 text-[12.5px] text-muted-foreground">
+          AI generation is not configured on this deployment yet. Your default is still saved for
+          when it becomes available.
+        </p>
+      )}
 
       <div
         className={cn(
@@ -94,13 +79,8 @@ export function AiTranscriptsSection({
         />
       </div>
 
-      {error && <span className="text-[12.5px] font-semibold text-destructive">{error}</span>}
+      {error && <p className="text-[12.5px] font-semibold text-destructive">{error}</p>}
 
-      {/*
-        Shown whether or not the switch is on, because the allowance is spent by
-        generating one *by hand* too — someone who turned the preference off has
-        not opted out of the count.
-      */}
       <QuotaMeter
         label="Transcripts used"
         used={quota.used}
@@ -109,10 +89,10 @@ export function AiTranscriptsSection({
         tone="plain"
       />
 
-      <span className="text-[12.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-        Transcription runs from the audio your browser extracts — the recording itself never passes
-        through the API. Recording, sharing and comments never touch AI at all.
-      </span>
-    </div>
+      <p className="text-[12.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
+        Transcription uses only the audio your browser extracts. The recording itself never passes
+        through the API, and sharing never invokes AI.
+      </p>
+    </section>
   );
 }

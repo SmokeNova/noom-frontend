@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  * The owner's video page while its row is being read.
  *
  * The player's 16:9 box is the whole point of the skeleton: it reserves the
- * tallest element on the page, so the title, the tabs and the comment thread do
+ * tallest element on the page, so the title and tabs do
  * not jump down the screen the moment the video arrives.
  */
 export default function VideoLoading() {

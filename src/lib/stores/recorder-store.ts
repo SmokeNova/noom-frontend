@@ -15,16 +15,6 @@ interface RecorderState {
   sysAudio: boolean;
   quality: RecordingQuality;
   draftTitle: string;
-  /**
-   * Where the finished take will be filed, picked on the save screen. `null` is
-   * the library's top level ("Unsorted").
-   *
-   * It lives beside `draftTitle` rather than in the save screen's own state
-   * because it is the same kind of thing — a decision about the recording that
-   * `cleanupAndReset` must clear along with the take it belonged to, or the next
-   * recording quietly inherits the last one's folder.
-   */
-  draftFolderId: string | null;
 
   // live-session state (in-memory only, carried from the dialog across /record -> /record/processing)
   micPermission: MediaPermissionState;
@@ -59,7 +49,6 @@ interface RecorderState {
   setSysAudio: (sysAudio: boolean) => void;
   setQuality: (quality: RecordingQuality) => void;
   setDraftTitle: (title: string) => void;
-  setDraftFolderId: (folderId: string | null) => void;
 
   setMicPermission: (state: MediaPermissionState) => void;
   setMicDevices: (devices: MediaDeviceInfo[]) => void;
@@ -97,7 +86,6 @@ const setupDefaults = {
   sysAudio: false,
   quality: "1080p" as RecordingQuality,
   draftTitle: "Untitled recording",
-  draftFolderId: null as string | null,
 };
 
 const liveSessionDefaults = {
@@ -135,7 +123,6 @@ export const useRecorderStore = create<RecorderState>()((set, get) => ({
   setSysAudio: (sysAudio) => set({ sysAudio }),
   setQuality: (quality) => set({ quality }),
   setDraftTitle: (draftTitle) => set({ draftTitle }),
-  setDraftFolderId: (draftFolderId) => set({ draftFolderId }),
 
   setMicPermission: (micPermission) => set({ micPermission }),
   setMicDevices: (micDevices) => set({ micDevices }),

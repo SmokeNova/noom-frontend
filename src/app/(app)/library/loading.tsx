@@ -6,8 +6,7 @@ import { LibrarySkeleton } from "@/components/library/library-skeleton";
  * that wait is a frozen previous page and no signal that anything is happening;
  * with it, Next streams the shell immediately and fills the grid in.
  *
- * It covers `/library/f/:folderId` too — a `loading.tsx` applies to the segment
- * and everything under it.
+ * The stable shell and this skeleton paint while the server reads the library.
  */
 export default function LibraryLoading() {
   return <LibrarySkeleton />;

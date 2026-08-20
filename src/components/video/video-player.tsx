@@ -33,7 +33,6 @@ export function VideoPlayer({
   code,
   durationSeconds,
   chapters,
-  commentMarkers = [],
   t,
   setT,
   playing,
@@ -46,8 +45,6 @@ export function VideoPlayer({
   code: string;
   durationSeconds: number;
   chapters: Chapter[];
-  /** Seconds at which a timestamped comment sits, drawn on the scrubber (§10.1). */
-  commentMarkers?: { id: string; t: number }[];
   t: number;
   setT: (t: number) => void;
   playing: boolean;
@@ -124,8 +121,7 @@ export function VideoPlayer({
 
   /**
    * Keyboard shortcuts, scoped to the player's own shell rather than the window.
-   * A page-wide listener would swallow the space bar while somebody is typing a
-   * comment, which is a worse bug than not having the shortcut.
+   * A page-wide listener would swallow the space bar in other controls.
    */
   function onKeyDown(event: React.KeyboardEvent) {
     if (!src) return;
@@ -259,23 +255,6 @@ export function VideoPlayer({
               title={c.title}
               className="absolute top-[-3px] h-3 w-[3px] rounded-full bg-white/75"
               style={{ left: `${duration > 0 ? (c.t / duration) * 100 : 0}%` }}
-            />
-          ))}
-          {/*
-            Comment markers sit *below* the bar and chapter markers above it, so
-            two things that mean different things never stack into one ambiguous
-            tick. `pointer-events-none` because the whole bar is the scrub
-            target, and a dot that swallowed the click would make the one moment
-            somebody most wants to jump to the one they cannot.
-          */}
-          {commentMarkers.map((marker) => (
-            <div
-              key={marker.id}
-              className="pointer-events-none absolute -bottom-[5px] size-[7px] rounded-full bg-amber-400 ring-2 ring-[#0c0c10]"
-              style={{
-                left: `${duration > 0 ? Math.min(100, (marker.t / duration) * 100) : 0}%`,
-                transform: "translateX(-50%)",
-              }}
             />
           ))}
         </div>

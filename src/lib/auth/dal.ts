@@ -26,8 +26,7 @@ export interface Me {
   profile: {
     displayName: string | null;
     avatarUrl: string | null;
-    role: string | null;
-    defaultVisibility: "private" | "link" | "restricted";
+    defaultVisibility: "private" | "link";
     /** Whether a new recording gets a transcript without being asked (§12). */
     transcriptsEnabled: boolean;
   };
@@ -109,7 +108,7 @@ export async function requireUser(): Promise<Me> {
 
 /**
  * For the app proper. Onboarding is the only protected area a user who has not
- * finished it may see, so this is where "you still owe us three answers" turns
+ * finished it may see, so this is where "you still owe us two answers" turns
  * into a redirect — and, more to the point, where having finished stops sending
  * them back. That state lives in Postgres, not in a client store, which is what
  * makes it survive a new browser.

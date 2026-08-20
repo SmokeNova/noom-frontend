@@ -180,7 +180,6 @@ export function useRecordingUpload(): UseRecordingUploadResult {
          * so a failure to file is a failure to save, which the screen already
          * knows how to report, rather than a silent no-op after a green tick.
          */
-        folderId: state.draftFolderId,
         signal: controller.signal,
         onProgress: (p) => {
           setUploadPhase(p.phase);
