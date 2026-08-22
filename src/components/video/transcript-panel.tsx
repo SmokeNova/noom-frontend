@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Trash2 } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingScreen } from "@/components/ui/spinner";
 import { QuotaMeter } from "@/components/ui/quota-meter";
 import { plural } from "@/lib/format";
 import { TranscriptList } from "./transcript-list";
 import {
-  useDeleteTranscript,
   useGenerateTranscript,
   useTranscript,
 } from "@/lib/transcripts/use-transcript";
@@ -58,14 +57,13 @@ export function TranscriptPanel({
 }) {
   const [stage, setStage] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState<"regenerate" | "delete" | null>(null);
+  const [confirmRegeneration, setConfirmRegeneration] = useState(false);
 
   const { data, isPending } = useTranscript(video.id, video.status === "ready");
   const generate = useGenerateTranscript(video.id);
-  const remove = useDeleteTranscript(video.id);
 
   const status = data?.status ?? video.transcriptStatus ?? "none";
-  const busy = generate.isPending || remove.isPending;
+  const busy = generate.isPending;
   const remaining = Math.max(0, quota.total - quota.used);
 
   function run() {
@@ -83,17 +81,19 @@ export function TranscriptPanel({
   }
 
   if (!aiEnabled) {
-    return (
-      <Empty text="Transcripts aren't switched on for this deployment." />
-    );
+    return <Empty text="Transcripts aren't switched on for this deployment." />;
   }
 
   if (video.status !== "ready") {
-    return <Empty text="A transcript can be made once the recording has finished uploading." />;
+    return (
+      <Empty text="A transcript can be made once the recording has finished uploading." />
+    );
   }
 
   if (video.hasAudio === false) {
-    return <Empty text="This recording has no audio, so there's nothing to transcribe." />;
+    return (
+      <Empty text="This recording has no audio, so there's nothing to transcribe." />
+    );
   }
 
   if (busy || status === "generating") {
@@ -119,12 +119,7 @@ export function TranscriptPanel({
           <span className="font-mono text-[10.5px] text-muted-foreground">
             {plural(lines.length, "line")}
           </span>
-          <div className="flex items-center gap-1">
-            {/*
-              Both of these spend or destroy something the user cannot get
-              back, so both confirm. Regenerating costs another of the ten;
-              deleting does not return the one already spent.
-            */}
+          <div className="flex items-center">
             <Button
               variant="ghost"
               size="sm"
@@ -134,49 +129,37 @@ export function TranscriptPanel({
                   ? "You've used all your transcripts."
                   : `Regenerating uses another of your ${quota.total}.`
               }
-              className="h-7 gap-1.5 rounded-full px-2.5 text-[12px] font-bold text-muted-foreground"
-              onClick={() => setConfirm("regenerate")}
+              className="h-7 gap-1.5 rounded-full px-2.5 text-[12px] font-bold text-muted-foreground hover:bg-primary-soft hover:text-primary active:bg-primary-soft active:text-primary dark:text-muted-foreground dark:hover:bg-primary-soft dark:hover:text-primary"
+              onClick={() => setConfirmRegeneration(true)}
             >
               <Sparkles className="size-3.5" strokeWidth={2.25} />
               Regenerate
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label="Delete transcript"
-              className="size-7 rounded-full p-0 text-muted-foreground hover:text-destructive"
-              onClick={() => setConfirm("delete")}
-            >
-              <Trash2 className="size-3.5" strokeWidth={2.25} />
-            </Button>
           </div>
         </div>
 
-        {confirm && (
+        {confirmRegeneration && (
           <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-muted/40 p-3">
             <span className="text-wrap-pretty text-[12.5px] font-semibold">
-              {confirm === "regenerate"
-                ? `Regenerate this transcript? It uses one of your ${quota.total} — you have ${plural(remaining, "left", "left")}.`
-                : "Delete this transcript? The one it used doesn't come back."}
+              Regenerate this transcript? It uses one of your {quota.total} —
+              you have {plural(remaining, "left", "left")}.
             </span>
             <div className="flex gap-1.5">
               <Button
                 size="sm"
-                variant={confirm === "delete" ? "destructive" : "default"}
                 className="h-7 rounded-full px-3 text-[12px]"
                 onClick={() => {
-                  if (confirm === "regenerate") run();
-                  else remove.mutate();
-                  setConfirm(null);
+                  run();
+                  setConfirmRegeneration(false);
                 }}
               >
-                {confirm === "regenerate" ? "Regenerate" : "Delete"}
+                Regenerate
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
                 className="h-7 rounded-full px-3 text-[12px]"
-                onClick={() => setConfirm(null)}
+                onClick={() => setConfirmRegeneration(false)}
               >
                 Cancel
               </Button>
@@ -188,8 +171,11 @@ export function TranscriptPanel({
   }
 
   const failed = status === "failed";
-  const errorCode = localError ? null : (data?.error ?? video.transcriptError ?? null);
-  const message = localError ?? (failed ? transcriptErrorMessage(errorCode) : null);
+  const errorCode = localError
+    ? null
+    : (data?.error ?? video.transcriptError ?? null);
+  const message =
+    localError ?? (failed ? transcriptErrorMessage(errorCode) : null);
   const canRetry = !localError && failed ? isRetryable(errorCode) : true;
 
   /**
@@ -206,8 +192,9 @@ export function TranscriptPanel({
         <div className="flex flex-col gap-1">
           <span className="text-[14px] font-bold">No transcripts left</span>
           <span className="max-w-[36ch] text-wrap-pretty text-[12.5px] text-muted-foreground">
-            You&apos;ve used all {quota.total} on this account. Deleting a recording doesn&apos;t
-            give one back — the transcript was already generated.
+            You&apos;ve used all {quota.total} on this account. Deleting a
+            recording doesn&apos;t give one back — the transcript was already
+            generated.
           </span>
         </div>
         <QuotaMeter
@@ -242,8 +229,8 @@ export function TranscriptPanel({
       )}
       {canRetry && (
         <span className="max-w-[36ch] text-wrap-pretty text-[11.5px] text-muted-foreground">
-          Your browser downloads the recording to pull the audio out. Turn transcripts on in
-          Settings and new recordings do this on their own.
+          Your browser downloads the recording to pull the audio out. Turn
+          transcripts on in Settings and new recordings do this on their own.
         </span>
       )}
       {/*
@@ -255,7 +242,7 @@ export function TranscriptPanel({
         label="Transcripts"
         used={quota.used}
         total={quota.total}
-        hint="Not refunded when you delete one."
+        hint="Not refunded when a recording is deleted."
         tone="plain"
         className="w-full max-w-[240px]"
       />

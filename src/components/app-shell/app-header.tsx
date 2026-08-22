@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Library, LogOut, Settings } from "lucide-react";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
-import { NewRecordingButton } from "@/components/app-shell/new-recording-button";
 import { ThemeToggle } from "@/components/app-shell/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -77,9 +76,6 @@ export function AppHeader({
 
       <div className="min-w-1 flex-1" />
 
-      <NewRecordingButton size="sm" className="px-3 sm:px-3.5">
-        <span className="hidden sm:inline">New recording</span>
-      </NewRecordingButton>
       <ThemeToggle />
 
       <DropdownMenu>

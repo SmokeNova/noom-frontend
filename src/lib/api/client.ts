@@ -69,7 +69,6 @@ export interface ApiWatchVideo {
   hasTranscript: boolean;
   summary: string | null;
   allowDownload: boolean;
-  role: "owner" | "viewer";
 }
 
 export interface ApiAnalytics {
@@ -165,7 +164,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (response.status === 204) return undefined as T;
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = (body ?? {}) as { error?: string; message?: string; details?: ApiErrorDetail[] };
+    const error = (body ?? {}) as {
+      error?: string;
+      message?: string;
+      details?: ApiErrorDetail[];
+    };
     throw new ApiError(
       response.status,
       error.error ?? "unknown_error",
@@ -178,7 +181,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const videosApi = {
   create(input: CreateVideoInput) {
-    return request<ApiVideo>("/videos", { method: "POST", body: JSON.stringify(input) });
+    return request<ApiVideo>("/videos", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
   },
   update(videoId: string, input: UpdateVideoInput) {
     return request<ApiVideo>(`/videos/${videoId}`, {
@@ -201,9 +207,6 @@ export const transcriptsApi = {
       body: audio,
       headers: { "content-type": audio.type || "audio/ogg" },
     });
-  },
-  remove(videoId: string) {
-    return request<void>(`/videos/${videoId}/transcript`, { method: "DELETE" });
   },
   applyTitle(videoId: string, acceptTitle: boolean) {
     return request<{ title: string }>(`/videos/${videoId}/ai-metadata`, {
@@ -240,16 +243,27 @@ export const meApi = {
     });
   },
   updateProfile(input: { displayName: string }) {
-    return request<ApiMe>("/me/profile", { method: "PATCH", body: JSON.stringify(input) });
+    return request<ApiMe>("/me/profile", {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
   },
   avatarUploadUrl(input: { contentType: string; sizeBytes: number }) {
-    return request<{ key: string; url: string; expiresInSec: number; maxBytes: number }>(
-      "/me/avatar/upload-url",
-      { method: "POST", body: JSON.stringify(input) },
-    );
+    return request<{
+      key: string;
+      url: string;
+      expiresInSec: number;
+      maxBytes: number;
+    }>("/me/avatar/upload-url", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
   },
   commitAvatar(key: string) {
-    return request<ApiMe>("/me/avatar", { method: "PUT", body: JSON.stringify({ key }) });
+    return request<ApiMe>("/me/avatar", {
+      method: "PUT",
+      body: JSON.stringify({ key }),
+    });
   },
   removeAvatar() {
     return request<ApiMe>("/me/avatar", { method: "DELETE" });
@@ -258,13 +272,17 @@ export const meApi = {
 
 export const watchApi = {
   download(slug: string) {
-    return request<{ url: string; expiresInSec: number }>(`/watch/${slug}/download`);
+    return request<{ url: string; expiresInSec: number }>(
+      `/watch/${slug}/download`,
+    );
   },
 };
 
 export const viewsApi = {
   start(slug: string) {
-    return request<{ viewSessionId: string | null }>(`/watch/${slug}/views`, { method: "POST" });
+    return request<{ viewSessionId: string | null }>(`/watch/${slug}/views`, {
+      method: "POST",
+    });
   },
   heartbeat(
     viewSessionId: string,
@@ -279,7 +297,9 @@ export const viewsApi = {
 
 export const uploadApi = {
   init(videoId: string) {
-    return request<UploadInit>(`/videos/${videoId}/upload/init`, { method: "POST" });
+    return request<UploadInit>(`/videos/${videoId}/upload/init`, {
+      method: "POST",
+    });
   },
   partUrls(videoId: string, partNumbers: number[]) {
     return request<PartUrl[]>(`/videos/${videoId}/upload/part-urls`, {
@@ -297,6 +317,8 @@ export const uploadApi = {
     return request<void>(`/videos/${videoId}/upload/abort`, { method: "POST" });
   },
   thumbnailUrl(videoId: string) {
-    return request<{ url: string }>(`/videos/${videoId}/thumbnail-url`, { method: "POST" });
+    return request<{ url: string }>(`/videos/${videoId}/thumbnail-url`, {
+      method: "POST",
+    });
   },
 };

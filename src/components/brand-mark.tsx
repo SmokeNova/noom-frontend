@@ -8,18 +8,20 @@ export function BrandMark({
   className?: string;
 }) {
   return (
-    <div
+    <svg
+      viewBox="0 0 32 32"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-[32%] bg-primary",
-        className
+        "shrink-0 text-primary",
+        className,
       )}
-      style={{ width: size, height: size }}
     >
-      <div
-        className="rounded-full bg-white"
-        style={{ width: size * 0.36, height: size * 0.36 }}
-      />
-    </div>
+      <rect width="32" height="32" rx="10.24" fill="currentColor" />
+      <circle cx="16" cy="16" r="5.76" fill="white" />
+    </svg>
   );
 }
 
@@ -28,7 +30,7 @@ export function BrandWordmark({ className }: { className?: string }) {
     <span
       className={cn(
         "text-[19px] font-extrabold tracking-tight whitespace-nowrap",
-        className
+        className,
       )}
     >
       Noom

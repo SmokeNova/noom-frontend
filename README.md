@@ -14,12 +14,12 @@ brand colours are deliberately outside the product scope.
 
 ## Product surfaces
 
-- A compact persistent header with Library, New recording, light/dark mode, and account settings.
-- A searchable and sortable Library with grid/list layouts and public/private filters.
+- A compact persistent header with Library, light/dark mode, and account settings.
+- A searchable and sortable Library with a focused grid layout and visibility filters.
 - Browser recording for a full screen, window, or browser tab, with optional microphone and
   system audio.
 - An owner video page with playback, transcript, chapters, title suggestion, and analytics.
-- A public watch page and embeddable player for recordings shared by link.
+- A public watch page for recordings shared by link.
 - Two-step onboarding for default visibility and automatic AI transcripts.
 - Settings for account details, avatar, light/dark mode, microphone default, default visibility,
   and automatic transcripts.
@@ -59,7 +59,6 @@ Light and dark themes remain supported.
 | `/settings` | Account, appearance, and recording defaults |
 | `/record/processing` | Finalize and upload a completed capture |
 | `/v/:slug` | Public-by-link watch page |
-| `/embed/:slug` | Minimal iframe player |
 
 Private, deleted, and unknown public links intentionally return the same not-found experience. A
 viewer should not be able to use response details to discover whether a private slug exists.

@@ -3,12 +3,14 @@ import type { Video, VideoPrivacy } from "./types";
 export type LibraryFilter = "all" | "link" | "private";
 
 export const FILTER_OPTIONS: { id: LibraryFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "link", label: "Shared" },
-  { id: "private", label: "Private" },
+  { id: "all", label: "All videos" },
+  { id: "link", label: "Shared links" },
+  { id: "private", label: "Private videos" },
 ];
 
-export function isLibraryFilter(value: string | undefined): value is LibraryFilter {
+export function isLibraryFilter(
+  value: string | undefined,
+): value is LibraryFilter {
   return value === "all" || value === "link" || value === "private";
 }
 

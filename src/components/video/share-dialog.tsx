@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Code2, Copy, Link2, Lock } from "lucide-react";
+import { Copy, Link2, Lock } from "lucide-react";
 import {
   Dialog,
   DialogBody,
@@ -57,14 +56,11 @@ export function ShareDialog({
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState<"link" | "embed" | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const shareUrl = mounted
     ? shareUrlFor(video.slug)
     : relativeShareUrl(video.slug);
-  const embedSnippet = mounted
-    ? `<iframe src="${window.location.origin}/embed/${video.slug}" width="640" height="360" frameborder="0" allowfullscreen></iframe>`
-    : "";
 
   async function save(patch: Parameters<typeof videosApi.update>[1]) {
     setSaving(true);
@@ -86,22 +82,19 @@ export function ShareDialog({
     if (next === privacy || saving) return;
     const previous = privacy;
     setPrivacy(next);
-    setCopied(null);
+    setCopied(false);
     await save({ visibility: next }).catch(() => setPrivacy(previous));
   }
 
-  async function copy(value: string, kind: "link" | "embed") {
+  async function copy(value: string) {
     if (!(await copyText(value))) {
       setError(
         "Your browser blocked the clipboard. Try selecting and copying the link manually.",
       );
       return;
     }
-    setCopied(kind);
-    window.setTimeout(
-      () => setCopied((current) => (current === kind ? null : current)),
-      1500,
-    );
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
   }
 
   function close() {
@@ -191,18 +184,10 @@ export function ShareDialog({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <div
-              className={cn(
-                "flex min-h-12 items-center gap-2.5 rounded-full pr-1.5 pl-4.5",
-                privacy === "link" ? "bg-primary-soft" : "bg-muted",
-              )}
-            >
+          {privacy === "link" && (
+            <div className="flex min-h-12 items-center gap-2.5 rounded-full bg-primary-soft pr-1.5 pl-4.5">
               <span
-                className={cn(
-                  "min-w-0 flex-1 truncate font-mono text-[13px]",
-                  privacy === "link" ? "text-primary" : "text-muted-foreground",
-                )}
+                className="min-w-0 flex-1 truncate font-mono text-[13px] text-primary"
                 title={shareUrl}
               >
                 {withoutScheme(shareUrl)}
@@ -210,31 +195,12 @@ export function ShareDialog({
               <Button
                 size="sm"
                 className="h-9 flex-none"
-                disabled={privacy !== "link"}
-                onClick={() => void copy(shareUrl, "link")}
+                onClick={() => void copy(shareUrl)}
               >
                 <Copy className="size-3.5" />
-                {copied === "link" ? "Copied" : "Copy link"}
+                {copied ? "Copied" : "Copy link"}
               </Button>
             </div>
-            {privacy === "private" && (
-              <span className="px-1 text-[11.5px] text-muted-foreground">
-                Only you can open this video. Switch to link sharing before
-                sending it.
-              </span>
-            )}
-          </div>
-
-          {privacy === "link" && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="self-start"
-              onClick={() => void copy(embedSnippet, "embed")}
-            >
-              <Code2 className="size-3.5" />
-              {copied === "embed" ? "Embed copied" : "Copy embed code"}
-            </Button>
           )}
 
           {error && (
@@ -243,28 +209,8 @@ export function ShareDialog({
             </span>
           )}
 
-          <div className="flex gap-2.5 border-t border-border pt-4">
-            {privacy === "link" ? (
-              <Button
-                variant="outline"
-                className="min-w-0 flex-1"
-                size="lg"
-                nativeButton={false}
-                render={<Link href={relativeShareUrl(video.slug)} />}
-              >
-                Open link
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                className="min-w-0 flex-1"
-                size="lg"
-                disabled
-              >
-                Link is private
-              </Button>
-            )}
-            <Button className="min-w-0 flex-1" size="lg" onClick={close}>
+          <div className="border-t border-border pt-4">
+            <Button className="w-full" size="lg" onClick={close}>
               Done
             </Button>
           </div>

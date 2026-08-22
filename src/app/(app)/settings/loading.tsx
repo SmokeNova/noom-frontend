@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function SettingsLoading() {
   return (
     <div
-      className="flex max-w-[780px] flex-col gap-6 px-5 py-6 sm:px-7.5 sm:py-7"
+      className="mx-auto flex w-full max-w-[840px] flex-col gap-6 px-5 py-7 sm:px-8 sm:py-9"
       aria-busy="true"
       aria-label="Loading settings"
     >

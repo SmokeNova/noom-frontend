@@ -50,9 +50,8 @@ export function VideoPlayer({
   playing: boolean;
   setPlaying: (playing: boolean) => void;
   /**
-   * View tracking, when the page wants it (§11.2). Optional because the
-   * player is also used where there is nothing to count — the embed's own
-   * page opens its session, and the recorder's preview counts nothing at all.
+   * View tracking, when the page wants it (§11.2). The page owns the session;
+   * the player only reports playback events through these callbacks.
    */
   tracking?: {
     onPlay: () => void;
