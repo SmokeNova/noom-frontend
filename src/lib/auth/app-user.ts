@@ -21,11 +21,12 @@ export interface AppUser {
  * Transfer Object in the Next.js sense: Server Components can hand this to
  * Client Components without shipping the rest of the session along with it.
  *
- * `profile.displayName` wins over `user.name` because it is the one the user
- * chose during onboarding; `user.name` is only what they typed at sign-up.
+ * `profile.displayName` wins over `user.name` because it is the editable
+ * account name; `user.name` is the value originally supplied at sign-up.
  */
 export function toAppUser(me: Me): AppUser {
-  const name = me.profile.displayName?.trim() || me.user.name.trim() || me.user.email;
+  const name =
+    me.profile.displayName?.trim() || me.user.name.trim() || me.user.email;
 
   return {
     name,

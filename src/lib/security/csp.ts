@@ -45,15 +45,14 @@
  *
  * The `style` **attribute** is not covered by a nonce — nonces apply to
  * elements, and there is nowhere to put one on `style="…"`. This app sets
- * inline styles wherever a value is computed rather than named: the brand mark's
- * size, the quota meter's width, the theme tiles, the user's chosen primary
- * colour. A nonce-only `style-src` would break all of it and buy nothing, since
+ * inline styles wherever a value is computed rather than named: the quota
+ * meter's width, the theme tiles, and the user's chosen primary colour. A
+ * nonce-only `style-src` would break all of it and buy nothing, since
  * CSS injection is not the threat CSP is carrying its weight against here.
  */
 export function contentSecurityPolicy(
   nonce: string,
   isDev: boolean,
-  { framable }: { framable: boolean },
 ): string {
   return [
     "default-src 'self'",
@@ -72,24 +71,10 @@ export function contentSecurityPolicy(
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    /**
-     * Framing, and **this is now the only place it is decided.**
-     *
-     * It used to live in `next.config.ts`, and moving it was not a tidy-up: a
-     * `Content-Security-Policy` set on the proxy's response *replaces* the one
-     * `headers()` configured rather than joining it, so the moment this file
-     * started sending a CSP at all, `frame-ancestors 'none'` silently vanished
-     * from every page in the app — and with it the only thing stopping a
-     * clickjacking frame over the library's delete button. Caught by curling the
-     * built app for the header; nothing else would have.
-     *
-     * `/embed/:slug` exists to be put in somebody else's page and is the one
-     * route that says `*`. What stops a *private* video being embedded is not
-     * this header — it is that a cross-site iframe sends no `SameSite=Lax`
-     * cookies, so the embed's server render reaches the API as a stranger and
-     * the access guard answers accordingly (§14.3).
-     */
-    `frame-ancestors ${framable ? "*" : "'none'"}`,
+    // Nothing in the product is embeddable, so every document rejects framing.
+    // This protects authenticated controls such as sharing and deletion from
+    // clickjacking without maintaining route-specific exceptions.
+    "frame-ancestors 'none'",
     /**
      * **Production only, and leaving it on in development breaks the app.**
      *
@@ -104,11 +89,6 @@ export function contentSecurityPolicy(
      */
     ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
-}
-
-/** The one route that may be framed. Everything else is `'none'`. */
-export function isFramablePath(pathname: string): boolean {
-  return pathname === "/embed" || pathname.startsWith("/embed/");
 }
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, generateNonce, isFramablePath } from "./csp";
+import { contentSecurityPolicy, generateNonce } from "./csp";
 
 const directive = (csp: string, name: string): string | undefined =>
   csp
@@ -17,7 +17,7 @@ const NONCE = "test-nonce";
  * site showed it.
  */
 describe("contentSecurityPolicy", () => {
-  const prod = contentSecurityPolicy(NONCE, false, { framable: false });
+  const prod = contentSecurityPolicy(NONCE, false);
 
   it("carries the request's nonce and strict-dynamic on scripts", () => {
     const scriptSrc = directive(prod, "script-src") ?? "";
@@ -38,7 +38,7 @@ describe("contentSecurityPolicy", () => {
   });
 
   it("allows eval only in development, where React needs it for stack traces", () => {
-    const dev = contentSecurityPolicy(NONCE, true, { framable: false });
+    const dev = contentSecurityPolicy(NONCE, true);
     expect(directive(dev, "script-src")).toContain("'unsafe-eval'");
     expect(directive(dev, "connect-src")).toContain("ws:");
   });
@@ -53,7 +53,7 @@ describe("contentSecurityPolicy", () => {
     expect(directive(prod, "upgrade-insecure-requests")).toBe("upgrade-insecure-requests");
     expect(
       directive(
-        contentSecurityPolicy(NONCE, true, { framable: false }),
+        contentSecurityPolicy(NONCE, true),
         "upgrade-insecure-requests",
       ),
     ).toBeUndefined();
@@ -71,11 +71,8 @@ describe("contentSecurityPolicy", () => {
     expect(directive(prod, "worker-src")).toContain("blob:");
   });
 
-  it("frames nowhere by default and anywhere on the embed route", () => {
+  it("prevents every page from being framed", () => {
     expect(directive(prod, "frame-ancestors")).toBe("frame-ancestors 'none'");
-    expect(
-      directive(contentSecurityPolicy(NONCE, false, { framable: true }), "frame-ancestors"),
-    ).toBe("frame-ancestors *");
   });
 
   it("keeps the directives a policy is worthless without", () => {
@@ -83,18 +80,6 @@ describe("contentSecurityPolicy", () => {
     expect(directive(prod, "base-uri")).toBe("base-uri 'self'");
     expect(directive(prod, "form-action")).toBe("form-action 'self'");
     expect(directive(prod, "default-src")).toBe("default-src 'self'");
-  });
-});
-
-describe("isFramablePath", () => {
-  it("is the embed route and nothing that merely looks like it", () => {
-    expect(isFramablePath("/embed/abc")).toBe(true);
-    expect(isFramablePath("/embed")).toBe(true);
-    expect(isFramablePath("/library")).toBe(false);
-    expect(isFramablePath("/v/abc")).toBe(false);
-    // The one that matters: a route whose name starts with the same letters
-    // must not inherit `frame-ancestors *`.
-    expect(isFramablePath("/embedded-secrets")).toBe(false);
   });
 });
 

@@ -11,9 +11,8 @@ import { extractAudio, ExtractAudioError } from "@/lib/media/extract-audio";
 /**
  * How often a `generating` transcript is re-read.
  *
- * Five seconds, against comments' fifteen, and the difference is what the user
- * is doing: a comment thread is ambient, but somebody who just pressed
- * "Generate transcript" is watching the spinner. A generation takes ~10 s, so
+ * Five seconds is responsive while somebody who just pressed “Generate
+ * transcript” is watching the spinner. A generation takes ~10 s, so
  * this is two or three polls per run rather than a background drip.
  *
  * Polling **stops by itself** the moment the status settles — see
@@ -21,8 +20,10 @@ import { extractAudio, ExtractAudioError } from "@/lib/media/extract-audio";
  */
 const POLL_INTERVAL_MS = 5_000;
 
-export const transcriptKey = (videoId: string) => ["transcript", videoId] as const;
-export const watchTranscriptKey = (slug: string) => ["watch-transcript", slug] as const;
+export const transcriptKey = (videoId: string) =>
+  ["transcript", videoId] as const;
+export const watchTranscriptKey = (slug: string) =>
+  ["watch-transcript", slug] as const;
 
 /** The owner's read. Polls only while something is being generated. */
 export function useTranscript(videoId: string, enabled = true) {
@@ -71,14 +72,20 @@ export function useGenerateTranscript(videoId: string) {
     }: {
       /** The recording — a `Blob`, or a URL to fetch one from. */
       source: Blob | string;
-      onProgress?: (stage: "downloading" | "extracting" | "uploading", progress: number) => void;
+      onProgress?: (
+        stage: "downloading" | "extracting" | "uploading",
+        progress: number,
+      ) => void;
     }) => {
       let video: Blob;
       if (typeof source === "string") {
         onProgress?.("downloading", 0);
         const response = await fetch(source);
         if (!response.ok) {
-          throw new ExtractAudioError("failed", "Couldn't fetch the recording.");
+          throw new ExtractAudioError(
+            "failed",
+            "Couldn't fetch the recording.",
+          );
         }
         video = await response.blob();
         onProgress?.("downloading", 1);
@@ -95,16 +102,10 @@ export function useGenerateTranscript(videoId: string) {
     },
 
     onSuccess: (transcript) => {
-      queryClient.setQueryData<ApiTranscript>(transcriptKey(videoId), transcript);
+      queryClient.setQueryData<ApiTranscript>(
+        transcriptKey(videoId),
+        transcript,
+      );
     },
-  });
-}
-
-export function useDeleteTranscript(videoId: string) {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: () => transcriptsApi.remove(videoId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: transcriptKey(videoId) }),
   });
 }

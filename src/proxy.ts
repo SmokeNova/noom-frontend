@@ -7,7 +7,7 @@ import {
   isAuthPath,
   isProtectedPath,
 } from "@/lib/auth/routes";
-import { contentSecurityPolicy, generateNonce, isFramablePath } from "@/lib/security/csp";
+import { contentSecurityPolicy, generateNonce } from "@/lib/security/csp";
 
 /**
  * Optimistic route protection. (Next.js 16 renamed Middleware to Proxy; same
@@ -59,9 +59,10 @@ export function proxy(req: NextRequest) {
    * every time.
    */
   const nonce = generateNonce();
-  const csp = contentSecurityPolicy(nonce, process.env.NODE_ENV === "development", {
-    framable: isFramablePath(pathname),
-  });
+  const csp = contentSecurityPolicy(
+    nonce,
+    process.env.NODE_ENV === "development",
+  );
 
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-nonce", nonce);
@@ -82,8 +83,8 @@ export function proxy(req: NextRequest) {
 function withSecurityHeaders(response: NextResponse, csp: string | null): NextResponse {
   if (csp) response.headers.set("Content-Security-Policy", csp);
 
-  // Belt and braces beside `frame-ancestors`, for the handful of clients that
-  // still only understand this one.
+  // Prevent browsers from treating a response as an executable content type
+  // merely because its bytes happen to resemble one.
   response.headers.set("X-Content-Type-Options", "nosniff");
   /**
    * `strict-origin-when-cross-origin` is already Next's default; it is spelled

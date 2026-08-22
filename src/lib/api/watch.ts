@@ -24,6 +24,5 @@ export const getWatchVideo = cache(async (slug: string): Promise<WatchResult> =>
 
   if (response.ok) return { state: "ok", video: (await response.json()) as ApiWatchVideo };
 
-  const body = (await response.json().catch(() => null)) as { error?: string } | null;
-  return watchResultForStatus(response.status, body?.error);
+  return watchResultForStatus();
 });

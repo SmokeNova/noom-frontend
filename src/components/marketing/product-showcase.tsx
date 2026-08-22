@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 const PILLS = [
   { label: "Auto transcript", filled: true },
   { label: "Chapters", filled: false },
-  { label: "Email-only access", filled: false },
+  { label: "Private or shared", filled: false },
 ];
 
 export function ProductShowcase() {

@@ -8,7 +8,7 @@ import { onboardingSchema } from "@/lib/auth/schemas";
 export type CompleteOnboardingResult = { ok: true } | { ok: false; message: string };
 
 /**
- * Saves the three steps' answers and marks onboarding done.
+ * Saves the two product defaults and marks onboarding done.
  *
  * A Server Action rather than a `fetch` from the browser, for a reason beyond
  * taste: this runs on the server, so it reaches the API directly with the

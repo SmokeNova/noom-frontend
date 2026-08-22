@@ -1,6 +1,6 @@
 /**
  * Formatting shared by the player, the scrubber, the transcript, the chapter
- * list, the comment thread and the recording banner.
+ * list and the recording banner.
  *
  * It lived in `mock-data.ts` while the only things that needed a clock were
  * mock. Six real components need one now, and none of them should be importing
@@ -22,7 +22,7 @@ export function formatClockMs(ms: number): string {
 
 /**
  * "2 minutes ago" up to a week, then a date — which is how someone actually
- * reads a comment thread. "94 days ago" is arithmetic, not information.
+ * reads a video page. "94 days ago" is arithmetic, not information.
  */
 export function formatRelativeTime(iso: string): string {
   const then = new Date(iso);
@@ -46,35 +46,6 @@ export function formatRelativeTime(iso: string): string {
     month: "short",
     ...(then.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }),
   });
-}
-
-/**
- * `yyyy-mm-dd` → a `Date` at **local** midnight, or null if it is not a date.
- *
- * Not `new Date(value)`. The one-argument constructor reads a bare `yyyy-mm-dd`
- * as UTC midnight, which is the previous day everywhere west of Greenwich — so
- * a link set to expire on the 5th shows as the 4th for half the world, and the
- * bug never reproduces for whoever wrote it.
- */
-export function parseLocalDate(value: string | null | undefined): Date | null {
-  if (!value) return null;
-
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  if (!match) return null;
-
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-/** A local `Date` → `yyyy-mm-dd`. Never `toISOString()`, which converts to UTC first. */
-export function toISODate(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/** The label on a date control: "5 Aug 2026", in the reader's own locale. */
-export function formatDateLabel(date: Date): string {
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
 /**

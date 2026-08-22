@@ -1,11 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  formatClock,
-  formatClockMs,
-  formatRelativeTime,
-  parseLocalDate,
-  toISODate,
-} from "./format";
+import { formatClock, formatClockMs, formatRelativeTime } from "./format";
 
 afterEach(() => vi.useRealTimers());
 
@@ -33,7 +27,6 @@ describe("formatClock", () => {
     expect(formatClock(-5)).toBe("0:00");
   });
 });
-
 describe("formatClockMs", () => {
   it("converts from the milliseconds the API speaks in", () => {
     expect(formatClockMs(93_000)).toBe("1:33");
@@ -47,7 +40,7 @@ describe("formatRelativeTime", () => {
     return formatRelativeTime(iso);
   };
 
-  it("says 'just now' for the comment somebody just posted", () => {
+  it("says 'just now' for a video viewed moments ago", () => {
     expect(at("2026-08-04T11:59:50.000Z")).toBe("just now");
   });
 
@@ -62,42 +55,5 @@ describe("formatRelativeTime", () => {
 
   it("switches to a date past a week — '94 days ago' is arithmetic, not information", () => {
     expect(at("2026-01-04T12:00:00.000Z")).toMatch(/Jan/);
-  });
-});
-
-describe("parseLocalDate", () => {
-  /**
-   * The whole reason this is not `new Date(value)`: that reads a bare date as
-   * UTC midnight, so west of Greenwich it comes back as the day before and the
-   * share dialog shows an expiry one day early.
-   */
-  it("keeps the calendar day the string names, in local time", () => {
-    const date = parseLocalDate("2026-08-05");
-
-    expect(date?.getFullYear()).toBe(2026);
-    expect(date?.getMonth()).toBe(7);
-    expect(date?.getDate()).toBe(5);
-    expect(date?.getHours()).toBe(0);
-  });
-
-  it("reads the date out of a full ISO timestamp", () => {
-    expect(parseLocalDate("2026-08-05T23:59:59.000Z")?.getDate()).toBe(5);
-  });
-
-  it("returns null for nothing and for anything that is not a date", () => {
-    expect(parseLocalDate(null)).toBeNull();
-    expect(parseLocalDate("")).toBeNull();
-    expect(parseLocalDate("next tuesday")).toBeNull();
-  });
-});
-
-describe("toISODate", () => {
-  it("pads month and day", () => {
-    expect(toISODate(new Date(2026, 0, 9))).toBe("2026-01-09");
-  });
-
-  /** `toISOString()` would shift the day for anyone not on UTC. */
-  it("round-trips with parseLocalDate", () => {
-    expect(toISODate(parseLocalDate("2026-12-31")!)).toBe("2026-12-31");
   });
 });

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { flattenFolders, getMyFolders, getMyVideo } from "@/lib/api/videos";
+import { getMyVideo } from "@/lib/api/videos";
 import { requireOnboardedUser } from "@/lib/auth/dal";
 import { OwnerVideoView } from "@/components/video/owner-video-view";
 
@@ -32,17 +32,12 @@ export default async function OwnerVideoPage({
   params: Promise<{ videoId: string }>;
 }) {
   const { videoId } = await params;
-  const [video, me, folders] = await Promise.all([
-    getMyVideo(videoId),
-    requireOnboardedUser(),
-    getMyFolders(),
-  ]);
+  const [video, me] = await Promise.all([getMyVideo(videoId), requireOnboardedUser()]);
   if (!video) notFound();
 
   return (
     <OwnerVideoView
       video={video}
-      folders={flattenFolders(folders.folders)}
       aiEnabled={me.aiEnabled}
       transcriptQuota={{ used: me.usage.transcriptCount, total: me.usage.maxTranscripts }}
     />

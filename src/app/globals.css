@@ -68,8 +68,8 @@
   /*
     The scrollbar is a token rather than `--border`, and the two are deliberately
     different values. A track divider at `--border` is invisible as a *thumb* —
-    it is the same colour as the panel edges beside it — so a scrollable folder
-    list read as a clipped one. This is the border colour a notch darker, with a
+    it is the same colour as the panel edges beside it — so a scrollable panel
+    reads as clipped. This is the border colour a notch darker, with a
     hover state, so "there is more below" is legible without the bar shouting.
   */
   --scrollbar-thumb: #cfcfdd;
@@ -124,8 +124,7 @@
 @layer utilities {
   /*
     A scrollbar that is *visible*, because on this app's panels an invisible one
-    is a lie: the sidebar's folder list clips at a fixed height and nothing but
-    the bar says so. Two declarations rather than one because the two engines
+    is a lie on any clipped panel. Two declarations rather than one because the engines
     disagree — Firefox only understands `scrollbar-width`/`scrollbar-color`,
     WebKit and Blink only the pseudo-elements — so both are spelled out and both
     read the same theme tokens.

@@ -1,7 +1,8 @@
 "use client";
 
 import { useOnboardingStore, type OnboardingPrivacy } from "@/lib/stores/onboarding-store";
-import { OnboardingBackLink, OnboardingNav } from "@/components/onboarding/onboarding-nav";
+import { OnboardingNav } from "@/components/onboarding/onboarding-nav";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -11,14 +12,8 @@ const PRIVACY_OPTIONS: { id: OnboardingPrivacy; label: string; hint: string }[] 
 ];
 
 /**
- * The default-visibility step.
- *
- * It used to ask for a workspace name as well, and that field is gone: Noom is
- * single-user by design (§24 open question 3), so the name was stored, returned
- * by `GET /me`, and rendered by nothing at all — a question at signup whose
- * answer no screen has ever shown. The route keeps its `/workspace` path so an
- * in-flight session's back button still resolves; what it asks is the default,
- * which stands perfectly well on its own.
+ * The first of two steps. It asks only a setting the product consumes; sign-up
+ * already collected the person's name.
  */
 export default function OnboardingWorkspacePage() {
   const defaultPrivacy = useOnboardingStore((s) => s.defaultPrivacy);
@@ -73,7 +68,7 @@ export default function OnboardingWorkspacePage() {
       </div>
 
       <OnboardingNav
-        back={<OnboardingBackLink href="/onboarding/profile" />}
+        back={<SignOutButton variant="outline" size="lg" />}
         nextHref="/onboarding/transcripts"
         nextLabel="Continue"
       />

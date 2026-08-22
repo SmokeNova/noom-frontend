@@ -12,12 +12,10 @@ import { cn } from "@/lib/utils";
  * week. It follows the prototype's not-found screen: a framed illustration, a
  * mono code pill, a heading, one paragraph, two actions and a footnote.
  *
- * **Nothing here is hard-coded to a colour.** `tone` picks between the primary
- * token — which the Settings page lets the user change, so these pages change
- * with it — and the destructive one, and both have a `-soft` companion that is
- * already defined for light and dark. An illustration built from CSS rather than
- * an image is what makes that possible: a PNG would be one theme's, one accent
- * colour's, and another request on a page that exists because a request failed.
+ * **Nothing here is hard-coded to a colour.** `tone` picks between the canonical
+ * primary token and the destructive one; both adapt to light and dark mode. The
+ * code-native illustration stays sharp, responsive, and theme-aware without an
+ * extra image request on a page that may already be handling a failed request.
  */
 export function StatusScreen({
   icon: Icon,

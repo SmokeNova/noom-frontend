@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ScreenShare, MessageSquare, FolderTree, Sparkles } from "lucide-react";
+import { BarChart3, Link2, ScreenShare, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { ProductShowcase } from "@/components/marketing/product-showcase";
@@ -21,14 +21,14 @@ const FEATURES = [
       "Every recording can come back with a transcript, a suggested title, a summary and chapters — and search finds a word that was only ever spoken.",
   },
   {
-    icon: MessageSquare,
-    title: "Timestamped comments",
-    description: "Viewers react and comment right at the moment that matters, threaded one level deep.",
+    icon: Link2,
+    title: "Share with one link",
+    description: "Keep a recording private or make its unlisted link available to anyone you send it to.",
   },
   {
-    icon: FolderTree,
-    title: "Folders that make sense",
-    description: "Organize recordings into nested folders, search titles and transcripts in one box.",
+    icon: BarChart3,
+    title: "Useful viewing analytics",
+    description: "See views, completion, retention and named viewers without turning the library into a SaaS maze.",
   },
 ];
 
@@ -66,7 +66,7 @@ export default function LandingPage() {
                 Get started free
               </Button>
               <span className="text-[12.5px] text-muted-foreground">
-                Free for 25 videos. No card.
+                Up to 10 portfolio-ready videos. No card.
               </span>
             </div>
           </div>

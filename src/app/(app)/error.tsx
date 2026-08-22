@@ -10,8 +10,8 @@ import { InlineError } from "@/components/status/inline-error";
  * still standing.
  *
  * This boundary is *inside* `(app)/layout.tsx`, which is exactly what makes it
- * useful and exactly what limits it. The sidebar, the folder tree, the quota
- * meter and the New recording button all survive, so a library that could not
+ * useful and exactly what limits it. The header and New recording button
+ * survive, so a library that could not
  * read its videos is still an app you can record into. What it cannot catch is
  * the layout's own `getMe()` failing — a boundary never wraps the layout in its
  * own segment — and that is what `app/error.tsx` one level up is for.

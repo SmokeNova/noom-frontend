@@ -12,7 +12,7 @@ import { toast } from "@/components/ui/toast";
  * - a toast when something the user *did* failed, and the page they are looking
  *   at is still correct.
  *
- * That last case is the one this app had no answer for. A move-to-folder that
+ * That last case is the one this app had no answer for. An action that
  * failed simply un-pressed itself, and a dismissed AI title that did not save
  * looked saved until the next reload — both are actions with no result, which
  * teaches people the app is unreliable in a way an error message never does.
