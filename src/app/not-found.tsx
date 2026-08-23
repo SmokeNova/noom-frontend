@@ -8,10 +8,9 @@ import { getMe } from "@/lib/auth/dal";
  * The app's 404, for a URL that matches no route **and** for any `notFound()`
  * that reaches the root — which today is every one of them outside `/v/:slug`.
  *
- * It renders inside the root layout, so the theme script, the fonts and the
- * primary-colour provider are all in place: unlike Next's built-in page, this
- * one is dark when the user's app is dark and takes the accent colour they
- * picked in Settings.
+ * It renders inside the root layout, so the fonts and theme provider are in
+ * place: unlike Next's built-in page, this one follows the active light or dark
+ * theme and uses the canonical brand colour.
  *
  * **It is `async` so it can ask who is here.** A 404 is a dead end, and the only
  * thing that makes it not one is a way out the person can actually use — which
@@ -49,7 +48,7 @@ export default async function NotFound() {
         note={
           me
             ? "Still stuck? Every recording you own is one click away in your library."
-            : "If somebody sent you a recording, the link they shared will start with /v/."
+            : "If somebody sent you a recording, ask them to resend the sharing link."
         }
         actions={
           me ? (

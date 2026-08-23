@@ -9,9 +9,8 @@ import { ErrorDigest, useIsOnline } from "@/components/status/connection-note";
  *
  * Distinct from `StatusScreen` on purpose. That one replaces the page and comes
  * with its own header, because the alternative is a blank document; this one
- * sits in the space the content would have taken, keeps the sidebar and the
- * quota meter alive around it, and offers the one action that might help. A
- * library that cannot load its videos is still a library you can record into.
+ * sits in the space the content would have taken, keeps the app header alive
+ * around it, and offers the one action that might help.
  */
 export function InlineError({
   title = "This didn’t load.",
@@ -44,7 +43,7 @@ export function InlineError({
         <p className="max-w-[46ch] text-[13.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
           {description ??
             (online
-              ? "We couldn’t reach the server. It may just be waking up — try again in a moment."
+              ? "We couldn’t reach Noom. Try again in a moment."
               : "Your browser says there’s no connection. This will work again once you’re back online.")}
         </p>
       </div>

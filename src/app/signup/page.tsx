@@ -8,14 +8,8 @@ export const metadata: Metadata = { title: "Create your account" };
 export default function SignUpPage() {
   return (
     <AuthScreen
-      title={
-        <>
-          Record it once.
-          <br />
-          Send the link.
-        </>
-      }
-      subtitle="Screen recordings with instant transcripts and chapters. No meeting required."
+      title="Create your Noom account"
+      subtitle="Start recording and sharing in a few steps."
       footer={
         <>
           Already have an account?{" "}

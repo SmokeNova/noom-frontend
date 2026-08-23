@@ -7,6 +7,7 @@ import { Check, Download, RotateCcw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
+import { RecordingPreviewPlayer } from "@/components/recorder/recording-preview-player";
 import { UploadProgress } from "@/components/recorder/upload-progress";
 import { formatClock } from "@/lib/format";
 import { useRecordingUpload } from "@/lib/recorder/use-recording-upload";
@@ -103,15 +104,19 @@ export default function RecordProcessingPage() {
       <div className="flex w-full max-w-[620px] flex-col gap-5.5 rounded-3xl border border-border bg-card p-6 sm:p-7.5">
         <div className="flex flex-col gap-0.5">
           <span className="text-[20px] font-extrabold tracking-tight">
-            {phase === "uploaded" ? "Recording saved" : "Recording ready"}
+            {phase === "uploaded"
+              ? "Recording saved"
+              : phase === "finalizing"
+                ? "Preparing your recording"
+                : "Recording ready"}
           </span>
           <span className="text-wrap-pretty text-[13px] text-muted-foreground">
             {phase === "uploaded"
               ? transcriptRequested
-                ? "It's in your library and the link is live. The transcript is being written — it'll appear on the video's page."
-                : "It's in your library and the link is live."
+                ? "It's saved in your library. The transcript is still being generated and will appear on the recording page."
+                : "It's saved in your library."
               : phase === "transcribing"
-                ? "Saved. Pulling the audio out for a transcript — you can leave whenever you like."
+                ? "Your recording is saved. The transcript is still being generated, so you can leave this page."
                 : phase === "finalizing"
                   ? "Getting your recording ready — this takes a few seconds."
                   : "Give it a title, then save it to your library."}
@@ -119,14 +124,7 @@ export default function RecordProcessingPage() {
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-border bg-black">
-          {previewUrl && (
-            <video
-              src={previewUrl}
-              poster={posterUrl ?? undefined}
-              controls
-              className="aspect-video w-full"
-            />
-          )}
+          {previewUrl && <RecordingPreviewPlayer src={previewUrl} poster={posterUrl} />}
         </div>
 
         <div className="flex flex-col gap-2.5">
@@ -179,7 +177,7 @@ export default function RecordProcessingPage() {
                 render={<Link href={`/library/${uploaded.id}`} />}
               >
                 <Check className="size-4" strokeWidth={2.25} />
-                Open video
+                Open recording
               </Button>
               <Button
                 variant="outline"

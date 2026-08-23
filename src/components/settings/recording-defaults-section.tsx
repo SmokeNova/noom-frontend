@@ -65,7 +65,7 @@ export function RecordingDefaultsSection({ initialVisibility }: { initialVisibil
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-bold">Microphone on by default</span>
           <span className="text-[12.5px] text-muted-foreground">
-            Stored on this device because microphone choice is device-specific.
+            This setting applies only to this device.
           </span>
         </div>
         <Switch checked={micOn} aria-label="Microphone on by default" onCheckedChange={toggleMic} />
@@ -84,6 +84,7 @@ export function RecordingDefaultsSection({ initialVisibility }: { initialVisibil
                 key={option.id}
                 variant="outline"
                 disabled={saving}
+                aria-pressed={active}
                 onClick={() => void updateVisibility(option.id)}
                 className={cn(
                   "h-auto items-start justify-start gap-3 rounded-[20px] border-2 p-4 text-left whitespace-normal",

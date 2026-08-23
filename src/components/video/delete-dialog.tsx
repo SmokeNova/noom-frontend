@@ -28,7 +28,7 @@ export function DeleteDialog({
     /**
      * A Server Action, not `videosApi.remove` — see `library/actions.ts`. It
      * revalidates the layout segment server-side, which a client fetch cannot
-     * do, and which is what keeps the sidebar's quota meter from going on
+     * do, and which is what keeps the header's allowance meter from going on
      * claiming a video that has just been deleted.
      */
     // A Server Action is still a network call, and one that rejects — offline,
@@ -37,7 +37,7 @@ export function DeleteDialog({
     // with no way back and nothing on screen to explain it.
     const result = await deleteVideoAction(videoId).catch(() => ({
       ok: false as const,
-      message: "Couldn't delete that video. Please try again.",
+      message: "Couldn't delete that recording. Try again.",
     }));
 
     if (!result.ok) {
@@ -60,7 +60,9 @@ export function DeleteDialog({
             <TriangleAlert className="size-5" strokeWidth={2.25} />
           </div>
           <div className="flex flex-col gap-1 pt-1">
-            <span className="text-[19px] font-extrabold tracking-tight">Delete this video?</span>
+            <span className="text-[19px] font-extrabold tracking-tight">
+              Delete this recording?
+            </span>
             <span className="text-[13px] text-muted-foreground">This can&apos;t be undone.</span>
           </div>
         </div>
@@ -68,8 +70,7 @@ export function DeleteDialog({
         <div className="flex flex-col gap-1.5 rounded-[18px] bg-muted p-4">
           <span className="truncate text-[13.5px] font-bold">{videoTitle}</span>
           <span className="text-[12.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-            The recording, transcript, analytics and share link will be gone forever — nobody will
-            be able to open it again. Its storage goes straight back to your quota.
+            This permanently deletes the recording, transcript, analytics, and share link.
           </span>
         </div>
 
@@ -94,7 +95,7 @@ export function DeleteDialog({
             onClick={() => void confirmDelete()}
             disabled={deleting}
           >
-            {deleting ? "Deleting…" : "Delete forever"}
+            {deleting ? "Deleting…" : "Delete recording"}
           </Button>
         </div>
         </DialogBody>

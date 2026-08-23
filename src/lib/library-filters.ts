@@ -1,11 +1,11 @@
-import type { Video, VideoPrivacy } from "./types";
+import type { VideoPrivacy } from "./types";
 
 export type LibraryFilter = "all" | "link" | "private";
 
 export const FILTER_OPTIONS: { id: LibraryFilter; label: string }[] = [
-  { id: "all", label: "All videos" },
-  { id: "link", label: "Shared links" },
-  { id: "private", label: "Private videos" },
+  { id: "all", label: "All recordings" },
+  { id: "link", label: "Shared" },
+  { id: "private", label: "Private" },
 ];
 
 export function isLibraryFilter(
@@ -25,14 +25,6 @@ export type LibrarySort = (typeof SORT_OPTIONS)[number]["id"];
 
 export function isLibrarySort(value: string | undefined): value is LibrarySort {
   return SORT_OPTIONS.some((option) => option.id === value);
-}
-
-export function countByPrivacy(videos: Video[]): Record<LibraryFilter, number> {
-  return {
-    all: videos.length,
-    link: videos.filter((video) => video.privacy === "link").length,
-    private: videos.filter((video) => video.privacy === "private").length,
-  };
 }
 
 export const PRIVACY_LABEL: Record<VideoPrivacy, string> = {

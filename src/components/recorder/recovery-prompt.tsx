@@ -94,15 +94,13 @@ export function RecoveryPrompt() {
               Unsaved recording found
             </DialogTitle>
             <DialogDescription className="text-[13px]">
-              A recording from {when} was never saved. Want it back?
+              A recording from {when} wasn&apos;t saved. Would you like to recover it?
             </DialogDescription>
           </div>
         </div>
 
         <div className="flex items-center gap-3 rounded-[18px] bg-muted p-3.5 font-mono text-[12px] text-muted-foreground">
           <span>{formatBytes(found.sizeBytes)}</span>
-          <span>·</span>
-          <span>{found.finalized ? "Processed" : "Raw capture"}</span>
         </div>
 
         <div className="flex gap-2.5">
@@ -110,7 +108,7 @@ export function RecoveryPrompt() {
             Discard
           </Button>
           <Button size="lg" className="flex-1" onClick={recover}>
-            Recover it
+            Recover recording
           </Button>
         </div>
         </DialogBody>

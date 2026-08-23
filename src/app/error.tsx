@@ -55,7 +55,7 @@ export default function RootError({
         title={online ? "We couldn’t reach Noom." : "You’re offline."}
         body={
           online
-            ? "The app couldn’t load your account. That’s usually the server waking up — it sleeps when nobody is using it and takes a moment to come back."
+            ? "Noom couldn’t load your account. Try again in a moment."
             : "Your browser says there’s no connection. Nothing is lost; the page will work again once you’re back."
         }
         note={<ErrorDigest digest={error.digest} />}

@@ -121,6 +121,10 @@ export interface UploadInit {
 export interface PartUrl {
   partNumber: number;
   url: string;
+  /**
+   * Signed into the URL. The uploaded slice must be exactly this many bytes or
+   * B2 rejects it with 403; `multipart.ts` verifies the boundary before PUT.
+   */
   contentLength: number;
 }
 
@@ -135,6 +139,11 @@ export interface ApiErrorDetail {
   message: string;
 }
 
+/**
+ * An API error with the stable machine code the server sends. UI decisions must
+ * branch on `code`, never human copy in `message`, so wording can change without
+ * changing behavior and distinct remedies remain distinct.
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -158,6 +167,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       ...(init.body ? { "content-type": "application/json" } : {}),
       ...init.headers,
     },
+    // The session cookie is first-party and host-only. Spell this out rather
+    // than relying on a fetch default changing underneath the auth boundary.
     credentials: "same-origin",
   });
 
@@ -179,6 +190,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
+/**
+ * Browser-originated video operations only. Library reads stay in Server
+ * Components, while deletion stays in a Server Action so it can revalidate the
+ * pages and quota UI it changes instead of creating a second mutation path.
+ */
 export const videosApi = {
   create(input: CreateVideoInput) {
     return request<ApiVideo>("/videos", {

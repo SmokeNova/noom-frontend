@@ -89,9 +89,8 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         // Roomier than the stock `px-1.5 py-1`: at that size the rows read as
-        // one dense block of text with no target to speak of, and the menus
-        // this app uses are
-        // short lists where a comfortable row costs nothing.
+        // one dense block of text with no target to speak of. The app's menus
+        // are short lists, so a comfortable row costs nothing.
         "group/dropdown-menu-item relative flex min-h-8 cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
         className
       )}

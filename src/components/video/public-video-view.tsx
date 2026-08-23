@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { TranscriptList } from "./transcript-list";
 import { ChaptersList } from "./chapters-list";
@@ -27,7 +28,6 @@ export function PublicVideoView({
   signedIn: boolean;
 }) {
   const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
   const tracking = useViewTracking(video.slug, true);
   const {
@@ -43,7 +43,15 @@ export function PublicVideoView({
     : [];
 
   async function copyLink() {
-    if (!(await copyText(window.location.href))) return;
+    if (!(await copyText(window.location.href))) {
+      toast.add({
+        title: "Couldn't copy the link",
+        description: "Your browser blocked clipboard access. Copy the address from the browser bar instead.",
+        type: "error",
+        priority: "high",
+      });
+      return;
+    }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1400);
   }
@@ -53,7 +61,7 @@ export function PublicVideoView({
   ) : (
     <ReadOnlyEmptyState>
       {!video.hasTranscript
-        ? "This video doesn't have a transcript."
+        ? "This recording doesn't have a transcript."
         : transcriptPending
           ? "Loading transcript…"
           : transcriptError
@@ -76,7 +84,7 @@ export function PublicVideoView({
               nativeButton={false}
               render={<Link href="/signup" />}
             >
-              Record your own
+              Create a recording
             </Button>
           )}
         </div>
@@ -106,8 +114,6 @@ export function PublicVideoView({
                 chapters={chapters}
                 t={t}
                 setT={setT}
-                playing={playing}
-                setPlaying={setPlaying}
                 tracking={tracking}
               />
 
@@ -169,7 +175,7 @@ export function PublicVideoView({
                       />
                     ) : (
                       <ReadOnlyEmptyState>
-                        This video doesn&apos;t have chapters.
+                        This recording doesn&apos;t have chapters.
                       </ReadOnlyEmptyState>
                     ),
                 },

@@ -175,10 +175,10 @@ export function useRecordingUpload(): UseRecordingUploadResult {
         recordingMode: surfaceToRecordingMode(state.resolvedSource),
         hasAudio: state.mic || state.gotSystemAudio,
         /**
-         * Sent with the create rather than PATCHed afterwards, so a recording
-         * the user filed into "Client work" is never briefly in Unsorted — and
-         * so a failure to file is a failure to save, which the screen already
-         * knows how to report, rather than a silent no-op after a green tick.
+       * Sent with the create rather than PATCHed afterwards so the recording's
+       * access rule is correct from its first persisted state. A failure to
+       * apply that rule is therefore a failure to save, which this screen
+       * already knows how to report.
          */
         signal: controller.signal,
         onProgress: (p) => {
@@ -289,11 +289,11 @@ function toStep(phase: ProcessingPhase, uploadPhase: UploadPhase): ProcessingSte
 
 function detailFor(phase: ProcessingPhase, finalized: FinalizedRecording | null): string | null {
   if (phase === "finalizing") {
-    return "Writing a seek index so the scrubber works, and grabbing a thumbnail.";
+    return "Optimizing playback and creating a thumbnail.";
   }
   if (phase === "ready" && finalized && !finalized.remuxed) {
     // Honest rather than silent: the file plays, but seeking may be imprecise.
-    return "This recording couldn't be re-indexed, so seeking may be approximate. It will still play.";
+    return "Playback is ready, but seeking may be less precise.";
   }
   return null;
 }

@@ -21,9 +21,9 @@ import { ExtractAudioError } from "@/lib/media/extract-audio";
 import type { Video } from "@/lib/types";
 
 const STAGE_LABEL: Record<string, string> = {
-  downloading: "Fetching the recording…",
+  downloading: "Downloading the recording…",
   extracting: "Preparing the audio…",
-  uploading: "Sending it off…",
+  uploading: "Uploading audio…",
 };
 
 /**
@@ -81,7 +81,7 @@ export function TranscriptPanel({
   }
 
   if (!aiEnabled) {
-    return <Empty text="Transcripts aren't switched on for this deployment." />;
+    return <Empty text="Transcripts are unavailable right now." />;
   }
 
   if (video.status !== "ready") {
@@ -100,11 +100,11 @@ export function TranscriptPanel({
     return (
       <LoadingScreen
         className="min-h-0 px-4 py-10"
-        label={stage ? STAGE_LABEL[stage] : "Writing the transcript…"}
+        label={stage ? STAGE_LABEL[stage] : "Generating transcript…"}
         hint={
           stage === "downloading"
-            ? "Your browser needs the recording to pull the audio out of it."
-            : "This usually takes a few seconds. You can leave this page — it keeps going."
+            ? "The recording is being downloaded again to prepare its audio."
+            : "You can leave this page while generation continues."
         }
       />
     );
@@ -229,8 +229,8 @@ export function TranscriptPanel({
       )}
       {canRetry && (
         <span className="max-w-[36ch] text-wrap-pretty text-[11.5px] text-muted-foreground">
-          Your browser downloads the recording to pull the audio out. Turn
-          transcripts on in Settings and new recordings do this on their own.
+          Generating a transcript may download the recording again to prepare
+          its audio.
         </span>
       )}
       {/*

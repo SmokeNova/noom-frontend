@@ -98,8 +98,7 @@ export default function GlobalError({
             Noom couldn’t start.
           </h1>
           <p className="noom-muted" style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "#6b6b7b" }}>
-            Something failed before the app could load. Reloading usually fixes it — nothing you
-            recorded is affected.
+            Try loading Noom again. Recordings already saved to your library are not affected.
           </p>
 
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>

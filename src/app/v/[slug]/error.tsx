@@ -38,10 +38,10 @@ export default function WatchError({
         tone="danger"
         icon={online ? PlugZap : WifiOff}
         code={online ? "Error · unreachable" : "Error · offline"}
-        title={online ? "This video wouldn’t load." : "You’re offline."}
+        title={online ? "This recording wouldn’t load." : "You’re offline."}
         body={
           online
-            ? "Something went wrong on our side while opening this recording. The link is probably fine — trying again is worth a shot."
+            ? "Something went wrong while opening this recording. Try again."
             : "Your browser says there’s no connection. The link will still work once you’re back online."
         }
         note={

@@ -17,8 +17,8 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <AuthScreen
-      title="Welcome back."
-      subtitle="Sign in to your library, your links and everything you've recorded."
+      title="Sign in to Noom"
+      subtitle="Access your recordings and settings."
       footer={
         <>
           New here?{" "}

@@ -67,7 +67,7 @@ export function VideoCard({ video }: { video: Video }) {
             size="icon-sm"
             className="flex-none text-muted-foreground hover:text-primary"
             aria-label={`Download ${video.title}`}
-            title="Download video"
+            title="Download recording"
           />
         )}
       </div>

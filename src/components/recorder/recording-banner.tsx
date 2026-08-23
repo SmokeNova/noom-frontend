@@ -188,8 +188,8 @@ function LiveBar() {
       {missingSystemAudio && (
         <span className="pointer-events-auto flex items-center gap-2 rounded-full bg-foreground px-3 py-1.5 text-[11.5px] font-semibold text-background">
           <VolumeX className="size-3.5" strokeWidth={2.25} />
-          System audio isn&apos;t being captured — the picker&apos;s “Share audio” box wasn&apos;t
-          ticked.
+          System audio isn&apos;t being recorded. Stop and start again, then select “Share audio” in
+          the browser picker.
         </span>
       )}
     </div>

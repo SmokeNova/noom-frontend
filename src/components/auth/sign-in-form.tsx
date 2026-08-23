@@ -63,7 +63,7 @@ export function SignInForm() {
         label="Email"
         type="email"
         autoComplete="email"
-        placeholder="you@company.com"
+        placeholder="you@example.com"
         error={errors.email?.message}
         {...register("email")}
       />

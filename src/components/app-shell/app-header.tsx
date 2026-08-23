@@ -18,7 +18,7 @@ import {
 import { signOut } from "@/lib/auth/client";
 import { SIGN_IN_PATH } from "@/lib/auth/routes";
 import type { AppUser } from "@/lib/auth/app-user";
-import { formatBytes, type LibrarySummary } from "@/lib/library-summary";
+import type { LibrarySummary } from "@/lib/library-summary";
 import { cn } from "@/lib/utils";
 
 export function AppHeader({
@@ -118,7 +118,7 @@ export function AppHeader({
 
           <div className="mx-1 mb-2 rounded-xl bg-primary-soft p-3">
             <div className="mb-2 flex items-center justify-between gap-2 text-xs font-bold">
-              <span>Video allowance</span>
+              <span>Recordings</span>
               <span className="font-mono text-primary">
                 {summary.quota.videoCount}/{summary.quota.maxVideos}
               </span>
@@ -129,9 +129,6 @@ export function AppHeader({
                 style={{ width: `${usedPercent}%` }}
               />
             </div>
-            <p className="mt-2 font-mono text-[10.5px] text-primary">
-              {formatBytes(summary.quota.storageBytes)} stored
-            </p>
           </div>
 
           <DropdownMenuItem render={<Link href="/settings" />}>

@@ -4,6 +4,8 @@ import { apiJson } from "@/lib/api/server";
 import type { ApiVideo, ApiVideoPage } from "@/lib/api/client";
 import type { Video } from "@/lib/types";
 
+// The library does not paginate yet. Keep this above the backend's per-user
+// video quota (currently 10) or the grid and filter results become incomplete.
 const PAGE_LIMIT = 50;
 
 export interface LibraryQuery {

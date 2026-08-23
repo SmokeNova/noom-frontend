@@ -16,16 +16,11 @@ import {
   isLibraryFilter,
   isLibrarySort,
   SORT_OPTIONS,
-  type LibraryFilter,
 } from "@/lib/library-filters";
 
 const SEARCH_DEBOUNCE_MS = 350;
 
-export function LibraryControls({
-  counts,
-}: {
-  counts: Record<LibraryFilter, number>;
-}) {
+export function LibraryControls() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -38,7 +33,7 @@ export function LibraryControls({
   const [lastQuery, setLastQuery] = useState(query);
   const visibilityItems = FILTER_OPTIONS.map((option) => ({
     value: option.id,
-    label: `${option.label} (${counts[option.id]})`,
+    label: option.label,
   }));
 
   if (query !== lastQuery) {
@@ -95,7 +90,7 @@ export function LibraryControls({
           }
         >
           <SelectTrigger
-            aria-label="Filter videos by visibility"
+            aria-label="Filter recordings by visibility"
             className="h-11 w-full min-w-0 rounded-full bg-background px-4 data-[size=default]:h-11 sm:w-[180px]"
           >
             <SelectValue />
@@ -103,7 +98,7 @@ export function LibraryControls({
           <SelectContent align="end">
             {FILTER_OPTIONS.map((option) => (
               <SelectItem key={option.id} value={option.id}>
-                {option.label} ({counts[option.id]})
+                {option.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -122,7 +117,7 @@ export function LibraryControls({
           }
         >
           <SelectTrigger
-            aria-label="Sort videos"
+            aria-label="Sort recordings"
             className="h-11 w-full min-w-0 rounded-full bg-background px-4 data-[size=default]:h-11 sm:w-[165px]"
           >
             <SelectValue />

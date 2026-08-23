@@ -62,7 +62,7 @@ export function SignUpForm() {
         label="Email"
         type="email"
         autoComplete="email"
-        placeholder="you@company.com"
+        placeholder="you@example.com"
         error={errors.email?.message}
         {...register("email")}
       />
@@ -79,7 +79,7 @@ export function SignUpForm() {
          * long passphrase — and a rule the server does not enforce would be a
          * lie besides.
          */
-        hint={`${PASSWORD_MIN_LENGTH} characters or more. A passphrase beats a puzzle.`}
+        hint={`Use ${PASSWORD_MIN_LENGTH} characters or more.`}
         {...register("password")}
       />
 

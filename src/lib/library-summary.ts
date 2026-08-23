@@ -27,7 +27,7 @@ export function recordingBlockedReason(summary: LibrarySummary | null): string |
     return "Storage is full — new recordings are paused. Playback and sharing still work.";
   }
   if (summary.quota.videoCount >= summary.quota.maxVideos) {
-    return `You've used all ${summary.quota.maxVideos} of your videos. Delete one to record another.`;
+    return `You've used all ${summary.quota.maxVideos} recording slots. Delete one to record another.`;
   }
   return null;
 }

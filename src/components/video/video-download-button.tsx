@@ -32,7 +32,7 @@ export function VideoDownloadButton({
     } catch {
       toast.add({
         type: "error",
-        title: "Download failed",
+        title: "Couldn't download the recording",
         description: "Couldn't prepare this recording. Try again.",
       });
     } finally {

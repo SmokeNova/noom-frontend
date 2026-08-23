@@ -41,7 +41,7 @@ export function AiTranscriptsSection({
   return (
     <section className="flex flex-col gap-4.5 rounded-3xl border border-border p-5.5">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[17px] font-extrabold tracking-tight">AI transcripts</h2>
+        <h2 className="text-[17px] font-extrabold tracking-tight">Automatic transcripts</h2>
         <p className="text-[13.5px] text-muted-foreground">
           Searchable transcripts, chapters and a suggested title.
         </p>
@@ -49,8 +49,7 @@ export function AiTranscriptsSection({
 
       {!aiEnabled && (
         <p className="rounded-2xl bg-muted px-4 py-3 text-[12.5px] text-muted-foreground">
-          AI generation is not configured on this deployment yet. Your default is still saved for
-          when it becomes available.
+          Automatic transcripts are unavailable right now. Your preference will be saved.
         </p>
       )}
 
@@ -68,7 +67,7 @@ export function AiTranscriptsSection({
           <span className="text-[12.5px] text-wrap-pretty text-muted-foreground">
             {enabled
               ? "Every recording you save gets a transcript automatically."
-              : "Off — you can still generate one per video from its page."}
+              : "Off — generate a transcript manually from any recording page."}
           </span>
         </div>
         <Switch
@@ -85,13 +84,13 @@ export function AiTranscriptsSection({
         label="Transcripts used"
         used={quota.used}
         total={quota.total}
-        hint="Each generation counts once. Deleting a transcript or its recording doesn't give it back."
+        hint="Each successful generation counts once. Regenerating a transcript counts again."
         tone="plain"
       />
 
       <p className="text-[12.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-        Transcription uses only the audio your browser extracts. The recording itself never passes
-        through the API, and sharing never invokes AI.
+        When you generate a transcript, Noom sends only the recording&apos;s audio to Google Gemini for
+        processing.
       </p>
     </section>
   );

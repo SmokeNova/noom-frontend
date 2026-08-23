@@ -57,6 +57,7 @@ export function SettingsView({
               <Button
                 key={tile.id}
                 variant="outline"
+                aria-pressed={active}
                 onClick={() => setTheme(tile.id)}
                 className={cn(
                   "h-auto flex-col items-stretch justify-start gap-3 rounded-[20px] border-2 p-3.5 text-left whitespace-normal",

@@ -17,7 +17,7 @@ import { messageOf, toastError, toastSuccess } from "@/lib/toast";
  *
  * This is the one card on the page whose values live on the server, so it is
  * also the only one that can fail — which is why it has a Save button rather
- * than the save-as-you-type the theme controls use. A name is a field somebody
+ * than the immediate-save pattern used by preference controls. A name is a field somebody
  * is *in the middle of typing*; committing every keystroke would write "M",
  * "Ma", "May" and then race the last two.
  */
@@ -64,7 +64,7 @@ export function AccountSection({
       await meApi.updateProfile({ displayName: name.trim() });
       setSaved(true);
       /**
-       * The name is rendered by the sidebar and by every watch page, both of
+       * The name is rendered by the app header and by every watch page, both of
        * which are server-rendered — so the write is only half done until the
        * server re-renders with it.
        */
@@ -72,7 +72,7 @@ export function AccountSection({
     } catch (error) {
       toastError(
         "Couldn’t save your name.",
-        messageOf(error, "The server didn’t accept the change. Try again in a moment."),
+        messageOf(error, "The change wasn’t saved. Try again in a moment."),
       );
     } finally {
       setSaving(false);
@@ -144,7 +144,7 @@ export function AccountSection({
     } catch (error) {
       toastError(
         "Couldn’t remove your picture.",
-        messageOf(error, "The server didn’t accept the change. Try again in a moment."),
+        messageOf(error, "The change wasn’t saved. Try again in a moment."),
       );
     } finally {
       setBusy(null);
@@ -156,7 +156,7 @@ export function AccountSection({
       <div className="flex flex-col gap-1">
         <span className="text-[17px] font-extrabold tracking-tight">Account</span>
         <span className="text-[13.5px] text-muted-foreground">
-          This is what viewers see on every video you share.
+          Manage the name and photo shown on shared recordings.
         </span>
       </div>
 
@@ -210,7 +210,7 @@ export function AccountSection({
             )}
           </div>
           <span className="text-[12.5px] text-muted-foreground text-wrap-pretty">
-            {`JPEG, PNG or WebP, at least ${AVATAR.minSourceSize}×${AVATAR.minSourceSize}. It’s cropped to a square and resized in your browser before it’s uploaded.`}
+            {`JPEG, PNG or WebP. At least ${AVATAR.minSourceSize}×${AVATAR.minSourceSize} px; square photos work best.`}
           </span>
           {/*
             The one native control in the app, and it stays native: a file
@@ -267,14 +267,14 @@ export function AccountSection({
             aria-describedby="account-email-hint"
           />
           <span id="account-email-hint" className="text-[12px] text-muted-foreground">
-            Your sign-in address can’t be changed yet.
+            Email changes aren&apos;t available.
           </span>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
         <span className="text-[12.5px] text-muted-foreground">
-          Changes apply to every share page instantly.
+          Your name and photo appear on shared recordings.
         </span>
         <Button className="h-10.5 px-6" disabled={!canSave} onClick={() => void saveName()}>
           {saving ? "Saving…" : saved && !dirty ? "Saved" : "Save changes"}

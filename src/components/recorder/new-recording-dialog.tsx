@@ -229,8 +229,8 @@ export function NewRecordingDialog({
     } catch (err) {
       setErrorMessage(
         err instanceof CaptureError && err.kind === "cancelled"
-          ? "Screen sharing was cancelled — pick a source and try again."
-          : "Couldn't start screen capture. Please try again."
+          ? "Screen sharing was cancelled. Pick a source and try again."
+          : "Couldn't start screen recording. Try again."
       );
       setStarting(false);
     }
@@ -247,12 +247,12 @@ export function NewRecordingDialog({
   ];
   const micValue = !mic ? MIC_OFF : (micDeviceId ?? MIC_DEFAULT);
   const micHint = !mic
-    ? "No voice-over."
+    ? "Microphone off"
     : micPermission === "requesting"
       ? "Requesting access…"
       : micPermission === "denied"
-        ? "Blocked by your browser."
-        : "Mixed into the recording.";
+        ? "Allow microphone access in your browser settings."
+        : "Included in the recording";
 
   const SourceIcon = SOURCES.find((s) => s.value === source)?.icon ?? Monitor;
 
@@ -268,16 +268,15 @@ export function NewRecordingDialog({
           </DialogTitle>
           <DialogDescription className="text-[13px]">
             {supported
-              ? "Pick what to capture, then start. You can pause anytime."
-              : "This browser can't capture your screen."}
+              ? "Choose what to capture, then start. You can pause at any time."
+              : "Screen recording isn't supported here."}
           </DialogDescription>
         </div>
 
         {!supported ? (
           <>
             <p className="text-[13px] text-muted-foreground text-wrap-pretty">
-              Noom&apos;s recorder needs a desktop browser with screen-capture support — Chrome or
-              Edge work best.
+              Use a desktop version of Chrome or Edge to record your screen.
             </p>
             <Button size="lg" onClick={() => handleOpenChange(false)}>
               Got it
@@ -286,7 +285,7 @@ export function NewRecordingDialog({
         ) : (
           <>
             <div className="flex flex-col">
-              <SettingRow label="Capture" hint="Your browser confirms the source.">
+              <SettingRow label="Capture" hint="You'll choose the exact source in your browser.">
                 <Select
                   items={SOURCES}
                   value={source}
@@ -326,7 +325,10 @@ export function NewRecordingDialog({
                 </Select>
               </SettingRow>
 
-              <SettingRow label="System audio" hint="Tick “Share audio” in the picker too.">
+              <SettingRow
+                label="System audio"
+                hint="Also select “Share audio” in the browser picker."
+              >
                 <Switch
                   checked={sysAudio}
                   onCheckedChange={setSysAudio}

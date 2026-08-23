@@ -11,7 +11,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { videoId } = await params;
   const video = await getMyVideo(videoId);
-  return { title: video ? video.title : "Video" };
+  return { title: video ? video.title : "Recording" };
 }
 
 /**

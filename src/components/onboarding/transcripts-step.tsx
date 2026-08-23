@@ -7,22 +7,25 @@ import { completeOnboarding } from "@/app/onboarding/actions";
 import { OnboardingBackLink } from "@/components/onboarding/onboarding-nav";
 import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
-import { useOnboardingStore } from "@/lib/stores/onboarding-store";
+import type { OnboardingVisibility } from "@/lib/onboarding";
 
 const PERKS = [
-  "A transcript you can search and click",
-  "Chapters and timestamps, generated for you",
-  "A suggested title you can take or leave",
+  "Search and click through the transcript",
+  "Jump between generated chapters",
+  "Review a suggested title",
 ];
 
-export function OnboardingTranscriptsStep() {
+export function OnboardingTranscriptsStep({
+  defaultVisibility,
+}: {
+  defaultVisibility: OnboardingVisibility;
+}) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
 
   function finish(transcriptsEnabled: boolean) {
     setError(null);
-    const defaultVisibility = useOnboardingStore.getState().defaultPrivacy;
 
     startSaving(async () => {
       const result = await completeOnboarding({ defaultVisibility, transcriptsEnabled });
@@ -40,10 +43,10 @@ export function OnboardingTranscriptsStep() {
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[26px] leading-tight font-extrabold tracking-tight sm:text-[27px]">
-            Transcribe new recordings?
+            Create transcripts automatically?
           </h1>
           <span className="text-sm leading-[1.6] text-muted-foreground text-wrap-pretty">
-            Noom can generate the transcript, chapters, and a suggested title after each upload.
+            Automatically create a transcript, chapters, and a suggested title for each new recording.
           </span>
         </div>
 
@@ -53,9 +56,9 @@ export function OnboardingTranscriptsStep() {
               <Sparkles className="size-4" strokeWidth={2.25} />
             </div>
             <div className="flex flex-col gap-0.5">
-              <span className="text-[14.5px] font-extrabold">AI transcript default</span>
+              <span className="text-[14.5px] font-extrabold">Automatic transcripts</span>
               <span className="text-[12.5px] text-muted-foreground">
-                You can still change this per recording.
+                Change this for individual recordings at any time.
               </span>
             </div>
           </div>
@@ -73,13 +76,13 @@ export function OnboardingTranscriptsStep() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
-        <OnboardingBackLink href="/onboarding/workspace" />
+        <OnboardingBackLink href={`/onboarding/workspace?visibility=${defaultVisibility}`} />
         <div className="flex-1" />
         <Button variant="ghost" size="lg" disabled={isSaving} onClick={() => finish(false)}>
-          Keep it off
+          Not now
         </Button>
         <Button size="lg" disabled={isSaving} onClick={() => finish(true)}>
-          {isSaving ? "Saving…" : "Turn it on"}
+          {isSaving ? "Saving…" : "Create transcripts automatically"}
         </Button>
       </div>
     </div>

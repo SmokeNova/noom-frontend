@@ -5,7 +5,7 @@ import { requireOnboardingUser } from "@/lib/auth/dal";
 export const dynamic = "force-dynamic";
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
-  await requireOnboardingUser();
+  const me = await requireOnboardingUser();
 
   return (
     <div className="flex min-h-dvh items-start justify-center bg-muted/40 px-4 py-8 sm:items-center sm:py-10">
@@ -14,7 +14,7 @@ export default async function OnboardingLayout({ children }: { children: React.R
           <BrandMark size={30} />
           <BrandWordmark />
         </div>
-        <OnboardingProgress />
+        <OnboardingProgress aiEnabled={me.aiEnabled} />
         {children}
       </div>
     </div>

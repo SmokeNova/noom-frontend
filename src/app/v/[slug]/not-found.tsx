@@ -21,26 +21,18 @@ export default function WatchNotFound() {
     >
       <StatusScreen
         icon={VideoOff}
-        code="Error 404 · video"
-        title="This video isn't available."
+        code="Error 404 · recording"
+        title="This recording isn't available."
         body="The link may be wrong, the recording may have been deleted, or its owner may have made it private."
-        note="Ask the owner to switch the video to Anyone with the link and send the link again."
+        note="Ask the owner to set the recording to Anyone with the link, then resend it."
         actions={
           <>
             <Button
               size="xl"
               nativeButton={false}
-              render={<Link href="/login" />}
+              render={<Link href="/library" />}
             >
               Go to my library
-            </Button>
-            <Button
-              variant="outline"
-              size="xl"
-              nativeButton={false}
-              render={<Link href="/" />}
-            >
-              What is Noom?
             </Button>
           </>
         }

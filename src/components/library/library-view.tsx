@@ -1,12 +1,7 @@
 import { Suspense } from "react";
 import { NewRecordingButton } from "@/components/app-shell/new-recording-button";
 import { getMyVideos } from "@/lib/api/videos";
-import {
-  countByPrivacy,
-  isLibraryFilter,
-  isLibrarySort,
-  SORT_OPTIONS,
-} from "@/lib/library-filters";
+import { isLibraryFilter, isLibrarySort, SORT_OPTIONS } from "@/lib/library-filters";
 import { plural } from "@/lib/format";
 import { LibraryControls } from "./library-controls";
 import { VideoCard } from "./video-card";
@@ -25,15 +20,7 @@ export async function LibraryView({
   const sort = isLibrarySort(sortRaw) ? sortRaw : "newest";
   const query = typeof params.q === "string" ? params.q : "";
 
-  const allVideosPromise = getMyVideos();
-  const isDefaultQuery = filter === "all" && !query && sort === "newest";
-  const videosPromise = isDefaultQuery
-    ? allVideosPromise
-    : getMyVideos({ filter, q: query || undefined, sort });
-  const [videos, allVideos] = await Promise.all([
-    videosPromise,
-    allVideosPromise,
-  ]);
+  const videos = await getMyVideos({ filter, q: query || undefined, sort });
 
   const totalViews = videos.reduce((sum, video) => sum + video.views, 0);
   const isFiltered = filter !== "all" || query.length > 0;
@@ -48,8 +35,7 @@ export async function LibraryView({
             Library
           </h1>
           <span className="text-sm font-medium text-muted-foreground">
-            {plural(videos.length, "video")} ·{" "}
-            {plural(totalViews, "total view")}
+            {plural(videos.length, "recording")} · {plural(totalViews, "view")}
             {sort !== "newest" && ` · ${sortLabel.toLowerCase()}`}
           </span>
         </div>
@@ -57,18 +43,18 @@ export async function LibraryView({
       </div>
 
       <Suspense fallback={null}>
-        <LibraryControls counts={countByPrivacy(allVideos)} />
+        <LibraryControls />
       </Suspense>
 
       {videos.length === 0 ? (
         <EmptyState
-          title={isFiltered ? "No videos match" : "No recordings yet"}
+          title={isFiltered ? "No matching recordings" : "Your library is empty"}
           description={
             isFiltered
               ? query
                 ? "Nothing matches that title or transcript. Try another term or clear the filters."
                 : "Try another filter, or clear it to see your whole library."
-              : "Record your screen and your first video will appear here as soon as it finishes uploading."
+              : "Record your screen and your first recording will appear here when it is saved."
           }
           showRecordAction={!isFiltered}
         />
