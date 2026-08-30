@@ -1,35 +1,35 @@
-# Graph Report - noom-frontend  (2026-08-23)
+# Graph Report - noom-frontend  (2026-08-30)
 
 ## Corpus Check
-- 183 files · ~121,411 words
+- 161 files · ~57,503 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 1304 nodes · 2349 edges · 62 communities (52 shown, 10 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.62)
+- 800 nodes · 1757 edges · 48 communities (32 shown, 16 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.65)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1fdd168b`
+- Built from commit: `34f7069c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- sentry-privacy.ts
-- types.ts
+- reportError
+- public-video-view.tsx
 - utils.ts
 - devDependencies
 - account-section.tsx
-- 4) Rules (generation + audit)
+- dal.ts
 - compilerOptions
 - dependencies
-- app/layout.tsx
-- routes.ts
+- toast.tsx
+- requireOnboardedUser
 - components.json
-- 4) Rules (generation + audit)
-- 4) Rules (generation + audit)
-- recording-defaults-section.tsx
-- owner-video-view.tsx
+- server.ts
+- record/layout.tsx
+- settings-view.tsx
+- [slug]/page.tsx
 - { signIn, signUp, signOut }
 - AGENTS.md
 - upload-progress.tsx
@@ -38,96 +38,82 @@
 - pre-commit
 - next.config.ts
 - postcss.config.mjs
-- analytics-panel.tsx
+- Int
 - post-commit
 - Noom frontend
 - post-checkout
-- 4) Rules (generation + audit)
+- Bool
 - CLAUDE.md
 - library-view.tsx
-- 4) Rules (generation + audit)
-- 4) Rules (generation + audit)
-- 4) Rules (generation + audit)
-- reportError
+- Encodable
+- Path
+- String
+- sign-in-form.tsx
 - video-detail-layout.tsx
-- app-header.tsx
-- 4) Rules (generation + audit)
-- take_screenshot.py
-- use-recording-upload.ts
-- skeleton.tsx
-- use-transcript.ts
-- 4) Rules (generation + audit)
 - cn
-- brand-mark.tsx
-- 4) Rules (generation + audit)
-- new-recording-dialog.tsx
-- public-video-view.tsx
-- macos_window_info.swift
-- dal.ts
-- Core tasks (use Sentry CLI)
-- Workflow
-- route.ts
-- Screenshot Capture
-- settings-view.tsx
-- security-best-practices/SKILL.md
+- Namespace
 - api/client.ts
-- take_screenshot.ps1
-- Threat Modeling Prompt Template for LLMs
-- Security Controls and Asset Categories
-- ensure_macos_permissions.sh
+- skeleton.tsx
+- button.tsx
+- new-recording-dialog.tsx
+- Int
+- app-header.tsx
+- route.ts
+- share-dialog.tsx
+- videos.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 119 edges
+1. `cn()` - 108 edges
 2. `reportError()` - 45 edges
-3. `Button()` - 38 edges
-4. `4) Rules (generation + audit)` - 31 edges
-5. `4) Rules (generation + audit)` - 30 edges
-6. `4) Rules (generation + audit)` - 28 edges
-7. `4) Rules (generation + audit)` - 25 edges
-8. `4) Rules (generation + audit)` - 24 edges
-9. `4) Rules (generation + audit)` - 22 edges
-10. `4) Rules (generation + audit)` - 22 edges
+3. `Button()` - 39 edges
+4. `compilerOptions` - 16 edges
+5. `useRecordingUpload()` - 14 edges
+6. `OpfsRecordingBuffer` - 11 edges
+7. `formatClock()` - 11 edges
+8. `requireOnboardedUser()` - 10 edges
+9. `scrubText()` - 10 edges
+10. `removeSession()` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `SettingsPage()` --calls--> `requireOnboardedUser()`  [EXTRACTED]
-  src/app/(app)/settings/page.tsx → src/lib/auth/dal.ts
-- `AvatarBadge()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
-- `AvatarGroup()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
-- `AvatarGroupCount()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/avatar.tsx → src/lib/utils.ts
+- `RecordLayout()` --calls--> `requireOnboardedUser()`  [EXTRACTED]
+  src/app/record/layout.tsx → src/lib/auth/dal.ts
 - `DialogOverlay()` --calls--> `cn()`  [EXTRACTED]
   src/components/ui/dialog.tsx → src/lib/utils.ts
+- `DialogHeader()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `DialogFooter()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/dialog.tsx → src/lib/utils.ts
+- `ProgressTrack()` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/progress.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (62 total, 10 thin omitted)
+## Communities (48 total, 16 thin omitted)
 
-### Community 0 - "sentry-privacy.ts"
-Cohesion: 0.21
-Nodes (14): onRouterTransitionStart, onRequestError, register(), sampleRate(), sentryRuntimeOptions(), sanitizeOperationPath(), sanitizePath(), sanitizeRouteText() (+6 more)
+### Community 0 - "reportError"
+Cohesion: 0.09
+Nodes (34): AppError(), deleteVideoAction(), RootError(), GlobalError(), WatchError(), DeleteDialog(), onRouterTransitionStart, onRequestError (+26 more)
 
-### Community 1 - "types.ts"
-Cohesion: 0.18
-Nodes (12): PrivacyBadge(), STYLES, LABELS, VideoStatusBadge(), VideoThumb(), ChaptersList(), isActive(), PRIVACY_LABEL (+4 more)
+### Community 1 - "public-video-view.tsx"
+Cohesion: 0.06
+Nodes (55): PrivacyBadge(), STYLES, VideoCard(), LABELS, VideoStatusBadge(), VideoThumb(), RecordingPreviewPlayer(), AnalyticsPanel() (+47 more)
 
 ### Community 2 - "utils.ts"
-Cohesion: 0.44
-Nodes (4): TextFieldProps, Input(), Label(), PasswordInput
+Cohesion: 0.30
+Nodes (6): TextFieldProps, ALL_STEPS, OnboardingProgress(), Input(), Label(), PasswordInput
 
 ### Community 3 - "devDependencies"
 Cohesion: 0.05
 Nodes (38): @commitlint/cli, @commitlint/config-conventional, @commitlint/types, eslint, eslint-config-next, husky, devDependencies, @commitlint/cli (+30 more)
 
 ### Community 4 - "account-section.tsx"
-Cohesion: 0.13
-Nodes (17): toast, SuggestedTitle(), transcriptsApi, AVATAR, AVATAR_ERROR_MESSAGE, AvatarError, prepareAvatar(), PrepareAvatarError (+9 more)
+Cohesion: 0.19
+Nodes (10): LoadingScreen(), SIZES, Spinner(), SpinnerSize, AVATAR, AVATAR_ERROR_MESSAGE, AvatarError, prepareAvatar() (+2 more)
 
-### Community 5 - "4) Rules (generation + audit)"
-Cohesion: 0.04
-Nodes (48): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing request, 2.3 Required audit finding format (+40 more)
+### Community 5 - "dal.ts"
+Cohesion: 0.24
+Nodes (10): LoginPage(), metadata, metadata, SignUpPage(), AuthScreen(), SignInForm(), SignUpForm(), getMe (+2 more)
 
 ### Community 6 - "compilerOptions"
 Cohesion: 0.07
@@ -137,41 +123,37 @@ Nodes (29): dom, dom.asynciterable, dom.iterable, esnext, **/*.mts, .next/dev/ty
 Cohesion: 0.05
 Nodes (43): @base-ui/react, better-auth, class-variance-authority, clsx, @hookform/resolvers, lucide-react, media-chrome, mediabunny (+35 more)
 
-### Community 8 - "app/layout.tsx"
-Cohesion: 0.16
-Nodes (8): jetbrainsMono, metadata, plusJakartaSans, QueryProvider(), ThemeProvider(), Toaster(), TooltipContent(), TooltipProvider()
+### Community 8 - "toast.tsx"
+Cohesion: 0.07
+Nodes (15): jetbrainsMono, metadata, plusJakartaSans, QueryProvider(), ThemeProvider(), toast, Toaster(), TooltipContent() (+7 more)
 
-### Community 9 - "routes.ts"
-Cohesion: 0.22
-Nodes (14): AUTH_PREFIXES, isAuthPath(), isProtectedPath(), isUnder(), NEXT_PARAM, PROTECTED_PREFIXES, SESSION_COOKIE_NAMES, SIGN_IN_PATH (+6 more)
+### Community 9 - "requireOnboardedUser"
+Cohesion: 0.33
+Nodes (7): generateMetadata(), OwnerVideoPage(), metadata, SettingsPage(), SettingsView(), getMyVideo, requireOnboardedUser()
 
 ### Community 10 - "components.json"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
-### Community 11 - "4) Rules (generation + audit)"
-Cohesion: 0.05
-Nodes (43): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing request, 2.3 Required audit finding format (+35 more)
+### Community 11 - "server.ts"
+Cohesion: 0.39
+Nodes (6): ApiFailure, apiFetch(), apiJson(), toUnreachable(), serverEnv, serverEnvSchema
 
-### Community 12 - "4) Rules (generation + audit)"
-Cohesion: 0.05
-Nodes (41): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing request, 2.3 Required audit finding format (+33 more)
+### Community 12 - "record/layout.tsx"
+Cohesion: 0.33
+Nodes (5): dynamic, RecordLayout(), TranscriptPreferenceContext, TranscriptPreferenceProvider(), useTranscriptPreference()
 
-### Community 13 - "recording-defaults-section.tsx"
-Cohesion: 0.25
-Nodes (7): AiTranscriptsSection(), DefaultVisibility, RecordingDefaultsSection(), VISIBILITY_OPTIONS, QuotaMeter(), Switch(), meApi
+### Community 13 - "settings-view.tsx"
+Cohesion: 0.17
+Nodes (11): AccountSection(), AiTranscriptsSection(), DefaultVisibility, RecordingDefaultsSection(), VISIBILITY_OPTIONS, THEME_TILES, QuotaMeter(), Switch() (+3 more)
 
-### Community 14 - "owner-video-view.tsx"
-Cohesion: 0.28
-Nodes (12): VideoCard(), OwnerVideoView(), PublicVideoView(), messageFor(), STAGE_LABEL, TranscriptPanel(), plural(), isRetryable() (+4 more)
+### Community 14 - "[slug]/page.tsx"
+Cohesion: 0.36
+Nodes (6): generateMetadata(), PublicVideoPage(), PublicVideoView(), ApiWatchVideo, getWatchVideo, WatchResult
 
 ### Community 17 - "upload-progress.tsx"
-Cohesion: 0.28
-Nodes (7): STEPS, UploadProgress(), Progress(), ProgressIndicator(), ProgressLabel(), ProgressTrack(), ProgressValue()
-
-### Community 24 - "analytics-panel.tsx"
-Cohesion: 0.23
-Nodes (11): AnalyticsPanel(), percent(), RetentionChart(), isActive(), TranscriptList(), ApiAnalytics, videosApi, formatClock() (+3 more)
+Cohesion: 0.24
+Nodes (8): ProcessingStep, STEPS, UploadProgress(), Progress(), ProgressIndicator(), ProgressLabel(), ProgressTrack(), ProgressValue()
 
 ### Community 25 - "post-commit"
 Cohesion: 0.40
@@ -185,145 +167,69 @@ Nodes (8): Architecture, Errors and user feedback, Key implementation choices, L
 Cohesion: 0.50
 Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
-### Community 28 - "4) Rules (generation + audit)"
-Cohesion: 0.05
-Nodes (40): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing request, 2.3 Required audit finding format (+32 more)
-
 ### Community 30 - "library-view.tsx"
-Cohesion: 0.14
-Nodes (19): metadata, NewRecordingButton(), RecordingLauncherContext, RecordingLauncherValue, EmptyState(), LibraryControls(), LibraryView(), formatCreatedAt() (+11 more)
+Cohesion: 0.11
+Nodes (24): metadata, NewRecordingButton(), RecordingLauncherContext, RecordingLauncherValue, EmptyState(), LibraryControls(), LibraryView(), SelectContent() (+16 more)
 
-### Community 31 - "4) Rules (generation + audit)"
-Cohesion: 0.05
-Nodes (39): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing request, 2.3 Required audit finding format (+31 more)
-
-### Community 32 - "4) Rules (generation + audit)"
-Cohesion: 0.05
-Nodes (37): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing request (frontend perspective), 2.3 Required audit finding format (+29 more)
-
-### Community 33 - "4) Rules (generation + audit)"
-Cohesion: 0.05
-Nodes (36): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing request, 2.3 Required audit finding format (+28 more)
-
-### Community 34 - "reportError"
-Cohesion: 0.05
-Nodes (56): AppError(), RootError(), GlobalError(), metadata, NotFound(), signedInUser(), completeOnboarding(), CompleteOnboardingResult (+48 more)
+### Community 34 - "sign-in-form.tsx"
+Cohesion: 0.06
+Nodes (46): completeOnboarding(), CompleteOnboardingResult, OnboardingLayout(), OnboardingTranscriptsPage(), OnboardingWorkspacePage(), SignOutButton(), FormError(), TextField (+38 more)
 
 ### Community 35 - "video-detail-layout.tsx"
-Cohesion: 0.31
-Nodes (8): Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger(), VideoDetailLayout(), VideoDetailTab, VideoDetailTabs()
+Cohesion: 0.43
+Nodes (6): Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger(), VideoDetailTab
 
-### Community 36 - "app-header.tsx"
-Cohesion: 0.11
-Nodes (18): AppHeader(), Avatar(), AvatarBadge(), AvatarFallback(), AvatarGroup(), AvatarGroupCount(), AvatarImage(), DropdownMenu() (+10 more)
+### Community 36 - "cn"
+Cohesion: 0.16
+Nodes (16): Avatar(), AvatarBadge(), AvatarFallback(), AvatarGroup(), AvatarGroupCount(), AvatarImage(), DropdownMenuCheckboxItem(), DropdownMenuContent() (+8 more)
 
-### Community 38 - "4) Rules (generation + audit)"
-Cohesion: 0.06
-Nodes (35): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 State-changing action (frontend perspective), 2.3 Required audit finding format (+27 more)
+### Community 40 - "api/client.ts"
+Cohesion: 0.05
+Nodes (54): revalidateLibraryAction(), SuggestedTitle(), VideoDownloadButtonProps, ApiChapter, ApiError, ApiErrorDetail, ApiMe, ApiTranscriptSegment (+46 more)
 
-### Community 39 - "take_screenshot.py"
-Cohesion: 0.17
-Nodes (32): activate_app(), capture_linux(), capture_macos(), default_dir(), default_filename(), ensure_macos_permissions(), ensure_parent(), list_macos_windows() (+24 more)
-
-### Community 40 - "use-recording-upload.ts"
-Cohesion: 0.06
-Nodes (48): revalidateLibraryAction(), formatBytes(), RecoveryPrompt(), useTranscriptPreference(), ProcessingStep, ApiVideo, uploadApi, containerOf() (+40 more)
-
-### Community 42 - "use-transcript.ts"
-Cohesion: 0.18
-Nodes (13): ApiTranscript, watchTranscriptApi, extractAudio(), ExtractAudioError, ExtractAudioFailure, ExtractAudioOptions, MAX_AUDIO_BYTES, withTimeout() (+5 more)
-
-### Community 43 - "4) Rules (generation + audit)"
-Cohesion: 0.06
-Nodes (31): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 Dangerous sink (DOM XSS / code execution sink), 2.3 Required audit finding format (+23 more)
-
-### Community 44 - "cn"
-Cohesion: 0.13
-Nodes (21): SelectContent(), SelectGroup(), SelectItem(), SelectLabel(), SelectScrollDownButton(), SelectScrollUpButton(), SelectSeparator(), SelectTrigger() (+13 more)
-
-### Community 45 - "brand-mark.tsx"
-Cohesion: 0.22
-Nodes (8): dynamic, FEATURES, BrandMark(), BrandWordmark(), PILLS, ProductShowcase(), ALL_STEPS, OnboardingProgress()
-
-### Community 46 - "4) Rules (generation + audit)"
-Cohesion: 0.06
-Nodes (31): 0) Safety, boundaries, and anti-abuse constraints (MUST FOLLOW), 1.1 Generation mode (default), 1.2 Passive review mode (always on while editing), 1.3 Active audit mode (explicit scan request), 1) Operating modes, 2.1 Untrusted input (treat as attacker-controlled unless proven otherwise), 2.2 High-risk “sinks” in jQuery contexts, 2.3 Required audit finding format (+23 more)
+### Community 45 - "button.tsx"
+Cohesion: 0.14
+Nodes (17): NotFound(), signedInUser(), dynamic, FEATURES, hasSession(), WatchNotFound(), BrandMark(), BrandWordmark() (+9 more)
 
 ### Community 47 - "new-recording-dialog.tsx"
 Cohesion: 0.06
 Nodes (50): formatBytes(), RecordProcessingPage(), NewRecordingDialog(), QUALITIES, SOURCES, LiveBar(), RecordingBanner(), SURFACE_LABEL (+42 more)
 
-### Community 48 - "public-video-view.tsx"
-Cohesion: 0.16
-Nodes (10): RecordingPreviewPlayer(), MediaChromePlayer(), PLAYBACK_RATES, VideoDownloadButton(), VideoDownloadButtonProps, PLACEHOLDER_BY_STATUS, VideoPlayer(), watchApi (+2 more)
-
-### Community 49 - "macos_window_info.swift"
-Cohesion: 0.19
-Nodes (16): Response, Int, screenCaptureGranted(), Status, Bounds, rank(), Response, Int (+8 more)
-
-### Community 50 - "dal.ts"
-Cohesion: 0.10
-Nodes (26): AppLayout(), dynamic, generateMetadata(), OwnerVideoPage(), OnboardingLayout(), OnboardingTranscriptsPage(), OnboardingWorkspacePage(), dynamic (+18 more)
-
-### Community 51 - "Core tasks (use Sentry CLI)"
-Cohesion: 0.13
-Nodes (14): 1) List issues (ordered by most recent), 2) Resolve an issue short ID to issue detail, 3) Issue detail, 4) Issue events, 5) Event detail, 6) AI-powered root cause analysis, 7) AI-powered fix plan, Core tasks (use Sentry CLI) (+6 more)
-
-### Community 52 - "Workflow"
-Cohesion: 0.14
-Nodes (13): 1) Scope and extract the system model, 2) Derive boundaries, assets, and entry points, 3) Calibrate assets and attacker capabilities, 4) Enumerate threats as abuse paths, 5) Prioritize with explicit likelihood and impact reasoning, 6) Validate service context and assumptions with the user, 7) Recommend mitigations and focus paths, 8) Run a quality check before finalizing (+5 more)
+### Community 50 - "app-header.tsx"
+Cohesion: 0.20
+Nodes (13): AppLayout(), dynamic, AppHeader(), AppShell(), DropdownMenu(), DropdownMenuTrigger(), AppUser, initialsOf() (+5 more)
 
 ### Community 53 - "route.ts"
-Cohesion: 0.09
-Nodes (23): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+15 more)
+Cohesion: 0.20
+Nodes (10): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+2 more)
 
-### Community 54 - "Screenshot Capture"
-Cohesion: 0.15
-Nodes (12): Direct OS commands (fallbacks), Error handling, Linux, Linux prerequisites and selection logic, macOS, macOS and Linux (Python helper), macOS permission preflight (reduce repeated prompts), Multi-display behavior (+4 more)
+### Community 55 - "share-dialog.tsx"
+Cohesion: 0.29
+Nodes (10): ThemeToggle(), DialogBody(), PRIVACY_OPTIONS, ShareDialog(), subscribe(), useIsClient(), copyText(), relativeShareUrl() (+2 more)
 
-### Community 55 - "settings-view.tsx"
-Cohesion: 0.23
-Nodes (8): metadata, SettingsPage(), ThemeToggle(), AccountSection(), SettingsView(), THEME_TILES, subscribe(), useIsClient()
-
-### Community 56 - "security-best-practices/SKILL.md"
-Cohesion: 0.18
-Nodes (10): A note on TLS, Avoid Using Incrementing IDs for Public IDs of Resources, Fixes, General Security Advice, Overrides, Overview, Report Format, Security Best Practices (+2 more)
-
-### Community 57 - "api/client.ts"
-Cohesion: 0.12
-Nodes (14): ApiChapter, ApiError, ApiErrorDetail, ApiMe, ApiTranscriptSegment, ApiVideoPage, CompletedPart, CreateVideoInput (+6 more)
-
-### Community 60 - "take_screenshot.ps1"
-Cohesion: 0.53
-Nodes (4): Get-DefaultDirectory(), Get-Timestamp(), New-DefaultFilename(), Resolve-OutputPath()
-
-### Community 61 - "Threat Modeling Prompt Template for LLMs"
-Cohesion: 0.40
-Nodes (4): Repository summary prompt, System prompt, Threat Modeling Prompt Template for LLMs, User prompt template
-
-### Community 62 - "Security Controls and Asset Categories"
-Cohesion: 0.40
-Nodes (4): Asset categories (pick only what applies), Mitigation phrasing patterns, Security control categories, Security Controls and Asset Categories
+### Community 57 - "videos.ts"
+Cohesion: 0.24
+Nodes (7): ApiVideoPage, ApiError, formatCreatedAt(), formatDuration(), LibraryQuery, toVideo(), VideoSort
 
 ## Knowledge Gaps
-- **572 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+567 more)
+- **192 isolated node(s):** `Product surfaces`, `Architecture`, `Errors and user feedback`, `Routes`, `Local development` (+187 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `cn()` connect `cn` to `types.ts`, `utils.ts`, `reportError`, `app-header.tsx`, `video-detail-layout.tsx`, `account-section.tsx`, `app/layout.tsx`, `skeleton.tsx`, `brand-mark.tsx`, `recording-defaults-section.tsx`, `new-recording-dialog.tsx`, `public-video-view.tsx`, `upload-progress.tsx`, `dal.ts`, `settings-view.tsx`, `analytics-panel.tsx`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
-- **Why does `reportError()` connect `reportError` to `sentry-privacy.ts`, `account-section.tsx`, `use-recording-upload.ts`, `new-recording-dialog.tsx`, `route.ts`, `api/client.ts`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **Why does `Button()` connect `reportError` to `types.ts`, `utils.ts`, `app-header.tsx`, `account-section.tsx`, `cn`, `brand-mark.tsx`, `recording-defaults-section.tsx`, `new-recording-dialog.tsx`, `owner-video-view.tsx`, `public-video-view.tsx`, `settings-view.tsx`, `analytics-panel.tsx`, `library-view.tsx`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **What connects `$schema`, `style`, `rsc` to the rest of the system?**
-  _572 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `cn()` connect `cn` to `public-video-view.tsx`, `utils.ts`, `sign-in-form.tsx`, `account-section.tsx`, `video-detail-layout.tsx`, `toast.tsx`, `requireOnboardedUser`, `skeleton.tsx`, `button.tsx`, `settings-view.tsx`, `new-recording-dialog.tsx`, `upload-progress.tsx`, `app-header.tsx`, `share-dialog.tsx`, `library-view.tsx`?**
+  _High betweenness centrality (0.127) - this node is a cross-community bridge._
+- **Why does `reportError()` connect `reportError` to `sign-in-form.tsx`, `account-section.tsx`, `api/client.ts`, `button.tsx`, `new-recording-dialog.tsx`, `route.ts`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **Why does `Button()` connect `button.tsx` to `reportError`, `public-video-view.tsx`, `sign-in-form.tsx`, `utils.ts`, `account-section.tsx`, `cn`, `toast.tsx`, `api/client.ts`, `settings-view.tsx`, `new-recording-dialog.tsx`, `app-header.tsx`, `share-dialog.tsx`, `library-view.tsx`?**
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
+- **What connects `Product surfaces`, `Architecture`, `Errors and user feedback` to the rest of the system?**
+  _192 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `reportError` be split into smaller, more focused modules?**
+  _Cohesion score 0.08788159111933395 - nodes in this community are weakly interconnected._
+- **Should `public-video-view.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.05925925925925926 - nodes in this community are weakly interconnected._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
-- **Should `account-section.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.1341991341991342 - nodes in this community are weakly interconnected._
-- **Should `4) Rules (generation + audit)` be split into smaller, more focused modules?**
-  _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._
