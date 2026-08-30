@@ -2,10 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AuthScreen } from "@/components/auth/auth-screen";
 import { SignUpForm } from "@/components/auth/sign-up-form";
+import { redirectAuthenticatedUser } from "@/lib/auth/dal";
 
 export const metadata: Metadata = { title: "Create your account" };
 
-export default function SignUpPage() {
+export default async function SignUpPage() {
+  await redirectAuthenticatedUser();
+
   return (
     <AuthScreen
       title="Create your Noom account"

@@ -15,7 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { signOut } from "@/lib/auth/client";
+import { endSession } from "@/lib/auth/end-session";
 import { SIGN_IN_PATH } from "@/lib/auth/routes";
 import type { AppUser } from "@/lib/auth/app-user";
 import type { LibrarySummary } from "@/lib/library-summary";
@@ -42,7 +42,10 @@ export function AppHeader({
   async function handleSignOut() {
     if (signingOut) return;
     setSigningOut(true);
-    await signOut();
+    if (!(await endSession())) {
+      setSigningOut(false);
+      return;
+    }
     router.refresh();
     router.replace(SIGN_IN_PATH);
   }

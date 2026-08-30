@@ -10,6 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { meApi } from "@/lib/api/client";
 import { initialsOf } from "@/lib/auth/app-user";
 import { AVATAR, AvatarError, prepareAvatar } from "@/lib/media/prepare-avatar";
+import { reportError } from "@/lib/observability/report-error";
 import { messageOf, toastError, toastSuccess } from "@/lib/toast";
 
 /**
@@ -121,11 +122,17 @@ export function AccountSection({
     } catch (error) {
       setPending(null);
       if (preview) URL.revokeObjectURL(preview);
+      if (!(error instanceof AvatarError)) {
+        reportError(error, { feature: "profile", operation: "upload_avatar" });
+      }
       toastError(
         "Couldn’t update your picture.",
         error instanceof AvatarError
           ? error.message
-          : messageOf(error, "The upload didn’t finish. Try again in a moment."),
+          : messageOf(
+              error,
+              "The upload didn’t finish. Try again in a moment.",
+            ),
       );
     } finally {
       setBusy(null);
@@ -141,6 +148,7 @@ export function AccountSection({
       setPending(null);
       setPicture(me.profile.avatarUrl);
       router.refresh();
+      toastSuccess("Profile picture removed.");
     } catch (error) {
       toastError(
         "Couldn’t remove your picture.",
@@ -154,7 +162,9 @@ export function AccountSection({
   return (
     <div className="flex flex-col gap-4.5 rounded-3xl border border-border p-5.5">
       <div className="flex flex-col gap-1">
-        <span className="text-[17px] font-extrabold tracking-tight">Account</span>
+        <span className="text-[17px] font-extrabold tracking-tight">
+          Account
+        </span>
         <span className="text-[13.5px] text-muted-foreground">
           Manage the name and photo shown on shared recordings.
         </span>
@@ -266,7 +276,10 @@ export function AccountSection({
             autoComplete="email"
             aria-describedby="account-email-hint"
           />
-          <span id="account-email-hint" className="text-[12px] text-muted-foreground">
+          <span
+            id="account-email-hint"
+            className="text-[12px] text-muted-foreground"
+          >
             Email changes aren&apos;t available.
           </span>
         </div>
@@ -276,7 +289,11 @@ export function AccountSection({
         <span className="text-[12.5px] text-muted-foreground">
           Your name and photo appear on shared recordings.
         </span>
-        <Button className="h-10.5 px-6" disabled={!canSave} onClick={() => void saveName()}>
+        <Button
+          className="h-10.5 px-6"
+          disabled={!canSave}
+          onClick={() => void saveName()}
+        >
           {saving ? "Saving…" : saved && !dirty ? "Saved" : "Save changes"}
         </Button>
       </div>

@@ -80,6 +80,11 @@ export function MediaChromePlayer({
       <video
         ref={videoRef}
         slot="media"
+        // The upgraded Media Controller makes its slotted media element
+        // programmatically focusable before React hydrates it. Accept that
+        // web-component-owned `tabindex` so a hard-loaded watch page does not
+        // raise a false hydration mismatch.
+        suppressHydrationWarning
         src={src}
         poster={poster ?? undefined}
         preload="metadata"

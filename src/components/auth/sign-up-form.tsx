@@ -10,7 +10,12 @@ import { TextField } from "@/components/form/text-field";
 import { signUp } from "@/lib/auth/client";
 import { describeAuthError } from "@/lib/auth/errors";
 import { ONBOARDING_START } from "@/lib/auth/routes";
-import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpValues } from "@/lib/auth/schemas";
+import {
+  PASSWORD_MIN_LENGTH,
+  signUpSchema,
+  type SignUpValues,
+} from "@/lib/auth/schemas";
+import { reportError } from "@/lib/observability/report-error";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -28,14 +33,23 @@ export function SignUpForm() {
   async function onSubmit(values: SignUpValues) {
     setFormError(null);
 
-    const { error } = await signUp.email({
-      name: values.name,
-      email: values.email,
-      password: values.password,
-    });
+    let result: Awaited<ReturnType<typeof signUp.email>>;
+    try {
+      result = await signUp.email({
+        name: values.name,
+        email: values.email,
+        password: values.password,
+      });
+    } catch (error) {
+      reportError(error, { feature: "auth", operation: "sign_up" });
+      setFormError(
+        "We couldn’t reach Noom. Check your connection and try again.",
+      );
+      return;
+    }
 
-    if (error) {
-      setFormError(describeAuthError(error));
+    if (result.error) {
+      setFormError(describeAuthError(result.error));
       return;
     }
 
@@ -47,7 +61,11 @@ export function SignUpForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <FormError>{formError}</FormError>
 
       <TextField
@@ -83,7 +101,12 @@ export function SignUpForm() {
         {...register("password")}
       />
 
-      <Button type="submit" size="xl" className="mt-1 justify-center" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        size="xl"
+        className="mt-1 justify-center"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Creating your account…" : "Create account"}
       </Button>
     </form>

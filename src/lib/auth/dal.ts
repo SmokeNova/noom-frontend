@@ -1,8 +1,14 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError, apiFetch } from "@/lib/api/server";
-import { ONBOARDING_START, SIGNED_IN_HOME, SIGN_IN_PATH } from "@/lib/auth/routes";
+import {
+  ONBOARDING_START,
+  SESSION_COOKIE_NAMES,
+  SIGNED_IN_HOME,
+  SIGN_IN_PATH,
+} from "@/lib/auth/routes";
 
 /**
  * The data access layer for "who is signed in".
@@ -124,4 +130,19 @@ export async function requireOnboardingUser(): Promise<Me> {
   const me = await requireUser();
   if (me.onboarding.completed) redirect(SIGNED_IN_HOME);
   return me;
+}
+
+/**
+ * For sign-in and sign-up pages. Unlike the proxy's optimistic cookie check,
+ * this resolves the session before redirecting so a revoked session can reach
+ * the form and recover instead of bouncing between `/login` and `/library`.
+ */
+export async function redirectAuthenticatedUser(): Promise<void> {
+  const cookieStore = await cookies();
+  if (!SESSION_COOKIE_NAMES.some((name) => cookieStore.has(name))) return;
+
+  const me = await getMe();
+  if (!me) return;
+
+  redirect(me.onboarding.completed ? SIGNED_IN_HOME : ONBOARDING_START);
 }

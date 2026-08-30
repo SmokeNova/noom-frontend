@@ -9,6 +9,7 @@ import {
   Output,
   WebMOutputFormat,
 } from "mediabunny";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * The step that makes seeking work (IMPLEMENTATION_PLAN §6.6).
@@ -156,10 +157,15 @@ async function remux(
   container: "mp4" | "webm",
   onProgress: (progress: number) => void,
 ): Promise<Blob | null> {
-  const input = new Input({ source: new BlobSource(raw), formats: ALL_FORMATS });
+  const input = new Input({
+    source: new BlobSource(raw),
+    formats: ALL_FORMATS,
+  });
   const output = new Output({
     format:
-      container === "mp4" ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(),
+      container === "mp4"
+        ? new Mp4OutputFormat({ fastStart: "in-memory" })
+        : new WebMOutputFormat(),
     target: new BufferTarget(),
   });
 
@@ -178,7 +184,9 @@ async function remux(
   const buffer = output.target.buffer;
   if (!buffer) return null;
 
-  return new Blob([buffer], { type: container === "mp4" ? "video/mp4" : "video/webm" });
+  return new Blob([buffer], {
+    type: container === "mp4" ? "video/mp4" : "video/webm",
+  });
 }
 
 interface Probed {
@@ -197,14 +205,23 @@ interface Probed {
  * the scrubber is drawn from the latter.
  */
 async function probe(blob: Blob): Promise<Probed> {
-  const fallback: Probed = { durationMs: 0, width: null, height: null, poster: null };
+  const fallback: Probed = {
+    durationMs: 0,
+    width: null,
+    height: null,
+    poster: null,
+  };
 
   try {
-    const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
+    const input = new Input({
+      source: new BlobSource(blob),
+      formats: ALL_FORMATS,
+    });
     const durationSec = await input.computeDuration();
     const track = await input.getPrimaryVideoTrack();
 
-    if (!track) return { ...fallback, durationMs: Math.round(durationSec * 1000) };
+    if (!track)
+      return { ...fallback, durationMs: Math.round(durationSec * 1000) };
 
     const width = await track.getDisplayWidth();
     const height = await track.getDisplayHeight();
@@ -245,7 +262,9 @@ async function posterFrame(
   }
 }
 
-function toJpeg(canvas: HTMLCanvasElement | OffscreenCanvas): Promise<Blob | null> {
+function toJpeg(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+): Promise<Blob | null> {
   if (canvas instanceof OffscreenCanvas) {
     return canvas.convertToBlob({ type: "image/jpeg", quality: JPEG_QUALITY });
   }
@@ -258,19 +277,36 @@ function toJpeg(canvas: HTMLCanvasElement | OffscreenCanvas): Promise<Blob | nul
  * Resolves with `fallback` if `work` has not settled in time.
  *
  * The abandoned promise is left to run — there is no way to cancel a decode
- * mid-flight, and a rejection arriving later must not surface as an unhandled
- * rejection, hence the empty `catch`.
+ * mid-flight. The observed promise keeps a rejection arriving after the
+ * fallback from becoming unhandled and reports that genuinely late failure.
  */
-async function withTimeout<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
+async function withTimeout<T>(
+  work: Promise<T>,
+  ms: number,
+  fallback: T,
+): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let expired = false;
   const expiry = new Promise<T>((resolve) => {
-    timer = setTimeout(() => resolve(fallback), ms);
+    timer = setTimeout(() => {
+      expired = true;
+      resolve(fallback);
+    }, ms);
   });
 
-  void work.catch(() => undefined);
+  const observedWork = work.catch((error) => {
+    if (expired) {
+      reportError(error, {
+        feature: "media",
+        operation: "late_finalize_task",
+        level: "warning",
+      });
+    }
+    throw error;
+  });
 
   try {
-    return await Promise.race([work, expiry]);
+    return await Promise.race([observedWork, expiry]);
   } finally {
     clearTimeout(timer);
   }

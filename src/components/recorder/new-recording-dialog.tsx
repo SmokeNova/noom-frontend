@@ -34,8 +34,13 @@ import {
   type RecordingSource,
 } from "@/lib/stores/recorder-store";
 import { useRecordingDefaultsStore } from "@/lib/stores/recording-defaults-store";
+import { reportError } from "@/lib/observability/report-error";
 
-const SOURCES: { value: RecordingSource; label: string; icon: typeof Monitor }[] = [
+const SOURCES: {
+  value: RecordingSource;
+  label: string;
+  icon: typeof Monitor;
+}[] = [
   { value: "screen", label: "Full screen", icon: Monitor },
   { value: "tab", label: "Browser tab", icon: Globe },
   { value: "window", label: "App window", icon: AppWindow },
@@ -78,7 +83,9 @@ function SettingRow({
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[13.5px] font-bold">{label}</span>
         {hint && (
-          <span className="text-wrap-pretty text-[11.5px] text-muted-foreground">{hint}</span>
+          <span className="text-wrap-pretty text-[11.5px] text-muted-foreground">
+            {hint}
+          </span>
         )}
       </div>
       <div className="flex w-[176px] flex-none justify-end">{children}</div>
@@ -142,16 +149,39 @@ export function NewRecordingDialog({
       }
       cur.setMicStream(stream);
       cur.setMicPermission("granted");
-      const mics = await listMicrophones();
+      let mics: MediaDeviceInfo[];
+      try {
+        mics = await listMicrophones();
+      } catch (error) {
+        // The granted stream still works. Device labels are a convenience, so
+        // an enumeration failure must not turn a valid grant into "denied".
+        reportError(error, {
+          feature: "recorder",
+          operation: "list_microphones",
+          level: "warning",
+        });
+        return;
+      }
       cur.setMicDevices(mics);
       // Without a deviceId constraint the browser picks its own default, which isn't
       // necessarily mics[0]. Seed it from the track we actually got so the dropdown can't
       // name a different mic than the one being recorded.
       const grantedId = stream.getAudioTracks()[0]?.getSettings().deviceId;
-      if (grantedId && grantedId !== requestedId && mics.some((d) => d.deviceId === grantedId)) {
+      if (
+        grantedId &&
+        grantedId !== requestedId &&
+        mics.some((d) => d.deviceId === grantedId)
+      ) {
         cur.setMicDeviceId(grantedId);
       }
-    } catch {
+    } catch (error) {
+      if (!(error instanceof CaptureError) || error.kind === "other") {
+        reportError(error, {
+          feature: "recorder",
+          operation: "request_microphone",
+          level: "warning",
+        });
+      }
       useRecorderStore.getState().setMicPermission("denied");
     }
   }, []);
@@ -194,11 +224,12 @@ export function NewRecordingDialog({
     setErrorMessage(null);
     setStarting(true);
     try {
-      const { stream, resolvedSurface, gotSystemAudio } = await getDisplayCapture({
-        source,
-        quality,
-        systemAudio: sysAudio,
-      });
+      const { stream, resolvedSurface, gotSystemAudio } =
+        await getDisplayCapture({
+          source,
+          quality,
+          systemAudio: sysAudio,
+        });
       const s = useRecorderStore.getState();
       /**
        * A finished take still in the store means this is "Record again", pressed
@@ -227,10 +258,13 @@ export function NewRecordingDialog({
         s.setRecordedResult(null, null, 0);
       }
     } catch (err) {
+      if (!(err instanceof CaptureError) || err.kind === "other") {
+        reportError(err, { feature: "recorder", operation: "start_capture" });
+      }
       setErrorMessage(
         err instanceof CaptureError && err.kind === "cancelled"
           ? "Screen sharing was cancelled. Pick a source and try again."
-          : "Couldn't start screen recording. Try again."
+          : "Couldn't start screen recording. Try again.",
       );
       setStarting(false);
     }
@@ -262,125 +296,154 @@ export function NewRecordingDialog({
         {/* Everything scrolls: the four setting rows plus a permission notice
             overflow a short laptop window in landscape. */}
         <DialogBody className="gap-5">
-        <div className="flex flex-col gap-1">
-          <DialogTitle className="text-[21px] font-extrabold tracking-tight">
-            New recording
-          </DialogTitle>
-          <DialogDescription className="text-[13px]">
-            {supported
-              ? "Choose what to capture, then start. You can pause at any time."
-              : "Screen recording isn't supported here."}
-          </DialogDescription>
-        </div>
+          <div className="flex flex-col gap-1">
+            <DialogTitle className="text-[21px] font-extrabold tracking-tight">
+              New recording
+            </DialogTitle>
+            <DialogDescription className="text-[13px]">
+              {supported
+                ? "Choose what to capture, then start. You can pause at any time."
+                : "Screen recording isn't supported here."}
+            </DialogDescription>
+          </div>
 
-        {!supported ? (
-          <>
-            <p className="text-[13px] text-muted-foreground text-wrap-pretty">
-              Use a desktop version of Chrome or Edge to record your screen.
-            </p>
-            <Button size="lg" onClick={() => handleOpenChange(false)}>
-              Got it
-            </Button>
-          </>
-        ) : (
-          <>
-            <div className="flex flex-col">
-              <SettingRow label="Capture" hint="You'll choose the exact source in your browser.">
-                <Select
-                  items={SOURCES}
-                  value={source}
-                  onValueChange={(next) => setSource(next as RecordingSource)}
-                >
-                  <SelectTrigger aria-label="What to capture" className={TRIGGER_CLASS}>
-                    <SourceIcon className="size-4 text-muted-foreground" strokeWidth={2.25} />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SOURCES.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </SettingRow>
-
-              <SettingRow label="Microphone" hint={micHint}>
-                <Select items={micItems} value={micValue} onValueChange={(next) => handleMicChange(String(next))}>
-                  <SelectTrigger aria-label="Microphone" className={TRIGGER_CLASS}>
-                    {mic ? (
-                      <Mic className="size-4 text-muted-foreground" strokeWidth={2.25} />
-                    ) : (
-                      <MicOff className="size-4 text-muted-foreground" strokeWidth={2.25} />
-                    )}
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {micItems.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </SettingRow>
-
-              <SettingRow
-                label="System audio"
-                hint="Also select “Share audio” in the browser picker."
-              >
-                <Switch
-                  checked={sysAudio}
-                  onCheckedChange={setSysAudio}
-                  aria-label="Include system audio"
-                />
-              </SettingRow>
-
-              <SettingRow label="Quality" hint="Higher means a bigger file.">
-                <Select
-                  items={QUALITIES}
-                  value={quality}
-                  onValueChange={(next) => setQuality(next as RecordingQuality)}
-                >
-                  <SelectTrigger aria-label="Recording quality" className={TRIGGER_CLASS}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {QUALITIES.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </SettingRow>
-            </div>
-
-            {errorMessage && (
-              <span className="text-[12px] font-semibold text-destructive">{errorMessage}</span>
-            )}
-
-            <div className="flex gap-2.5">
-              <Button
-                variant="outline"
-                size="lg"
-                className="flex-1"
-                onClick={() => handleOpenChange(false)}
-              >
-                Cancel
+          {!supported ? (
+            <>
+              <p className="text-[13px] text-muted-foreground text-wrap-pretty">
+                Use a desktop version of Chrome or Edge to record your screen.
+              </p>
+              <Button size="lg" onClick={() => handleOpenChange(false)}>
+                Got it
               </Button>
-              <Button
-                size="lg"
-                className="flex-1 gap-2"
-                onClick={handleStart}
-                disabled={starting || micPermission === "requesting"}
-              >
-                <span className="size-2.5 rounded-full bg-current" />
-                {starting ? "Starting…" : "Start recording"}
-              </Button>
-            </div>
-          </>
-        )}
+            </>
+          ) : (
+            <>
+              <div className="flex flex-col">
+                <SettingRow
+                  label="Capture"
+                  hint="You'll choose the exact source in your browser."
+                >
+                  <Select
+                    items={SOURCES}
+                    value={source}
+                    onValueChange={(next) => setSource(next as RecordingSource)}
+                  >
+                    <SelectTrigger
+                      aria-label="What to capture"
+                      className={TRIGGER_CLASS}
+                    >
+                      <SourceIcon
+                        className="size-4 text-muted-foreground"
+                        strokeWidth={2.25}
+                      />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SOURCES.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </SettingRow>
+
+                <SettingRow label="Microphone" hint={micHint}>
+                  <Select
+                    items={micItems}
+                    value={micValue}
+                    onValueChange={(next) => handleMicChange(String(next))}
+                  >
+                    <SelectTrigger
+                      aria-label="Microphone"
+                      className={TRIGGER_CLASS}
+                    >
+                      {mic ? (
+                        <Mic
+                          className="size-4 text-muted-foreground"
+                          strokeWidth={2.25}
+                        />
+                      ) : (
+                        <MicOff
+                          className="size-4 text-muted-foreground"
+                          strokeWidth={2.25}
+                        />
+                      )}
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {micItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </SettingRow>
+
+                <SettingRow
+                  label="System audio"
+                  hint="Also select “Share audio” in the browser picker."
+                >
+                  <Switch
+                    checked={sysAudio}
+                    onCheckedChange={setSysAudio}
+                    aria-label="Include system audio"
+                  />
+                </SettingRow>
+
+                <SettingRow label="Quality" hint="Higher means a bigger file.">
+                  <Select
+                    items={QUALITIES}
+                    value={quality}
+                    onValueChange={(next) =>
+                      setQuality(next as RecordingQuality)
+                    }
+                  >
+                    <SelectTrigger
+                      aria-label="Recording quality"
+                      className={TRIGGER_CLASS}
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {QUALITIES.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </SettingRow>
+              </div>
+
+              {errorMessage && (
+                <span className="text-[12px] font-semibold text-destructive">
+                  {errorMessage}
+                </span>
+              )}
+
+              <div className="flex gap-2.5">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="flex-1"
+                  onClick={() => handleOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="lg"
+                  className="flex-1 gap-2"
+                  onClick={handleStart}
+                  disabled={starting || micPermission === "requesting"}
+                >
+                  <span className="size-2.5 rounded-full bg-current" />
+                  {starting ? "Starting…" : "Start recording"}
+                </Button>
+              </div>
+            </>
+          )}
         </DialogBody>
       </DialogContent>
     </Dialog>

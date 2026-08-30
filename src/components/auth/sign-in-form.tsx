@@ -11,6 +11,7 @@ import { signIn } from "@/lib/auth/client";
 import { describeAuthError } from "@/lib/auth/errors";
 import { NEXT_PARAM, safeNextPath } from "@/lib/auth/routes";
 import { signInSchema, type SignInValues } from "@/lib/auth/schemas";
+import { reportError } from "@/lib/observability/report-error";
 
 export function SignInForm() {
   const router = useRouter();
@@ -29,13 +30,22 @@ export function SignInForm() {
   async function onSubmit(values: SignInValues) {
     setFormError(null);
 
-    const { error } = await signIn.email({
-      email: values.email,
-      password: values.password,
-    });
+    let result: Awaited<ReturnType<typeof signIn.email>>;
+    try {
+      result = await signIn.email({
+        email: values.email,
+        password: values.password,
+      });
+    } catch (error) {
+      reportError(error, { feature: "auth", operation: "sign_in" });
+      setFormError(
+        "We couldn’t reach Noom. Check your connection and try again.",
+      );
+      return;
+    }
 
-    if (error) {
-      setFormError(describeAuthError(error));
+    if (result.error) {
+      setFormError(describeAuthError(result.error));
       return;
     }
 
@@ -56,7 +66,11 @@ export function SignInForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <FormError>{formError}</FormError>
 
       <TextField
@@ -77,7 +91,12 @@ export function SignInForm() {
         {...register("password")}
       />
 
-      <Button type="submit" size="xl" className="mt-1 justify-center" disabled={isSubmitting}>
+      <Button
+        type="submit"
+        size="xl"
+        className="mt-1 justify-center"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? "Signing in…" : "Sign in"}
       </Button>
     </form>

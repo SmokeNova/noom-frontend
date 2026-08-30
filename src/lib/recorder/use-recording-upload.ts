@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { finalizeRecording, type FinalizedRecording } from "@/lib/media/finalize";
+import {
+  finalizeRecording,
+  type FinalizedRecording,
+} from "@/lib/media/finalize";
 import { persistFinalized, removeSession } from "@/lib/recorder/opfs";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
 import {
@@ -15,6 +18,8 @@ import { extractAudio } from "@/lib/media/extract-audio";
 import { transcriptsApi, type ApiVideo } from "@/lib/api/client";
 import { useTranscriptPreference } from "@/components/recorder/transcript-preference";
 import type { ProcessingStep } from "@/components/recorder/upload-progress";
+import { reportError } from "@/lib/observability/report-error";
+import { notify } from "@/lib/toast";
 
 /**
  * The `/record/processing` state machine: finalize, then upload, then done.
@@ -31,12 +36,7 @@ import type { ProcessingStep } from "@/components/recorder/upload-progress";
  */
 
 export type ProcessingPhase =
-  | "finalizing"
-  | "ready"
-  | "uploading"
-  | "transcribing"
-  | "uploaded"
-  | "error";
+  "finalizing" | "ready" | "uploading" | "transcribing" | "uploaded" | "error";
 
 /** Finalizing is fast but not instant; upload dominates. Weight the bar accordingly. */
 const FINALIZE_WEIGHT = 0.15;
@@ -78,6 +78,7 @@ export function useRecordingUpload(): UseRecordingUploadResult {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [posterUrl, setPosterUrl] = useState<string | null>(null);
   const [transcriptRequested, setTranscriptRequested] = useState(false);
+  const [finalizeAttempt, setFinalizeAttempt] = useState(0);
 
   /** Server-resolved: the deployment has a provider **and** this user wants one. */
   const wantsTranscript = useTranscriptPreference();
@@ -104,14 +105,20 @@ export function useRecordingUpload(): UseRecordingUploadResult {
     finalizedForRef.current = recordedBlob;
 
     void (async () => {
-      const result = await finalizeRecording(recordedBlob, recordedMimeType ?? "video/webm", {
-        fallbackDurationMs: recordedDurationMs,
-        onProgress: (stage, value) => {
-          // The poster pass is a rounding error next to the remux, so it just
-          // fills the last sliver rather than getting a segment of its own.
-          setFinalizeProgress(stage === "remuxing" ? value * 0.9 : 0.9 + value * 0.1);
+      const result = await finalizeRecording(
+        recordedBlob,
+        recordedMimeType ?? "video/webm",
+        {
+          fallbackDurationMs: recordedDurationMs,
+          onProgress: (stage, value) => {
+            // The poster pass is a rounding error next to the remux, so it just
+            // fills the last sliver rather than getting a segment of its own.
+            setFinalizeProgress(
+              stage === "remuxing" ? value * 0.9 : 0.9 + value * 0.1,
+            );
+          },
         },
-      });
+      );
 
       /**
        * Park the remuxed file back in OPFS and upload *that*. The remuxer hands
@@ -120,6 +127,8 @@ export function useRecordingUpload(): UseRecordingUploadResult {
        * cost. A disk-backed `File` slices lazily.
        */
       const sessionId = useRecorderStore.getState().sessionId;
+      // `persistFinalized` reports its own failure and returns null. The
+      // in-memory result is still valid and uploadable in that case.
       const persisted = sessionId
         ? await persistFinalized(sessionId, result.data, result.mimeType)
         : null;
@@ -127,8 +136,18 @@ export function useRecordingUpload(): UseRecordingUploadResult {
       setFinalized(persisted ? { ...result, data: persisted } : result);
       setFinalizeProgress(1);
       setPhase("ready");
-    })();
-  }, [recordedBlob, recordedMimeType, recordedDurationMs]);
+    })().catch((error) => {
+      finalizedForRef.current = null;
+      reportError(error, {
+        feature: "recorder",
+        operation: "finalize_recording",
+      });
+      setError(
+        "Couldn’t prepare this recording. Your original is still available; try again.",
+      );
+      setPhase("error");
+    });
+  }, [recordedBlob, recordedMimeType, recordedDurationMs, finalizeAttempt]);
 
   // ── Preview and poster object URLs ──────────────────────────────────────
   //
@@ -175,10 +194,10 @@ export function useRecordingUpload(): UseRecordingUploadResult {
         recordingMode: surfaceToRecordingMode(state.resolvedSource),
         hasAudio: state.mic || state.gotSystemAudio,
         /**
-       * Sent with the create rather than PATCHed afterwards so the recording's
-       * access rule is correct from its first persisted state. A failure to
-       * apply that rule is therefore a failure to save, which this screen
-       * already knows how to report.
+         * Sent with the create rather than PATCHed afterwards so the recording's
+         * access rule is correct from its first persisted state. A failure to
+         * apply that rule is therefore a failure to save, which this screen
+         * already knows how to report.
          */
         signal: controller.signal,
         onProgress: (p) => {
@@ -199,14 +218,38 @@ export function useRecordingUpload(): UseRecordingUploadResult {
        */
       if (wantsTranscript && finalized.data.size > 0) {
         setPhase("transcribing");
-        setTranscriptRequested(await requestTranscript(video.id, finalized.data));
+        const requested = await requestTranscript(video.id, finalized.data);
+        setTranscriptRequested(requested);
+        if (!requested) {
+          notify.warning("Recording saved without a transcript.", {
+            description:
+              "The video is ready. You can try generating its transcript from the recording page.",
+            id: `transcript-not-requested-${video.id}`,
+          });
+        }
       }
 
       setPhase("uploaded");
 
       // The library and its quota meter are a layout segment away; nothing about
       // navigating there would invalidate what was cached before the recording.
-      await revalidateLibraryAction();
+      try {
+        await revalidateLibraryAction();
+      } catch (error) {
+        reportError(error, {
+          feature: "library",
+          operation: "revalidate_after_upload",
+          level: "warning",
+        });
+        notify.warning(
+          "Recording saved; the library may take a moment to update.",
+          {
+            description:
+              "Refresh the library if the new recording doesn’t appear right away.",
+            id: `library-refresh-failed-${video.id}`,
+          },
+        );
+      }
 
       // The recording is on the server now; its OPFS files are just a copy, and
       // leaving them would have the recovery scan offer back a take the user
@@ -218,6 +261,7 @@ export function useRecordingUpload(): UseRecordingUploadResult {
         setUploadProgress(0);
         return;
       }
+      reportError(err, { feature: "upload", operation: "save_recording" });
       setError(uploadErrorMessage(err));
       setPhase("error");
     } finally {
@@ -226,7 +270,16 @@ export function useRecordingUpload(): UseRecordingUploadResult {
   }, [finalized, wantsTranscript]);
 
   const save = useCallback(() => void runUpload(), [runUpload]);
-  const retry = useCallback(() => void runUpload(), [runUpload]);
+  const retry = useCallback(() => {
+    if (!finalized) {
+      setError(null);
+      setFinalizeProgress(0);
+      setPhase("finalizing");
+      setFinalizeAttempt((attempt) => attempt + 1);
+      return;
+    }
+    void runUpload();
+  }, [finalized, runUpload]);
   const cancel = useCallback(() => abortRef.current?.abort(), []);
 
   // Abort an upload the user navigated away from, rather than letting it run on
@@ -267,27 +320,44 @@ export function useRecordingUpload(): UseRecordingUploadResult {
  *
  * Returns whether the request was accepted, which is all the UI claims.
  */
-async function requestTranscript(videoId: string, recording: Blob): Promise<boolean> {
+async function requestTranscript(
+  videoId: string,
+  recording: Blob,
+): Promise<boolean> {
   try {
     const audio = await extractAudio(recording);
     await transcriptsApi.create(videoId, audio);
     return true;
-  } catch {
+  } catch (error) {
+    reportError(error, {
+      feature: "transcripts",
+      operation: "request_after_upload",
+      level: "warning",
+      resourceId: videoId,
+    });
     return false;
   }
 }
 
-function toStep(phase: ProcessingPhase, uploadPhase: UploadPhase): ProcessingStep {
+function toStep(
+  phase: ProcessingPhase,
+  uploadPhase: UploadPhase,
+): ProcessingStep {
   if (phase === "uploaded") return "done";
   if (phase === "finalizing") return "finalizing";
   if (phase === "transcribing") return "transcribing";
   if (phase === "uploading") {
-    return uploadPhase === "finishing" || uploadPhase === "done" ? "finishing" : "uploading";
+    return uploadPhase === "finishing" || uploadPhase === "done"
+      ? "finishing"
+      : "uploading";
   }
   return "finalizing";
 }
 
-function detailFor(phase: ProcessingPhase, finalized: FinalizedRecording | null): string | null {
+function detailFor(
+  phase: ProcessingPhase,
+  finalized: FinalizedRecording | null,
+): string | null {
   if (phase === "finalizing") {
     return "Optimizing playback and creating a thumbnail.";
   }

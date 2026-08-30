@@ -5,6 +5,7 @@ import { PlugZap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorDigest, useIsOnline } from "@/components/status/connection-note";
 import { StatusPage, StatusScreen } from "@/components/status/status-screen";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * A share link that reached us and then broke.
@@ -29,7 +30,7 @@ export default function WatchError({
   const online = useIsOnline();
 
   useEffect(() => {
-    console.error("Error on the watch page", error);
+    reportError(error, { feature: "watch", operation: "error_boundary" });
   }, [error]);
 
   return (

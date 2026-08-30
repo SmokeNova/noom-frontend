@@ -47,19 +47,34 @@ The canonical Noom blue is centralized as `--brand-primary` in `src/app/globals.
 consume semantic CSS variables, so the brand colour can be changed later without rewriting
 component styles. Light and dark themes remain supported through `next-themes`.
 
+## Errors and user feedback
+
+Sentry is optional and production-only. Browser, Node, and edge runtimes share the same privacy
+scrubber: request bodies, cookies, authorization headers, emails, recording copy, transcript text,
+signed URLs, and storage keys are removed before an event is sent. Session Replay is not enabled.
+Performance tracing defaults to a 5% sample.
+
+Set `NEXT_PUBLIC_SENTRY_DSN` to collect browser errors and optionally `SENTRY_DSN` as the server
+override. Production source maps require `SENTRY_ORG`, `SENTRY_PROJECT`, and the server-only
+`SENTRY_AUTH_TOKEN` during the build; builds without that token do not emit or upload them.
+
+User feedback goes through `src/lib/toast.ts`. Error notifications remain until dismissed;
+warnings, information, and success confirmations expire. Forms and page regions keep inline errors
+so a toast never duplicates the message already beside the control that needs attention.
+
 ## Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Public product page |
-| `/login`, `/signup` | Account authentication |
-| `/onboarding/workspace` | Default private/link choice |
-| `/onboarding/transcripts` | Automatic transcript choice |
-| `/library` | Recording library |
-| `/library/:videoId` | Owner playback, AI, sharing, and analytics |
-| `/settings` | Account, appearance, and recording defaults |
-| `/record/processing` | Finalize and upload a completed capture |
-| `/v/:slug` | Public-by-link watch page |
+| Route                     | Purpose                                     |
+| ------------------------- | ------------------------------------------- |
+| `/`                       | Public product page                         |
+| `/login`, `/signup`       | Account authentication                      |
+| `/onboarding/workspace`   | Default private/link choice                 |
+| `/onboarding/transcripts` | Automatic transcript choice                 |
+| `/library`                | Recording library                           |
+| `/library/:videoId`       | Owner playback, AI, sharing, and analytics  |
+| `/settings`               | Account, appearance, and recording defaults |
+| `/record/processing`      | Finalize and upload a completed capture     |
+| `/v/:slug`                | Public-by-link watch page                   |
 
 Private, deleted, and unknown public links intentionally return the same not-found experience. A
 viewer should not be able to use response details to discover whether a private slug exists.

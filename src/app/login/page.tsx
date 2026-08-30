@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { AuthScreen } from "@/components/auth/auth-screen";
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { redirectAuthenticatedUser } from "@/lib/auth/dal";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -14,7 +15,9 @@ export const metadata: Metadata = { title: "Sign in" };
  * `SignInForm` reads `?next=` — the path the proxy bounced this visitor from —
  * so `useSearchParams` inside it needs a Suspense boundary.
  */
-export default function LoginPage() {
+export default async function LoginPage() {
+  await redirectAuthenticatedUser();
+
   return (
     <AuthScreen
       title="Sign in to Noom"

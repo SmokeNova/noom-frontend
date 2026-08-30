@@ -1,3 +1,5 @@
+import { reportError } from "@/lib/observability/report-error";
+
 /**
  * Crash-safe buffering for a recording in progress (IMPLEMENTATION_PLAN §6.5).
  *
@@ -64,7 +66,9 @@ export class OpfsRecordingBuffer {
 
   static async open(sessionId: string): Promise<OpfsRecordingBuffer> {
     const dir = await root();
-    const handle = await dir.getFileHandle(`${PREFIX}${sessionId}`, { create: true });
+    const handle = await dir.getFileHandle(`${PREFIX}${sessionId}`, {
+      create: true,
+    });
     const buffer = new OpfsRecordingBuffer(sessionId, handle);
     buffer.writable = await handle.createWritable();
 
@@ -84,11 +88,16 @@ export class OpfsRecordingBuffer {
         await this.writable?.write(chunk);
         this.bytesWritten += chunk.size;
       })
-      .catch(() => {
+      .catch((error) => {
         // Out of quota, or the file was evicted. The in-memory chunks the
         // recorder store also keeps are the fallback, so mark this dead and stop
         // trying rather than logging once per second for the rest of the take.
         this.failed = true;
+        reportError(error, {
+          feature: "recorder",
+          operation: "write_recording_buffer",
+          level: "warning",
+        });
       });
   }
 
@@ -119,7 +128,10 @@ export class OpfsRecordingBuffer {
     if (this.failed) return null;
 
     const file = await this.handle.getFile();
-    return new File([file], this.handle.name, { type, lastModified: file.lastModified });
+    return new File([file], this.handle.name, {
+      type,
+      lastModified: file.lastModified,
+    });
   }
 
   /** Abandons the recording and removes its file. */
@@ -149,18 +161,30 @@ export async function persistFinalized(
   data: BlobPart,
   type: string,
 ): Promise<File | null> {
+  if (!isOpfsSupported()) return null;
   try {
     const dir = await root();
-    const handle = await dir.getFileHandle(`${PREFIX}${sessionId}${FINAL_SUFFIX}`, {
-      create: true,
-    });
+    const handle = await dir.getFileHandle(
+      `${PREFIX}${sessionId}${FINAL_SUFFIX}`,
+      {
+        create: true,
+      },
+    );
     const writable = await handle.createWritable();
     await writable.write(data);
     await writable.close();
 
     const file = await handle.getFile();
-    return new File([file], handle.name, { type, lastModified: file.lastModified });
-  } catch {
+    return new File([file], handle.name, {
+      type,
+      lastModified: file.lastModified,
+    });
+  } catch (error) {
+    reportError(error, {
+      feature: "recorder",
+      operation: "persist_finalized_recording",
+      level: "warning",
+    });
     return null;
   }
 }
@@ -196,7 +220,10 @@ export async function findRecoverableRecording(
       if (!name.startsWith(PREFIX) || handle.kind !== "file") continue;
 
       const finalized = name.endsWith(FINAL_SUFFIX);
-      const sessionId = name.slice(PREFIX.length, finalized ? -FINAL_SUFFIX.length : undefined);
+      const sessionId = name.slice(
+        PREFIX.length,
+        finalized ? -FINAL_SUFFIX.length : undefined,
+      );
       if (sessionId === excludeSessionId) continue;
 
       const file = await (handle as FileSystemFileHandle).getFile();
@@ -222,26 +249,40 @@ export async function findRecoverableRecording(
       if (
         !best ||
         candidate.recordedAt > best.recordedAt ||
-        (candidate.recordedAt === best.recordedAt && candidate.finalized && !best.finalized)
+        (candidate.recordedAt === best.recordedAt &&
+          candidate.finalized &&
+          !best.finalized)
       ) {
         best = candidate;
       }
     }
 
     return best;
-  } catch {
+  } catch (error) {
+    reportError(error, {
+      feature: "recorder",
+      operation: "scan_recoverable_recordings",
+      level: "warning",
+    });
     return null;
   }
 }
 
 /** Removes both files for a session — the raw capture and any remuxed output. */
 export async function removeSession(sessionId: string): Promise<void> {
+  if (!isOpfsSupported()) return;
   try {
     const dir = await root();
     await dir.removeEntry(`${PREFIX}${sessionId}`).catch(() => undefined);
-    await dir.removeEntry(`${PREFIX}${sessionId}${FINAL_SUFFIX}`).catch(() => undefined);
-  } catch {
-    // No OPFS, or nothing to remove.
+    await dir
+      .removeEntry(`${PREFIX}${sessionId}${FINAL_SUFFIX}`)
+      .catch(() => undefined);
+  } catch (error) {
+    reportError(error, {
+      feature: "recorder",
+      operation: "remove_saved_session",
+      level: "warning",
+    });
   }
 }
 

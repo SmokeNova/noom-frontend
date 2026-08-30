@@ -2,9 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { mixAudioTracks, pickSupportedMimeType, RECORDING } from "@/lib/recorder/capture";
-import { isOpfsSupported, newSessionId, OpfsRecordingBuffer } from "@/lib/recorder/opfs";
+import {
+  mixAudioTracks,
+  pickSupportedMimeType,
+  RECORDING,
+} from "@/lib/recorder/capture";
+import {
+  isOpfsSupported,
+  newSessionId,
+  OpfsRecordingBuffer,
+} from "@/lib/recorder/opfs";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
+import { reportError } from "@/lib/observability/report-error";
 
 const COUNTDOWN_START = 3;
 const COUNTDOWN_TICK_MS = 900;
@@ -44,7 +53,8 @@ export function useRecordingSession() {
 
     // Stopping while paused: the clock froze at pausedAtRef, and the recorder captured
     // nothing since. Measuring to `now` would pad the duration with the paused gap.
-    const durationMs = (pausedAtRef.current ?? Date.now()) - startedAtRef.current;
+    const durationMs =
+      (pausedAtRef.current ?? Date.now()) - startedAtRef.current;
 
     /**
      * Prefer the OPFS file: it is disk-backed, so slicing it for upload later
@@ -69,7 +79,10 @@ export function useRecordingSession() {
   const buildAndStart = useCallback(() => {
     const s = useRecorderStore.getState();
     if (!s.displayStream) return;
-    const { track: audioTrack, audioContext } = mixAudioTracks(s.micStream, s.displayStream);
+    const { track: audioTrack, audioContext } = mixAudioTracks(
+      s.micStream,
+      s.displayStream,
+    );
 
     const tracks: MediaStreamTrack[] = [s.displayStream.getVideoTracks()[0]];
     if (audioTrack) tracks.push(audioTrack);
@@ -108,10 +121,16 @@ export function useRecordingSession() {
            * either already in this array or will arrive at a handler that can
            * see the buffer — and none can be in neither.
            */
-          for (const chunk of useRecorderStore.getState().chunks) buffer.write(chunk);
+          for (const chunk of useRecorderStore.getState().chunks)
+            buffer.write(chunk);
         })
-        .catch(() => {
+        .catch((error) => {
           // No OPFS this time; the in-memory chunks carry the recording.
+          reportError(error, {
+            feature: "recorder",
+            operation: "open_recording_buffer",
+            level: "warning",
+          });
         });
     }
 
@@ -198,7 +217,8 @@ export function useRecordingSession() {
     const recorder = useRecorderStore.getState().recorder;
     if (!recorder || recorder.state !== "paused") return;
     recorder.resume();
-    if (pausedAtRef.current) startedAtRef.current += Date.now() - pausedAtRef.current;
+    if (pausedAtRef.current)
+      startedAtRef.current += Date.now() - pausedAtRef.current;
     pausedAtRef.current = null;
     setPaused(false);
     useRecorderStore.getState().setPhase("recording");
@@ -242,7 +262,10 @@ export function useRecordingSession() {
     paused,
     ended,
     nearLimit: elapsedMs >= RECORDING.warnAtSec * 1000,
-    remainingSec: Math.max(0, RECORDING.maxDurationSec - Math.floor(elapsedMs / 1000)),
+    remainingSec: Math.max(
+      0,
+      RECORDING.maxDurationSec - Math.floor(elapsedMs / 1000),
+    ),
     displayStream,
     pause,
     resume,

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { InlineError } from "@/components/status/inline-error";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * A page under `/library` or `/settings` that failed — with the shell around it
@@ -24,7 +25,10 @@ export default function AppError({
   unstable_retry: () => void;
 }) {
   useEffect(() => {
-    console.error("Error in the app shell", error);
+    reportError(error, {
+      feature: "app",
+      operation: "protected_error_boundary",
+    });
   }, [error]);
 
   return (
@@ -33,7 +37,12 @@ export default function AppError({
       digest={error.digest}
       onRetry={unstable_retry}
       action={
-        <Button variant="outline" size="lg" nativeButton={false} render={<Link href="/library" />}>
+        <Button
+          variant="outline"
+          size="lg"
+          nativeButton={false}
+          render={<Link href="/library" />}
+        >
           Back to library
         </Button>
       }

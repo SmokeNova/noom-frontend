@@ -2,9 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   NEXT_PARAM,
   SESSION_COOKIE_NAMES,
-  SIGNED_IN_HOME,
   SIGN_IN_PATH,
-  isAuthPath,
   isProtectedPath,
 } from "@/lib/auth/routes";
 import { contentSecurityPolicy, generateNonce } from "@/lib/security/csp";
@@ -25,9 +23,12 @@ import { contentSecurityPolicy, generateNonce } from "@/lib/security/csp";
  * seen nothing.
  *
  * What it buys: a signed-out user clicking a `/library` link is redirected
- * before any of that route's server work happens, and a signed-in user landing
- * on `/login` is bounced to their library instead of being shown a form they
- * cannot use.
+ * before any of that route's server work happens.
+ *
+ * Auth pages deliberately do not redirect from this cookie-only check. A
+ * revoked or orphaned cookie is indistinguishable from a live one here; sending
+ * it from `/login` to `/library` would make the protected layout send it back
+ * again forever. Those pages resolve the session against the API instead.
  */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -39,10 +40,6 @@ export function proxy(req: NextRequest) {
     // not a path of ours before it is used.
     signIn.searchParams.set(NEXT_PARAM, `${pathname}${req.nextUrl.search}`);
     return withSecurityHeaders(NextResponse.redirect(signIn), null);
-  }
-
-  if (isAuthPath(pathname) && hasSessionCookie) {
-    return withSecurityHeaders(NextResponse.redirect(new URL(SIGNED_IN_HOME, req.nextUrl)), null);
   }
 
   /**

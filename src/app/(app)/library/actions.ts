@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api/server";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * Deleting a video, as a Server Action rather than a `fetch` from the browser.
@@ -19,7 +20,17 @@ import { apiFetch } from "@/lib/api/server";
 export async function deleteVideoAction(
   videoId: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  const response = await apiFetch(`/videos/${videoId}`, { method: "DELETE" });
+  let response: Response;
+  try {
+    response = await apiFetch(`/videos/${videoId}`, { method: "DELETE" });
+  } catch (error) {
+    reportError(error, {
+      feature: "videos",
+      operation: "delete",
+      resourceId: videoId,
+    });
+    return { ok: false, message: "Couldn't delete that recording. Try again." };
+  }
 
   if (!response.ok && response.status !== 404) {
     // 404 is treated as success: the video is not there, which is what was asked

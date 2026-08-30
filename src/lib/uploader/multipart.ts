@@ -1,6 +1,15 @@
 "use client";
 
-import { ApiError, uploadApi, videosApi, type ApiVideo, type CompletedPart, type CreateVideoInput, type PartUrl } from "@/lib/api/client";
+import {
+  ApiError,
+  uploadApi,
+  videosApi,
+  type ApiVideo,
+  type CompletedPart,
+  type CreateVideoInput,
+  type PartUrl,
+} from "@/lib/api/client";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * Uploading a finalized recording (IMPLEMENTATION_PLAN §4.3 steps 7–11, §8.2).
@@ -34,7 +43,8 @@ const MAX_ATTEMPTS = 3;
 
 const RETRY_BASE_MS = 800;
 
-export type UploadPhase = "creating" | "preparing" | "uploading" | "finishing" | "done";
+export type UploadPhase =
+  "creating" | "preparing" | "uploading" | "finishing" | "done";
 
 export interface UploadProgress {
   phase: UploadPhase;
@@ -44,7 +54,10 @@ export interface UploadProgress {
   totalBytes: number;
 }
 
-export interface UploadRecordingInput extends Omit<CreateVideoInput, "sizeBytes"> {
+export interface UploadRecordingInput extends Omit<
+  CreateVideoInput,
+  "sizeBytes"
+> {
   /** The finalized recording. A disk-backed `File` from OPFS slices lazily. */
   data: Blob;
   /** JPEG poster frame, uploaded alongside. Optional — a video without one is fine. */
@@ -68,7 +81,9 @@ export class UploadCancelledError extends Error {
  * comes straight back. Best-effort: if that call also fails, the sweeper is the
  * backstop (§15.3).
  */
-export async function uploadRecording(input: UploadRecordingInput): Promise<ApiVideo> {
+export async function uploadRecording(
+  input: UploadRecordingInput,
+): Promise<ApiVideo> {
   const { data, poster, onProgress, signal, ...metadata } = input;
   const totalBytes = data.size;
 
@@ -107,7 +122,9 @@ export async function uploadRecording(input: UploadRecordingInput): Promise<ApiV
     report("finishing", totalBytes);
     throwIfAborted(signal);
 
-    const hasThumbnail = poster ? await uploadPoster(video.id, poster, signal) : false;
+    const hasThumbnail = poster
+      ? await uploadPoster(video.id, poster, signal)
+      : false;
     const ready = await uploadApi.complete(video.id, parts, hasThumbnail);
 
     report("done", totalBytes);
@@ -158,15 +175,23 @@ async function uploadAllParts({
     while (next < partNumbers.length) {
       const partNumber = partNumbers[next++];
       const url = byPart.get(partNumber);
-      if (!url) throw new Error(`The server minted no URL for part ${partNumber}`);
+      if (!url)
+        throw new Error(`The server minted no URL for part ${partNumber}`);
 
       const slice = sliceFor(data, partNumber, init.partSize);
       assertSliceMatches(slice, url);
 
-      const etag = await putPartWithRetry(url, slice, videoId, partNumber, signal, (sent) => {
-        sentByPart.set(partNumber, sent);
-        publish();
-      });
+      const etag = await putPartWithRetry(
+        url,
+        slice,
+        videoId,
+        partNumber,
+        signal,
+        (sent) => {
+          sentByPart.set(partNumber, sent);
+          publish();
+        },
+      );
 
       sentByPart.set(partNumber, slice.size);
       publish();
@@ -175,7 +200,9 @@ async function uploadAllParts({
   };
 
   await Promise.all(
-    Array.from({ length: Math.min(CONCURRENCY, partNumbers.length) }, () => worker()),
+    Array.from({ length: Math.min(CONCURRENCY, partNumbers.length) }, () =>
+      worker(),
+    ),
   );
 
   // The server sorts before completing, but sending them in order costs nothing
@@ -267,7 +294,7 @@ function putPart(
 
     xhr.onload = () => {
       if (xhr.status < 200 || xhr.status >= 300) {
-        reject(new Error(`Part upload failed with ${xhr.status}: ${xhr.responseText.slice(0, 200)}`));
+        reject(new Error(`Part upload failed with status ${xhr.status}`));
         return;
       }
 
@@ -285,7 +312,8 @@ function putPart(
       resolve(etag);
     };
 
-    xhr.onerror = () => reject(new Error("Network error while uploading a part"));
+    xhr.onerror = () =>
+      reject(new Error("Network error while uploading a part"));
     xhr.ontimeout = () => reject(new Error("Timed out while uploading a part"));
 
     const onAbort = () => xhr.abort();
@@ -318,8 +346,26 @@ async function uploadPoster(
       headers: { "content-type": "image/jpeg" },
       signal,
     });
+    if (!response.ok) {
+      reportError(
+        new Error(`Poster upload failed with status ${response.status}`),
+        {
+          feature: "upload",
+          operation: "upload_poster",
+          level: "warning",
+          resourceId: videoId,
+          status: response.status,
+        },
+      );
+    }
     return response.ok;
-  } catch {
+  } catch (error) {
+    reportError(error, {
+      feature: "upload",
+      operation: "upload_poster",
+      level: "warning",
+      resourceId: videoId,
+    });
     return false;
   }
 }
@@ -367,5 +413,7 @@ export function uploadErrorMessage(error: unknown): string {
     }
   }
 
-  return error instanceof Error ? error.message : "The upload failed. Please try again.";
+  return error instanceof Error
+    ? error.message
+    : "The upload failed. Please try again.";
 }
