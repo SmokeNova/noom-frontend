@@ -6,7 +6,6 @@ export interface LibrarySummary {
     videoCount: number;
     maxVideos: number;
     maxVideoDurationSec: number;
-    storageBytes: number;
     transcriptCount: number;
     maxTranscripts: number;
   };
@@ -30,16 +29,4 @@ export function recordingBlockedReason(summary: LibrarySummary | null): string |
     return `You've used all ${summary.quota.maxVideos} recording slots. Delete one to record another.`;
   }
   return null;
-}
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB"];
-  let value = bytes / 1024;
-  let index = 0;
-  while (value >= 1024 && index < units.length - 1) {
-    value /= 1024;
-    index += 1;
-  }
-  return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
 }
