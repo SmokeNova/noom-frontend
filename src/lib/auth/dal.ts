@@ -42,14 +42,12 @@ export interface Me {
   };
   /**
    * The allowance is **ten recordings of up to five minutes** — there is no
-   * per-user byte total, and deliberately no `maxStorageBytes` to divide by.
-   * `storageBytes` is reported for display only.
+   * per-user byte total and deliberately no storage meter in the product UI.
    */
   usage: {
     videoCount: number;
     maxVideos: number;
     maxVideoDurationSec: number;
-    storageBytes: number;
     /**
      * Generations spent, and the cap. Unlike `videoCount` this is **never
      * given back** — deleting a transcript does not un-call the model — so the

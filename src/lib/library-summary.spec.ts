@@ -8,7 +8,6 @@ const me = (over: Partial<Me["usage"]> = {}, uploadsEnabled = true): Me =>
       videoCount: 3,
       maxVideos: 10,
       maxVideoDurationSec: 300,
-      storageBytes: 1024,
       transcriptCount: 2,
       maxTranscripts: 10,
       ...over,

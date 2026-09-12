@@ -38,6 +38,9 @@ export function AppHeader({
       (summary.quota.videoCount / Math.max(summary.quota.maxVideos, 1)) * 100,
     ),
   );
+  const maxDurationMinutes = Math.round(
+    summary.quota.maxVideoDurationSec / 60,
+  );
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -121,17 +124,30 @@ export function AppHeader({
 
           <div className="mx-1 mb-2 rounded-xl bg-primary-soft p-3">
             <div className="mb-2 flex items-center justify-between gap-2 text-xs font-bold">
-              <span>Recordings</span>
+              <span>Recording slots</span>
               <span className="font-mono text-primary">
-                {summary.quota.videoCount}/{summary.quota.maxVideos}
+                {summary.quota.videoCount} of {summary.quota.maxVideos} used
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+            <div
+              role="progressbar"
+              aria-label="Recording slots used"
+              aria-valuemin={0}
+              aria-valuemax={summary.quota.maxVideos}
+              aria-valuenow={Math.min(
+                summary.quota.videoCount,
+                summary.quota.maxVideos,
+              )}
+              className="h-1.5 overflow-hidden rounded-full bg-black/8 dark:bg-white/10"
+            >
               <div
                 className="h-full rounded-full bg-primary"
                 style={{ width: `${usedPercent}%` }}
               />
             </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">
+              Up to {maxDurationMinutes} minutes each
+            </p>
           </div>
 
           <DropdownMenuItem render={<Link href="/settings" />}>
