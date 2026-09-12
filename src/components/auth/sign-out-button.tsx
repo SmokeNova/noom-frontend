@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { signOut } from "@/lib/auth/client";
+import { endSession } from "@/lib/auth/end-session";
 import { SIGN_IN_PATH } from "@/lib/auth/routes";
 
 /**
@@ -26,13 +26,20 @@ export function SignOutButton({
 
   async function onSignOut() {
     setSigningOut(true);
-    await signOut();
+    if (!(await endSession())) {
+      setSigningOut(false);
+      return;
+    }
     router.refresh();
     router.replace(SIGN_IN_PATH);
   }
 
   return (
-    <Button {...props} onClick={onSignOut} disabled={signingOut || props.disabled}>
+    <Button
+      {...props}
+      onClick={onSignOut}
+      disabled={signingOut || props.disabled}
+    >
       {signingOut ? "Signing out…" : children}
     </Button>
   );

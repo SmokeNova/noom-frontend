@@ -3,16 +3,13 @@ import { cn } from "@/lib/utils"
 /**
  * A used-of-total bar, for the two allowances this app rations.
  *
- * Extracted rather than copied a third time: the sidebar had one of these
- * inline for video slots, and transcripts needed the same thing in two more
- * places with different copy and a different meaning for "used up". The shape
- * is the same, so the component is — what differs is the text, which is the
- * caller's.
+ * Shared by allowances with different copy and different meanings for "used
+ * up". The shape is the same, so the component is — what differs is the text,
+ * which is the caller's.
  *
  * The bar changes colour twice. Amber from 80% is a warning that the end is in
  * sight; destructive at 100% is a statement that something the user can still
- * click has stopped working. Both come from theme tokens, so a custom primary
- * colour never collides with them.
+ * click has stopped working. Both come from semantic theme tokens.
  */
 export function QuotaMeter({
   label,

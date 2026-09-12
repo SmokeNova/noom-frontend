@@ -9,26 +9,26 @@ const FEATURES = [
     icon: ScreenShare,
     title: "Screen, tab, or window",
     description:
-      "Record your whole screen, a single browser tab, or one app window — with your mic and system audio, pause and resume anytime.",
+      "Record your screen, a browser tab, or an app window. Add your microphone or available system audio, and pause whenever you need to.",
   },
   {
     icon: Sparkles,
-    title: "Transcripts, on your account",
+    title: "Find what was said",
     // "on your own connected account" was Puter-era copy and outlived it by a
     // release: there is no account to connect, and there never was one for
     // anybody who signed up after 2026-08-05.
     description:
-      "Every recording can come back with a transcript, a suggested title, a summary and chapters — and search finds a word that was only ever spoken.",
+      "Create a searchable transcript, chapters, a summary, and a suggested title for any recording.",
   },
   {
     icon: Link2,
     title: "Share with one link",
-    description: "Keep a recording private or make its unlisted link available to anyone you send it to.",
+    description: "Keep a recording private, or let anyone with its unlisted link watch.",
   },
   {
     icon: BarChart3,
-    title: "Useful viewing analytics",
-    description: "See views, completion, retention and named viewers without turning the library into a SaaS maze.",
+    title: "See how people watch",
+    description: "See views, unique viewers, completion, and audience retention.",
   },
 ];
 
@@ -59,14 +59,14 @@ export default function LandingPage() {
               Send the link.
             </h1>
             <p className="max-w-[40ch] text-[17px] leading-[1.6] text-muted-foreground">
-              Screen recordings with instant transcripts and chapters. No meeting required.
+              Screen recordings with searchable transcripts and chapters. No meeting required.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button size="xl" nativeButton={false} render={<Link href="/signup" />}>
                 Get started free
               </Button>
               <span className="text-[12.5px] text-muted-foreground">
-                Up to 10 portfolio-ready videos. No card.
+                Up to 10 recordings. No credit card.
               </span>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="flex items-center justify-between border-t border-border px-6 py-6 text-[12.5px] text-muted-foreground sm:px-10">
-        <span>© {new Date().getFullYear()} Noom. Portfolio project — not affiliated with Loom.</span>
+        <span>© {new Date().getFullYear()} Noom. Independent portfolio project.</span>
         <Link href="/login" className="font-semibold hover:text-foreground">
           Sign in
         </Link>

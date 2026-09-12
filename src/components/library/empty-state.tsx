@@ -2,7 +2,7 @@ import { Inbox } from "lucide-react";
 import { NewRecordingButton } from "@/components/app-shell/new-recording-button";
 
 export function EmptyState({
-  title = "No videos here",
+  title = "No recordings here",
   description = "Nothing matches yet. Try a different search or filter.",
   showRecordAction = false,
 }: {

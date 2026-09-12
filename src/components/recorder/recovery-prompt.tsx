@@ -82,37 +82,44 @@ export function RecoveryPrompt() {
   });
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : discard())}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? setOpen(true) : discard())}
+    >
       <DialogContent className="max-w-[440px] gap-0 rounded-3xl p-6">
         <DialogBody className="gap-5">
-        <div className="flex items-start gap-3.5">
-          <div className="flex size-11 flex-none items-center justify-center rounded-full bg-primary-soft text-primary">
-            <LifeBuoy className="size-5" strokeWidth={2.25} />
+          <div className="flex items-start gap-3.5">
+            <div className="flex size-11 flex-none items-center justify-center rounded-full bg-primary-soft text-primary">
+              <LifeBuoy className="size-5" strokeWidth={2.25} />
+            </div>
+            <div className="flex flex-col gap-1 pt-1">
+              <DialogTitle className="text-[19px] font-extrabold tracking-tight">
+                Unsaved recording found
+              </DialogTitle>
+              <DialogDescription className="text-[13px]">
+                A recording from {when} wasn&apos;t saved. Would you like to
+                recover it?
+              </DialogDescription>
+            </div>
           </div>
-          <div className="flex flex-col gap-1 pt-1">
-            <DialogTitle className="text-[19px] font-extrabold tracking-tight">
-              Unsaved recording found
-            </DialogTitle>
-            <DialogDescription className="text-[13px]">
-              A recording from {when} was never saved. Want it back?
-            </DialogDescription>
+
+          <div className="flex items-center gap-3 rounded-[18px] bg-muted p-3.5 font-mono text-[12px] text-muted-foreground">
+            <span>{formatBytes(found.sizeBytes)}</span>
           </div>
-        </div>
 
-        <div className="flex items-center gap-3 rounded-[18px] bg-muted p-3.5 font-mono text-[12px] text-muted-foreground">
-          <span>{formatBytes(found.sizeBytes)}</span>
-          <span>·</span>
-          <span>{found.finalized ? "Processed" : "Raw capture"}</span>
-        </div>
-
-        <div className="flex gap-2.5">
-          <Button variant="outline" size="lg" className="flex-1" onClick={discard}>
-            Discard
-          </Button>
-          <Button size="lg" className="flex-1" onClick={recover}>
-            Recover it
-          </Button>
-        </div>
+          <div className="flex gap-2.5">
+            <Button
+              variant="outline"
+              size="lg"
+              className="flex-1"
+              onClick={discard}
+            >
+              Discard
+            </Button>
+            <Button size="lg" className="flex-1" onClick={recover}>
+              Recover recording
+            </Button>
+          </div>
         </DialogBody>
       </DialogContent>
     </Dialog>

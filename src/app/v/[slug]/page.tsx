@@ -12,7 +12,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const result = await getWatchVideo(slug);
   return {
-    title: result.state === "ok" ? result.video.title : "Video",
+    title: result.state === "ok" ? result.video.title : "Recording",
     robots: { index: false, follow: false },
   };
 }

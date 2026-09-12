@@ -1,5 +1,8 @@
 "use client";
 
+import { reportError } from "@/lib/observability/report-error";
+import { sanitizeOperationPath } from "@/lib/observability/sentry-privacy";
+
 export interface ApiVideo {
   id: string;
   slug: string;
@@ -121,6 +124,10 @@ export interface UploadInit {
 export interface PartUrl {
   partNumber: number;
   url: string;
+  /**
+   * Signed into the URL. The uploaded slice must be exactly this many bytes or
+   * B2 rejects it with 403; `multipart.ts` verifies the boundary before PUT.
+   */
   contentLength: number;
 }
 
@@ -135,12 +142,18 @@ export interface ApiErrorDetail {
   message: string;
 }
 
+/**
+ * An API error with the stable machine code the server sends. UI decisions must
+ * branch on `code`, never human copy in `message`, so wording can change without
+ * changing behavior and distinct remedies remain distinct.
+ */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
     message: string,
     readonly details: ApiErrorDetail[] = [],
+    readonly requestId?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -151,34 +164,105 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    ...init,
-    headers: {
-      ...(init.body ? { "content-type": "application/json" } : {}),
-      ...init.headers,
-    },
-    credentials: "same-origin",
-  });
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  reportFailures = true,
+): Promise<T> {
+  const route = sanitizeOperationPath(path);
+  const method = init.method ?? "GET";
+  let response: Response;
+
+  try {
+    response = await fetch(`/api${path}`, {
+      ...init,
+      headers: {
+        ...(init.body ? { "content-type": "application/json" } : {}),
+        ...init.headers,
+      },
+      // The session cookie is first-party and host-only. Spell this out rather
+      // than relying on a fetch default changing underneath the auth boundary.
+      credentials: "same-origin",
+    });
+  } catch (error) {
+    if (reportFailures) {
+      reportError(error, {
+        feature: "api_client",
+        operation: "network_request",
+        route,
+      });
+    }
+    throw error;
+  }
 
   if (response.status === 204) return undefined as T;
-  const body: unknown = await response.json().catch(() => null);
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch (error) {
+    if (response.ok && reportFailures) {
+      reportError(error, {
+        feature: "api_client",
+        operation: "parse_response",
+        status: response.status,
+        route,
+      });
+    }
+    body = null;
+  }
+
   if (!response.ok) {
     const error = (body ?? {}) as {
       error?: string;
       message?: string;
       details?: ApiErrorDetail[];
+      requestId?: string;
     };
-    throw new ApiError(
+    const apiError = new ApiError(
       response.status,
       error.error ?? "unknown_error",
       error.message ?? `Request to ${path} failed with ${response.status}`,
       Array.isArray(error.details) ? error.details : [],
+      error.requestId ?? response.headers.get("x-request-id") ?? undefined,
     );
+    if (reportFailures) {
+      reportError(apiError, {
+        feature: "api_client",
+        operation: "http_request",
+        status: apiError.status,
+        code: apiError.code,
+        requestId: apiError.requestId,
+        route,
+      });
+    }
+    throw apiError;
+  }
+
+  if (body === null) {
+    const error = new ApiError(
+      502,
+      "invalid_response",
+      `The ${method} request returned an invalid response.`,
+    );
+    if (reportFailures) {
+      reportError(error, {
+        feature: "api_client",
+        operation: "invalid_response",
+        status: error.status,
+        code: error.code,
+        route,
+      });
+    }
+    throw error;
   }
   return body as T;
 }
 
+/**
+ * Browser-originated video operations only. Library reads stay in Server
+ * Components, while deletion stays in a Server Action so it can revalidate the
+ * pages and quota UI it changes instead of creating a second mutation path.
+ */
 export const videosApi = {
   create(input: CreateVideoInput) {
     return request<ApiVideo>("/videos", {
@@ -288,10 +372,14 @@ export const viewsApi = {
     viewSessionId: string,
     body: { positionMs: number; watchedMs: number; completed: boolean },
   ) {
-    return request<void>(`/views/${viewSessionId}/heartbeat`, {
-      method: "POST",
-      body: JSON.stringify(body),
-    });
+    return request<void>(
+      `/views/${viewSessionId}/heartbeat`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+      false,
+    );
   },
 };
 

@@ -6,7 +6,7 @@
  *
  * **The re-encode is the feature, not an optimisation.** A profile picture
  * arrives as a 4000 × 3000 phone photo in portrait with 11 MB of JPEG behind it,
- * and it is rendered as a 30-pixel circle in a sidebar. Uploading the original
+ * and it is rendered as a small circle in the app header. Uploading the original
  * would spend the storage budget the whole project is built around protecting,
  * hand the bucket an object with EXIF (which carries GPS on a phone photo),
  * and still need cropping somewhere. Doing it here means the bytes that leave

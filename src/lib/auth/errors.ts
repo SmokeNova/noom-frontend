@@ -28,7 +28,7 @@ export function describeAuthError(error: AuthClientError | null | undefined): st
   }
 
   if (error.status === 503 || error.status === 502 || error.status === 504) {
-    return "We can't reach the server right now. Try again in a moment.";
+    return "Noom is unavailable right now. Try again in a moment.";
   }
 
   switch (error.code) {

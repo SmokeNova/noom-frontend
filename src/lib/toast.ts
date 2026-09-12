@@ -2,6 +2,15 @@
 
 import { toast } from "@/components/ui/toast";
 
+export type NotificationType =
+  "success" | "error" | "info" | "warning" | "loading";
+
+export interface NotificationOptions {
+  description?: string;
+  /** A stable ID updates an existing notification instead of stacking another. */
+  id?: string;
+}
+
 /**
  * Transient feedback, for the failures that must **not** replace the page.
  *
@@ -21,12 +30,47 @@ import { toast } from "@/components/ui/toast";
  * auto-dismiss: they are the ones worth reading, and one that vanishes while
  * somebody is looking elsewhere is a failure they never learn about.
  */
+export const notify = {
+  success(title: string, options: NotificationOptions = {}): string {
+    return add("success", title, options);
+  },
+  error(title: string, options: NotificationOptions = {}): string {
+    return add("error", title, options);
+  },
+  info(title: string, options: NotificationOptions = {}): string {
+    return add("info", title, options);
+  },
+  warning(title: string, options: NotificationOptions = {}): string {
+    return add("warning", title, options);
+  },
+  loading(title: string, options: NotificationOptions = {}): string {
+    return add("loading", title, options);
+  },
+  update(
+    id: string,
+    type: NotificationType,
+    title: string,
+    options: Omit<NotificationOptions, "id"> = {},
+  ): void {
+    toast.update(id, {
+      title,
+      description: options.description,
+      type,
+      timeout: timeoutFor(type),
+      priority: type === "error" ? "high" : "low",
+    });
+  },
+  dismiss(id?: string): void {
+    toast.close(id);
+  },
+};
+
 export function toastError(title: string, description?: string): void {
-  toast.add({ title, description, type: "error", timeout: 0 });
+  notify.error(title, { description });
 }
 
 export function toastSuccess(title: string, description?: string): void {
-  toast.add({ title, description, type: "success", timeout: 4000 });
+  notify.success(title, { description });
 }
 
 /**
@@ -38,6 +82,49 @@ export function toastSuccess(title: string, description?: string): void {
  * a component cannot accidentally render an exception at somebody.
  */
 export function messageOf(error: unknown, fallback: string): string {
-  if (error instanceof Error && error.name === "ApiError" && error.message) return error.message;
+  if (error instanceof Error && error.name === "ApiError" && error.message)
+    return error.message;
   return fallback;
+}
+
+function add(
+  type: NotificationType,
+  title: string,
+  options: NotificationOptions,
+): string {
+  return toast.add({
+    id: options.id ?? notificationId(type, title, options.description),
+    title,
+    description: options.description,
+    type,
+    timeout: timeoutFor(type),
+    priority: type === "error" ? "high" : "low",
+  });
+}
+
+function timeoutFor(type: NotificationType): number {
+  switch (type) {
+    case "error":
+    case "loading":
+      return 0;
+    case "warning":
+      return 7000;
+    case "info":
+      return 5000;
+    case "success":
+      return 4000;
+  }
+}
+
+function notificationId(
+  type: NotificationType,
+  title: string,
+  description?: string,
+): string {
+  const value = `${type}:${title}:${description ?? ""}`;
+  let hash = 5381;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 33) ^ value.charCodeAt(index);
+  }
+  return `noom-${type}-${hash >>> 0}`;
 }

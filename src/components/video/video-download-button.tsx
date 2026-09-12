@@ -3,8 +3,8 @@
 import { useState, type ComponentProps } from "react";
 import { Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import { watchApi } from "@/lib/api/client";
+import { messageOf, notify } from "@/lib/toast";
 
 type VideoDownloadButtonProps = Omit<
   ComponentProps<typeof Button>,
@@ -29,11 +29,13 @@ export function VideoDownloadButton({
     try {
       const { url } = await watchApi.download(slug);
       window.location.href = url;
-    } catch {
-      toast.add({
-        type: "error",
-        title: "Download failed",
-        description: "Couldn't prepare this recording. Try again.",
+    } catch (error) {
+      notify.error("Couldn’t download the recording.", {
+        description: messageOf(
+          error,
+          "Noom couldn’t prepare the file. Try again.",
+        ),
+        id: `download-failed-${slug}`,
       });
     } finally {
       setDownloading(false);

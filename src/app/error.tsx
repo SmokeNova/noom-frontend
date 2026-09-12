@@ -6,6 +6,7 @@ import { PlugZap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorDigest, useIsOnline } from "@/components/status/connection-note";
 import { StatusPage, StatusScreen } from "@/components/status/status-screen";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * The root error boundary, and the one that closes the gap this app shipped
@@ -37,13 +38,18 @@ export default function RootError({
   useEffect(() => {
     // The digest is what ties this screen to a line in the server log; the
     // message is only useful in development, where Next leaves it intact.
-    console.error("Unhandled error", error);
+    reportError(error, { feature: "app", operation: "root_error_boundary" });
   }, [error]);
 
   return (
     <StatusPage
       action={
-        <Button variant="outline" size="sm" className="h-9.5 px-4" onClick={() => unstable_retry()}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-9.5 px-4"
+          onClick={() => unstable_retry()}
+        >
           Try again
         </Button>
       }
@@ -55,7 +61,7 @@ export default function RootError({
         title={online ? "We couldn’t reach Noom." : "You’re offline."}
         body={
           online
-            ? "The app couldn’t load your account. That’s usually the server waking up — it sleeps when nobody is using it and takes a moment to come back."
+            ? "Noom couldn’t load your account. Try again in a moment."
             : "Your browser says there’s no connection. Nothing is lost; the page will work again once you’re back."
         }
         note={<ErrorDigest digest={error.digest} />}
@@ -64,7 +70,12 @@ export default function RootError({
             <Button size="xl" onClick={() => unstable_retry()}>
               Try again
             </Button>
-            <Button variant="outline" size="xl" nativeButton={false} render={<Link href="/" />}>
+            <Button
+              variant="outline"
+              size="xl"
+              nativeButton={false}
+              render={<Link href="/" />}
+            >
               Go to the home page
             </Button>
           </>

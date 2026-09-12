@@ -4,10 +4,10 @@ import type { Chapter, TranscriptLine } from "@/lib/types";
 /**
  * The last hop of the AI model into the UI.
  *
- * Pure, and tested, for the same reason `api/watch-result.ts` is: this is a
- * branch table mapping machine codes onto sentences a user reads, and getting
- * one wrong is invisible until somebody hits that exact failure. A browser pass
- * would never cover all of them; a table does, cheaply.
+ * Pure and tested because this is a branch table mapping machine codes onto
+ * sentences a user reads. Getting one wrong is invisible until somebody hits
+ * that exact failure; a browser pass would never cover all of them, while a
+ * table does cheaply.
  */
 
 /**
@@ -32,7 +32,7 @@ export function transcriptErrorMessage(code: string | null | undefined): string 
     case "timed_out":
       return "That took too long and was stopped. Try again.";
     case "ai_disabled":
-      return "Transcripts aren't available on this deployment.";
+      return "Transcripts are unavailable right now.";
     case "ai_busy":
       return "Too many transcripts are being made right now. Try again in a moment.";
     case "transcript_quota_exceeded":

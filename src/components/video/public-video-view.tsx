@@ -17,6 +17,7 @@ import {
 import { useViewTracking } from "@/lib/views/use-view-tracking";
 import { copyText } from "@/lib/share";
 import { formatClockMs, formatRelativeTime, plural } from "@/lib/format";
+import { notify } from "@/lib/toast";
 import type { ApiWatchVideo } from "@/lib/api/client";
 
 export function PublicVideoView({
@@ -27,7 +28,6 @@ export function PublicVideoView({
   signedIn: boolean;
 }) {
   const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
   const tracking = useViewTracking(video.slug, true);
   const {
@@ -43,24 +43,32 @@ export function PublicVideoView({
     : [];
 
   async function copyLink() {
-    if (!(await copyText(window.location.href))) return;
+    if (!(await copyText(window.location.href))) {
+      notify.error("Couldn’t copy the link.", {
+        description:
+          "Your browser blocked clipboard access. Copy the address from the browser bar instead.",
+        id: "public-copy-failed",
+      });
+      return;
+    }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1400);
   }
 
-  const transcriptContent = lines.length > 0 ? (
-    <TranscriptList lines={lines} activeT={t} onSeek={setT} />
-  ) : (
-    <ReadOnlyEmptyState>
-      {!video.hasTranscript
-        ? "This video doesn't have a transcript."
-        : transcriptPending
-          ? "Loading transcript…"
-          : transcriptError
-            ? "The transcript couldn't be loaded."
-            : "The transcript is not available yet."}
-    </ReadOnlyEmptyState>
-  );
+  const transcriptContent =
+    lines.length > 0 ? (
+      <TranscriptList lines={lines} activeT={t} onSeek={setT} />
+    ) : (
+      <ReadOnlyEmptyState>
+        {!video.hasTranscript
+          ? "This recording doesn't have a transcript."
+          : transcriptPending
+            ? "Loading transcript…"
+            : transcriptError
+              ? "The transcript couldn't be loaded."
+              : "The transcript is not available yet."}
+      </ReadOnlyEmptyState>
+    );
 
   return (
     <div className="min-h-dvh bg-muted/40">
@@ -76,7 +84,7 @@ export function PublicVideoView({
               nativeButton={false}
               render={<Link href="/signup" />}
             >
-              Record your own
+              Create a recording
             </Button>
           )}
         </div>
@@ -106,8 +114,6 @@ export function PublicVideoView({
                 chapters={chapters}
                 t={t}
                 setT={setT}
-                playing={playing}
-                setPlaying={setPlaying}
                 tracking={tracking}
               />
 
@@ -131,7 +137,9 @@ export function PublicVideoView({
                         {video.owner.initials}
                       </div>
                     )}
-                    <span className="text-sm font-bold">{video.owner.name}</span>
+                    <span className="text-sm font-bold">
+                      {video.owner.name}
+                    </span>
                   </div>
                   <span className="font-mono text-[12.5px] text-muted-foreground">
                     {formatRelativeTime(video.createdAt)} ·{" "}
@@ -169,7 +177,7 @@ export function PublicVideoView({
                       />
                     ) : (
                       <ReadOnlyEmptyState>
-                        This video doesn&apos;t have chapters.
+                        This recording doesn&apos;t have chapters.
                       </ReadOnlyEmptyState>
                     ),
                 },

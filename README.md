@@ -2,14 +2,14 @@
 
 The Next.js frontend for Noom, a focused Loom-style portfolio project. It records a screen, tab,
 or window in the browser, uploads directly to object storage through signed URLs, and presents a
-small video library with AI transcripts, chapters, analytics, and simple link sharing.
+small recording library with AI transcripts, chapters, analytics, and simple link sharing.
 
-This is intentionally not a SaaS dashboard. The product has two video access states:
+This is intentionally not a SaaS dashboard. The product has two recording access states:
 
 - `private` — only the owner can open the recording;
 - `link` — anyone holding the unlisted URL can watch it.
 
-Folders, comments, email-specific grants, video passwords, expiring links, and user-selectable
+Folders, comments, email-specific grants, recording passwords, expiring links, and user-selectable
 brand colours are deliberately outside the product scope.
 
 ## Product surfaces
@@ -18,9 +18,10 @@ brand colours are deliberately outside the product scope.
 - A searchable and sortable Library with a focused grid layout and visibility filters.
 - Browser recording for a full screen, window, or browser tab, with optional microphone and
   system audio.
-- An owner video page with playback, transcript, chapters, title suggestion, and analytics.
+- An owner recording page with Media Chrome playback controls, transcript, chapters, title suggestion,
+  and analytics. A native video element remains the media engine underneath those controls.
 - A public watch page for recordings shared by link.
-- Two-step onboarding for default visibility and automatic AI transcripts.
+- Onboarding for default visibility, plus an automatic-transcript step only when AI is available.
 - Settings for account details, avatar, light/dark mode, microphone default, default visibility,
   and automatic transcripts.
 
@@ -42,23 +43,38 @@ Large video bytes do not pass through Next.js or NestJS. The frontend:
 4. commits the upload through the API;
 5. optionally extracts audio locally and submits only that smaller audio blob for transcription.
 
-The accent colour is centralized in `src/lib/stores/theme-store.ts`. Components consume semantic
-CSS variables, so the canonical Noom blue can be changed later without rewriting component styles.
-Light and dark themes remain supported.
+The canonical Noom blue is centralized as `--brand-primary` in `src/app/globals.css`. Components
+consume semantic CSS variables, so the brand colour can be changed later without rewriting
+component styles. Light and dark themes remain supported through `next-themes`.
+
+## Errors and user feedback
+
+Sentry is optional and production-only. Browser, Node, and edge runtimes share the same privacy
+scrubber: request bodies, cookies, authorization headers, emails, recording copy, transcript text,
+signed URLs, and storage keys are removed before an event is sent. Session Replay is not enabled.
+Performance tracing defaults to a 5% sample.
+
+Set `NEXT_PUBLIC_SENTRY_DSN` to collect browser errors and optionally `SENTRY_DSN` as the server
+override. Production source maps require `SENTRY_ORG`, `SENTRY_PROJECT`, and the server-only
+`SENTRY_AUTH_TOKEN` during the build; builds without that token do not emit or upload them.
+
+User feedback goes through `src/lib/toast.ts`. Error notifications remain until dismissed;
+warnings, information, and success confirmations expire. Forms and page regions keep inline errors
+so a toast never duplicates the message already beside the control that needs attention.
 
 ## Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/` | Public product page |
-| `/login`, `/signup` | Account authentication |
-| `/onboarding/workspace` | Default private/link choice |
-| `/onboarding/transcripts` | Automatic transcript choice |
-| `/library` | Video library |
-| `/library/:videoId` | Owner playback, AI, sharing, and analytics |
-| `/settings` | Account, appearance, and recording defaults |
-| `/record/processing` | Finalize and upload a completed capture |
-| `/v/:slug` | Public-by-link watch page |
+| Route                     | Purpose                                     |
+| ------------------------- | ------------------------------------------- |
+| `/`                       | Public product page                         |
+| `/login`, `/signup`       | Account authentication                      |
+| `/onboarding/workspace`   | Default private/link choice                 |
+| `/onboarding/transcripts` | Automatic transcript choice                 |
+| `/library`                | Recording library                           |
+| `/library/:videoId`       | Owner playback, AI, sharing, and analytics  |
+| `/settings`               | Account, appearance, and recording defaults |
+| `/record/processing`      | Finalize and upload a completed capture     |
+| `/v/:slug`                | Public-by-link watch page                   |
 
 Private, deleted, and unknown public links intentionally return the same not-found experience. A
 viewer should not be able to use response details to discover whether a private slug exists.

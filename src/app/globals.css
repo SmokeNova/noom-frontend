@@ -39,6 +39,9 @@
 }
 
 :root {
+  /* One canonical brand accent; components consume the semantic tokens below. */
+  --brand-primary: #5b4bff;
+
   --background: #f8f8fa;
   --foreground: #14141a;
   --card: #ffffff;
@@ -46,7 +49,7 @@
   --popover: #ffffff;
   --popover-foreground: #14141a;
 
-  --primary: #5b4bff;
+  --primary: var(--brand-primary);
   --primary-foreground: #ffffff;
   --primary-soft: #efeeff;
 
@@ -86,8 +89,6 @@
   --popover: #16161c;
   --popover-foreground: #f3f3f7;
 
-  --primary: #5b4bff;
-  --primary-foreground: #ffffff;
   --primary-soft: #23204a;
 
   --secondary: #1c1c23;
@@ -123,9 +124,9 @@
 
 @layer utilities {
   /*
-    A scrollbar that is *visible*, because on this app's panels an invisible one
-    is a lie on any clipped panel. Two declarations rather than one because the engines
-    disagree — Firefox only understands `scrollbar-width`/`scrollbar-color`,
+    A scrollbar that is *visible*, because hiding it makes a clipped panel look
+    complete. Two declarations rather than one because the engines disagree —
+    Firefox only understands `scrollbar-width`/`scrollbar-color`,
     WebKit and Blink only the pseudo-elements — so both are spelled out and both
     read the same theme tokens.
 
@@ -175,6 +176,119 @@
       rgb(255 255 255 / 0.08) 0 1px,
       transparent 1px 12px
     );
+  }
+}
+
+@layer components {
+  .noom-media-controller {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    color: #fff;
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    --media-background-color: #000;
+    --media-primary-color: #fff;
+    --media-secondary-color: rgb(255 255 255 / 12%);
+    --media-text-color: #fff;
+    --media-icon-color: #fff;
+    --media-control-background: transparent;
+    --media-control-hover-background: rgb(255 255 255 / 16%);
+    --media-control-height: 42px;
+    --media-control-padding: 9px;
+    --media-button-icon-width: 18px;
+    --media-button-icon-height: 18px;
+    --media-font-size: 12px;
+    --media-range-bar-color: var(--brand-primary);
+    --media-range-track-background: rgb(255 255 255 / 22%);
+    --media-range-track-height: 4px;
+    --media-range-track-border-radius: 999px;
+    --media-range-thumb-background: #fff;
+    --media-range-thumb-width: 13px;
+    --media-range-thumb-height: 13px;
+    --media-range-thumb-border-radius: 999px;
+    --media-time-range-buffered-color: rgb(255 255 255 / 38%);
+    --media-focus-box-shadow: 0 0 0 3px rgb(91 75 255 / 55%);
+  }
+
+  .noom-media-controller::part(media-layer) {
+    background: #000;
+  }
+
+  .noom-media-control-bar {
+    box-sizing: border-box;
+    width: 100%;
+    align-items: center;
+    gap: 1px;
+    padding: 42px 10px 10px;
+    background: linear-gradient(to top, rgb(0 0 0 / 88%), rgb(0 0 0 / 56%) 58%, transparent);
+  }
+
+  .noom-media-control-bar > media-play-button,
+  .noom-media-control-bar > media-seek-backward-button,
+  .noom-media-control-bar > media-seek-forward-button,
+  .noom-media-control-bar > media-mute-button,
+  .noom-media-control-bar > media-playback-rate-button,
+  .noom-media-control-bar > media-pip-button,
+  .noom-media-control-bar > media-fullscreen-button {
+    border-radius: 999px;
+  }
+
+  .noom-media-control-bar > media-play-button {
+    margin-right: 2px;
+    background: #fff;
+    color: #0c0c10;
+    --media-icon-color: #0c0c10;
+    --media-control-hover-background: rgb(255 255 255 / 90%);
+  }
+
+  .noom-media-control-bar > media-time-display {
+    flex: none;
+    padding-inline: 7px;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .noom-media-timeline {
+    position: relative;
+    display: flex;
+    min-width: 90px;
+    flex: 1 1 180px;
+    align-self: stretch;
+  }
+
+  .noom-media-timeline > media-time-range {
+    width: 100%;
+    min-height: 100%;
+  }
+
+  .noom-media-volume {
+    width: 72px;
+    min-height: 100%;
+    flex: 0 0 72px;
+  }
+
+  @media (max-width: 640px) {
+    .noom-media-control-bar {
+      padding-inline: 7px;
+      padding-bottom: 7px;
+    }
+
+    .noom-media-seek-control,
+    .noom-media-volume {
+      display: none;
+    }
+
+    .noom-media-control-bar > media-time-display {
+      padding-inline: 4px;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .noom-media-control-bar > media-pip-button {
+      display: none;
+    }
   }
 }
 

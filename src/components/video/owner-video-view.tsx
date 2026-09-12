@@ -30,7 +30,6 @@ export function OwnerVideoView({
   transcriptQuota: { used: number; total: number };
 }) {
   const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const tracking = useViewTracking(video.slug, video.status === "ready");
@@ -81,8 +80,6 @@ export function OwnerVideoView({
               chapters={chapters}
               t={t}
               setT={setT}
-              playing={playing}
-              setPlaying={setPlaying}
               tracking={tracking}
             />
 
@@ -100,7 +97,7 @@ export function OwnerVideoView({
               </h1>
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-[12.5px] text-muted-foreground">
-                  {video.createdAtLabel} · {plural(video.views, "play")}
+                {video.createdAtLabel} · {plural(video.views, "view")}
                   {video.uniqueViews !== undefined &&
                     ` · ${plural(video.uniqueViews, "viewer")}`}
                 </span>
@@ -149,8 +146,7 @@ export function OwnerVideoView({
                     />
                   ) : (
                     <div className="px-4 py-10 text-center text-[13px] text-muted-foreground text-wrap-pretty">
-                      Chapters arrive with the transcript. Generate one on the
-                      Transcript tab.
+                      Generate a transcript to create chapters.
                     </div>
                   ),
               },

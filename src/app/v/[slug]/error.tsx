@@ -5,6 +5,7 @@ import { PlugZap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ErrorDigest, useIsOnline } from "@/components/status/connection-note";
 import { StatusPage, StatusScreen } from "@/components/status/status-screen";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * A share link that reached us and then broke.
@@ -29,7 +30,7 @@ export default function WatchError({
   const online = useIsOnline();
 
   useEffect(() => {
-    console.error("Error on the watch page", error);
+    reportError(error, { feature: "watch", operation: "error_boundary" });
   }, [error]);
 
   return (
@@ -38,10 +39,10 @@ export default function WatchError({
         tone="danger"
         icon={online ? PlugZap : WifiOff}
         code={online ? "Error · unreachable" : "Error · offline"}
-        title={online ? "This video wouldn’t load." : "You’re offline."}
+        title={online ? "This recording wouldn’t load." : "You’re offline."}
         body={
           online
-            ? "Something went wrong on our side while opening this recording. The link is probably fine — trying again is worth a shot."
+            ? "Something went wrong while opening this recording. Try again."
             : "Your browser says there’s no connection. The link will still work once you’re back online."
         }
         note={

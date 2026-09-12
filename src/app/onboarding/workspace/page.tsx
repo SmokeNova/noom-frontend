@@ -1,77 +1,25 @@
-"use client";
-
-import { useOnboardingStore, type OnboardingPrivacy } from "@/lib/stores/onboarding-store";
-import { OnboardingNav } from "@/components/onboarding/onboarding-nav";
-import { SignOutButton } from "@/components/auth/sign-out-button";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
-const PRIVACY_OPTIONS: { id: OnboardingPrivacy; label: string; hint: string }[] = [
-  { id: "private", label: "Only me", hint: "You share each one on purpose." },
-  { id: "link", label: "Anyone with the link", hint: "Fastest way to send a video." },
-];
+import { OnboardingVisibilityStep } from "@/components/onboarding/visibility-step";
+import { requireOnboardingUser } from "@/lib/auth/dal";
+import { onboardingVisibilityFrom } from "@/lib/onboarding";
 
 /**
- * The first of two steps. It asks only a setting the product consumes; sign-up
- * already collected the person's name.
+ * The first answer is carried in the URL between the two onboarding routes.
+ * That makes reloads and Back navigation deterministic without persisting an
+ * unfinished preference to the account.
  */
-export default function OnboardingWorkspacePage() {
-  const defaultPrivacy = useOnboardingStore((s) => s.defaultPrivacy);
-  const setDefaultPrivacy = useOnboardingStore((s) => s.setDefaultPrivacy);
+export default async function OnboardingWorkspacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ visibility?: string | string[] }>;
+}) {
+  const { visibility } = await searchParams;
+  const initialVisibility = onboardingVisibilityFrom(visibility);
+  const me = await requireOnboardingUser();
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[26px] leading-tight font-extrabold tracking-tight sm:text-[27px]">
-            Set your default.
-          </h1>
-          <span className="text-sm text-muted-foreground">
-            Change it per video anytime. Nothing is locked in.
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-2.5">
-          <span className="font-mono text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-            New recordings start as
-          </span>
-          <div className="flex flex-col gap-2">
-            {PRIVACY_OPTIONS.map((opt) => {
-              const active = defaultPrivacy === opt.id;
-              return (
-                <Button
-                  key={opt.id}
-                  variant="outline"
-                  onClick={() => setDefaultPrivacy(opt.id)}
-                  className={cn(
-                    "h-auto justify-start gap-3.5 rounded-[20px] border-2 px-3.5 py-3.5 text-left whitespace-normal",
-                    active ? "border-primary bg-primary-soft hover:bg-primary-soft" : "border-border"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex size-5 flex-none items-center justify-center rounded-full border-2",
-                      active ? "border-primary" : "border-border"
-                    )}
-                  >
-                    {active && <span className="size-2.5 rounded-full bg-primary" />}
-                  </span>
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-[14.5px] font-bold">{opt.label}</span>
-                    <span className="text-[12.5px] text-muted-foreground">{opt.hint}</span>
-                  </div>
-                </Button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <OnboardingNav
-        back={<SignOutButton variant="outline" size="lg" />}
-        nextHref="/onboarding/transcripts"
-        nextLabel="Continue"
-      />
-    </div>
+    <OnboardingVisibilityStep
+      initialVisibility={initialVisibility}
+      aiEnabled={me.aiEnabled}
+    />
   );
 }

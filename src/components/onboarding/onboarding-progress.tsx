@@ -3,19 +3,20 @@
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const STEPS = ["/onboarding/workspace", "/onboarding/transcripts"];
+const ALL_STEPS = ["/onboarding/workspace", "/onboarding/transcripts"];
 
-export function OnboardingProgress() {
+export function OnboardingProgress({ aiEnabled }: { aiEnabled: boolean }) {
   const pathname = usePathname();
-  const currentIndex = Math.max(0, STEPS.indexOf(pathname));
+  const steps = aiEnabled ? ALL_STEPS : ALL_STEPS.slice(0, 1);
+  const currentIndex = Math.max(0, steps.indexOf(pathname));
 
   return (
     <div className="flex flex-col gap-3">
       <span className="self-end font-mono text-[11.5px] text-muted-foreground">
-        Step {currentIndex + 1} of {STEPS.length}
+        Step {currentIndex + 1} of {steps.length}
       </span>
       <div className="flex gap-1.5">
-        {STEPS.map((step, index) => (
+        {steps.map((step, index) => (
           <div
             key={step}
             className={cn(

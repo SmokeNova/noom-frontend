@@ -19,7 +19,7 @@ describe("transcriptErrorMessage", () => {
     ["too_large", /too long/i],
     ["unusable_output", /unreadable/i],
     ["timed_out", /too long/i],
-    ["ai_disabled", /aren't available/i],
+    ["ai_disabled", /unavailable/i],
     ["ai_busy", /moment/i],
     ["provider_error", /went wrong/i],
   ])("explains %s", (code, pattern) => {

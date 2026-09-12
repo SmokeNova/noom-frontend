@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/lib/env";
+import { reportError } from "@/lib/observability/report-error";
 
 /**
  * The same-origin API proxy (IMPLEMENTATION_PLAN §2.4.2).
@@ -36,7 +37,10 @@ const HOP_BY_HOP = new Set([
  */
 const UPSTREAM_TIMEOUT_MS = 15_000;
 
-async function handler(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+async function handler(
+  req: NextRequest,
+  ctx: { params: Promise<{ path: string[] }> },
+) {
   const { INTERNAL_API_URL, PROXY_SHARED_SECRET } = serverEnv();
   const { path } = await ctx.params;
   const url = `${INTERNAL_API_URL}/${path.join("/")}${req.nextUrl.search}`;
@@ -58,7 +62,8 @@ async function handler(req: NextRequest, ctx: { params: Promise<{ path: string[]
     upstream = await fetch(url, {
       method: req.method,
       headers,
-      body: req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
+      body:
+        req.method === "GET" || req.method === "HEAD" ? undefined : req.body,
       // Required by undici whenever a request body is a stream.
       duplex: "half",
       redirect: "manual",
@@ -66,7 +71,15 @@ async function handler(req: NextRequest, ctx: { params: Promise<{ path: string[]
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     } as RequestInit & { duplex: "half" });
   } catch (error) {
-    const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+    const timedOut =
+      error instanceof DOMException && error.name === "TimeoutError";
+    reportError(error, {
+      feature: "api_proxy",
+      operation: timedOut ? "upstream_timeout" : "upstream_request",
+      level: "warning",
+      code: timedOut ? "upstream_timeout" : "upstream_unreachable",
+      route: `/${path.join("/")}`,
+    });
     return NextResponse.json(
       {
         statusCode: timedOut ? 504 : 502,

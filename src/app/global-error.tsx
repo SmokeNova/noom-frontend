@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { reportError } from "@/lib/observability/report-error";
+
 /**
  * The last resort: an error in the **root layout itself**, which `error.tsx`
  * cannot catch because a boundary never wraps the layout in its own segment.
@@ -21,6 +24,10 @@ export default function GlobalError({
   error: Error & { digest?: string };
   unstable_retry: () => void;
 }) {
+  useEffect(() => {
+    reportError(error, { feature: "app", operation: "global_error_boundary" });
+  }, [error]);
+
   return (
     <html lang="en">
       <body
@@ -97,12 +104,27 @@ export default function GlobalError({
           >
             Noom couldn’t start.
           </h1>
-          <p className="noom-muted" style={{ margin: 0, fontSize: "14.5px", lineHeight: 1.6, color: "#6b6b7b" }}>
-            Something failed before the app could load. Reloading usually fixes it — nothing you
-            recorded is affected.
+          <p
+            className="noom-muted"
+            style={{
+              margin: 0,
+              fontSize: "14.5px",
+              lineHeight: 1.6,
+              color: "#6b6b7b",
+            }}
+          >
+            Try loading Noom again. Recordings already saved to your library are
+            not affected.
           </p>
 
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+              justifyContent: "center",
+            }}
+          >
             <button
               type="button"
               onClick={() => unstable_retry()}

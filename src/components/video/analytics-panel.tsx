@@ -46,8 +46,8 @@ export function AnalyticsPanel({ videoId }: { videoId: string }) {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Stat label="Plays" value={String(data.viewCount)} />
         <Stat label="Viewers" value={String(data.uniqueViewCount)} />
-        <Stat label="Avg. watched" value={percent(data.averageWatchThrough)} />
-        <Stat label="Finished" value={percent(data.completionRate)} />
+        <Stat label="Average watched" value={percent(data.averageWatchThrough)} />
+        <Stat label="Completion rate" value={percent(data.completionRate)} />
       </div>
 
       {/* An all-zero curve renders as an empty band with an axis under it,

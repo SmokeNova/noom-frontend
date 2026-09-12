@@ -1,7 +1,9 @@
+import Image from "next/image";
+
 import { cn } from "@/lib/utils";
 
 const PILLS = [
-  { label: "Auto transcript", filled: true },
+  { label: "Automatic transcripts", filled: true },
   { label: "Chapters", filled: false },
   { label: "Private or shared", filled: false },
 ];
@@ -9,10 +11,15 @@ const PILLS = [
 export function ProductShowcase() {
   return (
     <div className="flex w-full max-w-[460px] flex-col gap-3.5">
-      <div className="bg-scan flex aspect-[16/10] items-center justify-center rounded-[22px] border border-border bg-card">
-        <span className="font-mono text-[10.5px] tracking-[0.18em] text-muted-foreground uppercase">
-          Product shot
-        </span>
+      <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] border border-border bg-card">
+        <Image
+          src="/product-library.png"
+          alt="Noom library showing private and shared recordings"
+          fill
+          preload
+          sizes="(min-width: 1024px) 460px, calc(100vw - 48px)"
+          className="object-cover"
+        />
       </div>
       <div className="flex flex-wrap gap-2.5">
         {PILLS.map((pill) => (

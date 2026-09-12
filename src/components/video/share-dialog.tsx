@@ -27,13 +27,13 @@ const PRIVACY_OPTIONS = [
   {
     id: "link" as const,
     label: "Anyone with the link",
-    hint: "Unlisted and available without signing in.",
+    hint: "Anyone with the link can watch without signing in.",
     icon: Link2,
   },
   {
     id: "private" as const,
     label: "Only me",
-    hint: "The share link will no longer open for viewers.",
+    hint: "Only you can open this recording.",
     icon: Lock,
   },
 ];
@@ -112,10 +112,10 @@ export function ShareDialog({
           <DialogTitle className="sr-only">Share {video.title}</DialogTitle>
           <div className="flex flex-col gap-1">
             <span className="text-[21px] font-extrabold tracking-tight">
-              Share video
+              Share recording
             </span>
             <span className="text-[13px] text-muted-foreground">
-              Choose one clear access rule for this recording.
+              Choose who can open this recording.
             </span>
           </div>
 
@@ -128,6 +128,7 @@ export function ShareDialog({
                   key={option.id}
                   variant="outline"
                   disabled={saving}
+                  aria-pressed={active}
                   onClick={() => void changePrivacy(option.id)}
                   className={cn(
                     "h-auto justify-start gap-3 rounded-[20px] border-2 px-3.5 py-3.5 text-left whitespace-normal",
@@ -168,7 +169,7 @@ export function ShareDialog({
                 Allow download
               </Label>
               <span className="text-[11.5px] text-muted-foreground">
-                Viewers can save a copy when link sharing is on.
+                People with the link can download the recording.
               </span>
             </div>
             <Switch
