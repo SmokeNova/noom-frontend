@@ -400,6 +400,10 @@ export function uploadErrorMessage(error: unknown): string {
         return "Uploads are paused right now. Your recording is still here; try again later or download it.";
       case "quota_videos_exceeded":
         return "You have reached your recording limit. Delete one from your library to make room.";
+      // Older API deployments used this code for a per-user byte quota. Keep
+      // the compatibility path neutral so that obsolete storage-limit copy
+      // cannot leak into the product during a staggered deployment.
+      case "quota_storage_exceeded":
       case "video_too_large":
         return "That recording is too large to upload. Try a shorter take or a lower quality.";
       case "unsupported_container":
