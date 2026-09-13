@@ -1,97 +1,91 @@
 "use client";
 
-import { Progress } from "@/components/ui/progress";
+import { Check } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
-/**
- * One bar for the whole record → published journey (§17.1 `FinalizeProgress`,
- * `UploadProgress`).
- *
- * Deliberately one bar rather than two. The user is waiting for a single thing —
- * "is my recording saved yet" — and splitting it into "Processing 100%" followed
- * by "Uploading 0%" reads as the work restarting. The steps below name what is
- * happening; the bar answers how much is left.
- */
+/** The record-to-library journey, presented as a vertical progress timeline. */
 export type ProcessingStep =
-  | "finalizing"
-  | "uploading"
-  | "finishing"
-  | "transcribing"
-  | "done";
+  "finalizing" | "uploading" | "finishing" | "transcribing" | "done";
 
-const STEPS: { id: ProcessingStep; label: string }[] = [
-  { id: "finalizing", label: "Preparing" },
-  { id: "uploading", label: "Uploading" },
-  { id: "finishing", label: "Finishing" },
-  /**
-   * Last, and only reached when the user has transcripts switched on. It sits
-   * *after* "Finishing" because by then the recording is saved and playable —
-   * this step can fail without costing anything, and the labels should not
-   * imply the save is still in doubt.
-   */
-  { id: "transcribing", label: "Transcribing" },
+const STEPS: { id: Exclude<ProcessingStep, "done">; label: string }[] = [
+  { id: "finalizing", label: "Preparing recording" },
+  { id: "uploading", label: "Uploading recording" },
+  { id: "finishing", label: "Saving to library" },
+  { id: "transcribing", label: "Starting transcript" },
 ];
 
 export function UploadProgress({
   step,
-  progress,
   detail,
+  includeTranscript = false,
 }: {
   step: ProcessingStep;
-  /** 0–1 across the whole journey. */
-  progress: number;
   detail?: string | null;
+  includeTranscript?: boolean;
 }) {
-  const percent = Math.round(Math.min(Math.max(progress, 0), 1) * 100);
-  const activeIndex = STEPS.findIndex((s) => s.id === step);
-  /**
-   * The bar is pinned at 100% while the transcript runs rather than reset or
-   * left mid-way. The upload — the thing the percentage measures — is genuinely
-   * finished; the transcript is extra work on a saved recording, and moving the
-   * bar backwards for it would read as the save being undone.
-   */
-  const barPercent = step === "transcribing" ? 100 : percent;
+  const steps = includeTranscript
+    ? STEPS
+    : STEPS.filter((item) => item.id !== "transcribing");
+  const activeIndex = steps.findIndex((item) => item.id === step);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-4">
-        <span className="text-[13.5px] font-bold">
-          {step === "done" ? "Saved to your library" : (STEPS[activeIndex]?.label ?? "Working")}
-        </span>
-        <span className="font-mono text-[12.5px] text-muted-foreground tabular-nums">
-          {barPercent}%
-        </span>
-      </div>
+    <ol className="flex flex-col" aria-label="Saving progress">
+      {steps.map((item, index) => {
+        const done = step === "done" || index < activeIndex;
+        const active = index === activeIndex && step !== "done";
 
-      <Progress value={barPercent} className="h-1.5" />
-
-      <div className="flex items-center gap-3.5">
-        {STEPS.map((s, index) => {
-          const done = step === "done" || index < activeIndex;
-          const active = index === activeIndex && step !== "done";
-          return (
-            <span
-              key={s.id}
-              className={cn(
-                "flex items-center gap-1.5 text-[11.5px] font-semibold",
-                done || active ? "text-primary" : "text-muted-foreground",
-              )}
-            >
+        return (
+          <li key={item.id} className="relative flex gap-3.5 pb-4 last:pb-0">
+            {index < steps.length - 1 && (
               <span
+                aria-hidden="true"
                 className={cn(
-                  "size-1.5 rounded-full",
-                  done ? "bg-primary" : active ? "animate-pulse bg-primary" : "bg-muted-foreground/40",
+                  "absolute top-6 left-[9px] h-[calc(100%-14px)] w-px",
+                  done ? "bg-primary/45" : "bg-border",
                 )}
               />
-              {s.label}
+            )}
+            <span
+              className={cn(
+                "relative z-10 mt-0.5 flex size-5 flex-none items-center justify-center rounded-full border",
+                done
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : active
+                    ? "border-primary/30 bg-primary-soft"
+                    : "border-border bg-background text-muted-foreground",
+              )}
+            >
+              {done ? (
+                <Check className="size-3" strokeWidth={3} />
+              ) : active ? (
+                <Spinner
+                  size="sm"
+                  label={`${item.label} in progress`}
+                  className="scale-75"
+                />
+              ) : (
+                <span className="size-1.5 rounded-full bg-muted-foreground/35" />
+              )}
             </span>
-          );
-        })}
-      </div>
-
-      {detail && (
-        <span className="text-wrap-pretty text-[12px] text-muted-foreground">{detail}</span>
-      )}
-    </div>
+            <div className="flex min-w-0 flex-col gap-0.5 pt-0.5">
+              <span
+                className={cn(
+                  "text-[13px] font-bold",
+                  done || active ? "text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {item.label}
+              </span>
+              {active && detail && (
+                <span className="text-wrap-pretty text-[12px] text-muted-foreground">
+                  {detail}
+                </span>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

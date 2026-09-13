@@ -21,10 +21,12 @@ export function SuggestedTitle({
   videoId,
   suggestion,
   currentTitle,
+  onApplied,
 }: {
   videoId: string;
   suggestion: string;
   currentTitle: string;
+  onApplied?: (title: string) => void;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -40,7 +42,8 @@ export function SuggestedTitle({
   async function decide(accept: boolean) {
     setBusy(true);
     try {
-      await transcriptsApi.applyTitle(videoId, accept);
+      const result = await transcriptsApi.applyTitle(videoId, accept);
+      if (accept) onApplied?.(result.title);
       setDismissed(true);
       router.refresh();
     } catch (error) {
@@ -49,8 +52,13 @@ export function SuggestedTitle({
       // It still gets said out loud: a button that visibly did nothing is how a
       // working app comes across as a broken one.
       toastError(
-        accept ? "Couldn’t apply that title." : "Couldn’t dismiss that suggestion.",
-        messageOf(error, "The change wasn’t saved. The suggestion is still here — try again."),
+        accept
+          ? "Couldn’t apply that title."
+          : "Couldn’t dismiss that suggestion.",
+        messageOf(
+          error,
+          "The change wasn’t saved. The suggestion is still here — try again.",
+        ),
       );
       setBusy(false);
     }

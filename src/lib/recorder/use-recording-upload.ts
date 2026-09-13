@@ -6,6 +6,7 @@ import {
   type FinalizedRecording,
 } from "@/lib/media/finalize";
 import { persistFinalized, removeSession } from "@/lib/recorder/opfs";
+import { durationForUpload } from "@/lib/recorder/duration";
 import { useRecorderStore } from "@/lib/stores/recorder-store";
 import {
   uploadErrorMessage,
@@ -38,9 +39,6 @@ import { notify } from "@/lib/toast";
 export type ProcessingPhase =
   "finalizing" | "ready" | "uploading" | "transcribing" | "uploaded" | "error";
 
-/** Finalizing is fast but not instant; upload dominates. Weight the bar accordingly. */
-const FINALIZE_WEIGHT = 0.15;
-
 interface UseRecordingUploadResult {
   phase: ProcessingPhase;
   /**
@@ -48,12 +46,12 @@ interface UseRecordingUploadResult {
    * — the save is finished either way, see `requestTranscript`.
    */
   transcriptRequested: boolean;
+  /** Whether transcription is part of the progress timeline for this save. */
+  showsTranscriptStep: boolean;
   finalized: FinalizedRecording | null;
   /** Object URL for the local preview, revoked when the blob changes. */
   previewUrl: string | null;
   posterUrl: string | null;
-  /** 0–1 across finalize + upload together. */
-  progress: number;
   step: ProcessingStep;
   detail: string | null;
   error: string | null;
@@ -70,8 +68,6 @@ export function useRecordingUpload(): UseRecordingUploadResult {
 
   const [phase, setPhase] = useState<ProcessingPhase>("finalizing");
   const [finalized, setFinalized] = useState<FinalizedRecording | null>(null);
-  const [finalizeProgress, setFinalizeProgress] = useState(0);
-  const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadPhase, setUploadPhase] = useState<UploadPhase>("creating");
   const [error, setError] = useState<string | null>(null);
   const [uploaded, setUploaded] = useState<ApiVideo | null>(null);
@@ -108,16 +104,7 @@ export function useRecordingUpload(): UseRecordingUploadResult {
       const result = await finalizeRecording(
         recordedBlob,
         recordedMimeType ?? "video/webm",
-        {
-          fallbackDurationMs: recordedDurationMs,
-          onProgress: (stage, value) => {
-            // The poster pass is a rounding error next to the remux, so it just
-            // fills the last sliver rather than getting a segment of its own.
-            setFinalizeProgress(
-              stage === "remuxing" ? value * 0.9 : 0.9 + value * 0.1,
-            );
-          },
-        },
+        { fallbackDurationMs: recordedDurationMs },
       );
 
       /**
@@ -134,7 +121,6 @@ export function useRecordingUpload(): UseRecordingUploadResult {
         : null;
 
       setFinalized(persisted ? { ...result, data: persisted } : result);
-      setFinalizeProgress(1);
       setPhase("ready");
     })().catch((error) => {
       finalizedForRef.current = null;
@@ -179,7 +165,6 @@ export function useRecordingUpload(): UseRecordingUploadResult {
     const controller = new AbortController();
     abortRef.current = controller;
     setError(null);
-    setUploadProgress(0);
     setPhase("uploading");
 
     try {
@@ -187,7 +172,7 @@ export function useRecordingUpload(): UseRecordingUploadResult {
         data: finalized.data,
         poster: finalized.poster,
         title: state.draftTitle.trim() || "Untitled recording",
-        durationMs: finalized.durationMs,
+        durationMs: durationForUpload(finalized.durationMs),
         mimeType: finalized.mimeType,
         width: finalized.width ?? undefined,
         height: finalized.height ?? undefined,
@@ -202,7 +187,6 @@ export function useRecordingUpload(): UseRecordingUploadResult {
         signal: controller.signal,
         onProgress: (p) => {
           setUploadPhase(p.phase);
-          setUploadProgress(p.progress);
         },
       });
 
@@ -258,7 +242,6 @@ export function useRecordingUpload(): UseRecordingUploadResult {
     } catch (err) {
       if (err instanceof UploadCancelledError) {
         setPhase("ready");
-        setUploadProgress(0);
         return;
       }
       reportError(err, { feature: "upload", operation: "save_recording" });
@@ -273,7 +256,6 @@ export function useRecordingUpload(): UseRecordingUploadResult {
   const retry = useCallback(() => {
     if (!finalized) {
       setError(null);
-      setFinalizeProgress(0);
       setPhase("finalizing");
       setFinalizeAttempt((attempt) => attempt + 1);
       return;
@@ -286,18 +268,13 @@ export function useRecordingUpload(): UseRecordingUploadResult {
   // against a page that is gone.
   useEffect(() => () => abortRef.current?.abort(), []);
 
-  const progress =
-    phase === "finalizing"
-      ? finalizeProgress * FINALIZE_WEIGHT
-      : FINALIZE_WEIGHT + uploadProgress * (1 - FINALIZE_WEIGHT);
-
   return {
     phase,
     transcriptRequested,
+    showsTranscriptStep: phase === "transcribing" || transcriptRequested,
     finalized,
     previewUrl,
     posterUrl,
-    progress: phase === "uploaded" ? 1 : progress,
     step: toStep(phase, uploadPhase),
     detail: detailFor(phase, finalized),
     error,

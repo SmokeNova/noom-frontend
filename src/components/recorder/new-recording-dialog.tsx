@@ -213,10 +213,10 @@ export function NewRecordingDialog({
         });
       const s = useRecorderStore.getState();
       /**
-       * A finished take still in the store means this is "Record again", pressed
-       * from `/record/processing`. That is the one place a new recording has to
-       * move the user: the old preview would otherwise stay on screen, under a
-       * banner recording something else. Everywhere else, setting
+       * A finished take still in the store means the user returned to the Library
+       * to start a replacement. Move there before discarding the local preview;
+       * otherwise it could remain on screen beneath a banner recording something
+       * else. Everywhere else, setting
        * `displayStream` is the whole of starting — the banner in the root layout
        * is watching for it, and the user stays on the page they pressed the
        * button from, which is usually the one they are about to record.
@@ -372,7 +372,6 @@ export function NewRecordingDialog({
                     aria-label="Include system audio"
                   />
                 </SettingRow>
-
               </div>
 
               {errorMessage && (
