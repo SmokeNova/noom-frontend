@@ -20,6 +20,7 @@ import {
   shareUrlFor,
   withoutScheme,
 } from "@/lib/share";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Video, VideoPrivacy } from "@/lib/types";
 
@@ -62,12 +63,16 @@ export function ShareDialog({
     ? shareUrlFor(video.slug)
     : relativeShareUrl(video.slug);
 
-  async function save(patch: Parameters<typeof videosApi.update>[1]) {
+  async function save(
+    patch: Parameters<typeof videosApi.update>[1],
+    notification: { title: string; id: string },
+  ) {
     setSaving(true);
     setError(null);
     try {
       await videosApi.update(video.id, patch);
       setDirty(true);
+      notify.success(notification.title, { id: notification.id });
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Couldn't save that change.",
@@ -83,7 +88,16 @@ export function ShareDialog({
     const previous = privacy;
     setPrivacy(next);
     setCopied(false);
-    await save({ visibility: next }).catch(() => setPrivacy(previous));
+    await save(
+      { visibility: next },
+      {
+        title:
+          next === "link"
+            ? "Shared with anyone who has the link."
+            : "Recording is now private.",
+        id: `video-privacy-${video.id}`,
+      },
+    ).catch(() => setPrivacy(previous));
   }
 
   async function copy(value: string) {
@@ -178,9 +192,13 @@ export function ShareDialog({
               disabled={saving}
               onCheckedChange={(next) => {
                 setAllowDownload(next);
-                void save({ allowDownload: next }).catch(() =>
-                  setAllowDownload(!next),
-                );
+                void save(
+                  { allowDownload: next },
+                  {
+                    title: next ? "Downloads enabled." : "Downloads disabled.",
+                    id: `video-downloads-${video.id}`,
+                  },
+                ).catch(() => setAllowDownload(!next));
               }}
             />
           </div>
