@@ -70,7 +70,7 @@ export function TranscriptPanel({
   const status = data?.status ?? video.transcriptStatus ?? "none";
   const busy = generate.isPending;
   const remaining = Math.max(0, quota.total - quota.used);
-  const regenerationQuotaMessage = `You've used all ${quota.total} transcript generations. Regenerating uses another one.`;
+  const regenerationQuotaMessage = `You've used all ${quota.total} transcript generations.`;
 
   function run() {
     setLocalError(null);
@@ -107,11 +107,7 @@ export function TranscriptPanel({
       <LoadingScreen
         className="min-h-0 px-4 py-10"
         label={stage ? STAGE_LABEL[stage] : "Generating transcript…"}
-        hint={
-          stage === "downloading"
-            ? "The recording is being downloaded again to prepare its audio."
-            : "You can leave this page while generation continues."
-        }
+        hint="You can leave this page while generation continues."
       />
     );
   }
