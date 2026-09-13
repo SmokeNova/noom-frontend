@@ -5,18 +5,21 @@ import { AppHeader } from "@/components/app-shell/app-header";
 import { RecordingLauncherContext } from "@/components/app-shell/new-recording-button";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
 import { RecoveryPrompt } from "@/components/recorder/recovery-prompt";
-import type { AppUser } from "@/lib/auth/app-user";
-import { recordingBlockedReason, type LibrarySummary } from "@/lib/library-summary";
+import { toAppUser } from "@/lib/auth/app-user";
+import type { Me } from "@/lib/auth/dal";
+import { toLibrarySummary, recordingBlockedReason } from "@/lib/library-summary";
+import { useMe } from "@/lib/queries/use-me";
 
 export function AppShell({
-  user,
-  summary,
+  initialMe,
   children,
 }: {
-  user: AppUser;
-  summary: LibrarySummary;
+  initialMe: Me;
   children: React.ReactNode;
 }) {
+  const { data: me = initialMe } = useMe(initialMe);
+  const user = toAppUser(me);
+  const summary = toLibrarySummary(me);
   const [newRecordingOpen, setNewRecordingOpen] = useState(false);
   const launcher = useMemo(
     () => ({

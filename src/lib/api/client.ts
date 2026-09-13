@@ -264,6 +264,9 @@ async function request<T>(
  * pages and quota UI it changes instead of creating a second mutation path.
  */
 export const videosApi = {
+  get(videoId: string) {
+    return request<ApiVideo>(`/videos/${videoId}`);
+  },
   create(input: CreateVideoInput) {
     return request<ApiVideo>("/videos", {
       method: "POST",
@@ -307,21 +310,41 @@ export const watchTranscriptApi = {
 };
 
 export interface ApiMe {
-  user: { id: string; email: string; name: string };
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    image: string | null;
+    emailVerified: boolean;
+  };
   profile: {
     displayName: string | null;
     avatarUrl: string | null;
     defaultVisibility: "private" | "link";
     transcriptsEnabled: boolean;
   };
+  onboarding: { completed: boolean; completedAt: string | null };
+  usage: {
+    videoCount: number;
+    maxVideos: number;
+    maxVideoDurationSec: number;
+    storageBytes: number;
+    transcriptCount: number;
+    maxTranscripts: number;
+  };
+  uploadsEnabled: boolean;
+  aiEnabled: boolean;
 }
 
 export const meApi = {
+  get() {
+    return request<ApiMe>("/me");
+  },
   updatePreferences(input: {
     transcriptsEnabled?: boolean;
     defaultVisibility?: "private" | "link";
   }) {
-    return request<{ profile: ApiMe["profile"] }>("/me/preferences", {
+    return request<ApiMe>("/me/preferences", {
       method: "PATCH",
       body: JSON.stringify(input),
     });

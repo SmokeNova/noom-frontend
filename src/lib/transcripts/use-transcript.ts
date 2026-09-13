@@ -7,6 +7,7 @@ import {
   type ApiTranscript,
 } from "@/lib/api/client";
 import { extractAudio, ExtractAudioError } from "@/lib/media/extract-audio";
+import { queryKeys } from "@/lib/queries/keys";
 
 /**
  * How often a `generating` transcript is re-read.
@@ -21,9 +22,9 @@ import { extractAudio, ExtractAudioError } from "@/lib/media/extract-audio";
 const POLL_INTERVAL_MS = 5_000;
 
 export const transcriptKey = (videoId: string) =>
-  ["transcript", videoId] as const;
+  queryKeys.transcript(videoId);
 export const watchTranscriptKey = (slug: string) =>
-  ["watch-transcript", slug] as const;
+  queryKeys.watchTranscript(slug);
 
 /** The owner's read. Polls only while something is being generated. */
 export function useTranscript(videoId: string, enabled = true) {

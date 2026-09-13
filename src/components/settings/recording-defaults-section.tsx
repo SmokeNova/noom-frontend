@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Link2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { meApi } from "@/lib/api/client";
 import { useRecordingDefaultsStore } from "@/lib/stores/recording-defaults-store";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 import { cn } from "@/lib/utils";
 
 type DefaultVisibility = "private" | "link";
@@ -27,7 +27,7 @@ const VISIBILITY_OPTIONS = [
 ];
 
 export function RecordingDefaultsSection({ initialVisibility }: { initialVisibility: DefaultVisibility }) {
-  const router = useRouter();
+  const { me: invalidateMe } = useAppDataInvalidation();
   const micOn = useRecordingDefaultsStore((state) => state.micOn);
   const toggleMic = useRecordingDefaultsStore((state) => state.toggleMic);
   const [visibility, setVisibility] = useState(initialVisibility);
@@ -43,7 +43,7 @@ export function RecordingDefaultsSection({ initialVisibility }: { initialVisibil
 
     try {
       await meApi.updatePreferences({ defaultVisibility: next });
-      router.refresh();
+      await invalidateMe();
     } catch {
       setVisibility(previous);
       setError("Couldn't save that. Try again.");

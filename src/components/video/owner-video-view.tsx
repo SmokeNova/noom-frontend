@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowLeft, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrivacyBadge } from "@/components/library/privacy-badge";
@@ -17,6 +16,8 @@ import { VideoDetailLayout, VideoDetailTabs } from "./video-detail-layout";
 import { VideoDownloadButton } from "./video-download-button";
 import { EditableVideoTitle } from "./editable-video-title";
 import { useTranscript } from "@/lib/transcripts/use-transcript";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
+import { useVideo } from "@/lib/queries/use-video";
 import { toChapters } from "@/lib/transcripts/transcript-status";
 import { useViewTracking } from "@/lib/views/use-view-tracking";
 import type { Video } from "@/lib/types";
@@ -31,12 +32,12 @@ export function OwnerVideoView({
   aiEnabled: boolean;
   transcriptQuota: { used: number; total: number };
 }) {
-  const router = useRouter();
   const [t, setT] = useState(0);
-  const [editedTitle, setEditedTitle] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const transcriptWasGenerating = useRef(false);
+  const { video: invalidateVideo } = useAppDataInvalidation();
+  const { data: currentVideo = video } = useVideo(video.id, video);
   const tracking = useViewTracking(video.slug, video.status === "ready");
   const { data: transcript } = useTranscript(
     video.id,
@@ -45,12 +46,12 @@ export function OwnerVideoView({
   const chapters = transcript?.transcript
     ? toChapters(transcript.transcript.chapters)
     : [];
-  const title = editedTitle ?? video.title;
+  const title = currentVideo.title;
 
   /**
-   * Transcript polling owns transcript data, while the title suggestion and
-   * summary are server-rendered video fields. Refresh once the async job settles
-   * so those fields appear without asking the owner to reload manually.
+   * Transcript polling already fetched the settled transcript. The video read
+   * owns the derived summary and AI title, so invalidate only that resource
+   * rather than re-rendering the route (which would replace the media player).
    */
   useEffect(() => {
     if (transcript?.status === "generating") {
@@ -59,9 +60,9 @@ export function OwnerVideoView({
     }
     if (transcriptWasGenerating.current) {
       transcriptWasGenerating.current = false;
-      router.refresh();
+      void invalidateVideo(video.id);
     }
-  }, [router, transcript?.status]);
+  }, [invalidateVideo, transcript?.status, video.id]);
 
   return (
     <>
@@ -105,12 +106,11 @@ export function OwnerVideoView({
               tracking={tracking}
             />
 
-            {video.aiTitleSuggested && (
+            {currentVideo.aiTitleSuggested && (
               <SuggestedTitle
                 videoId={video.id}
-                suggestion={video.aiTitleSuggested}
+                suggestion={currentVideo.aiTitleSuggested}
                 currentTitle={title}
-                onApplied={setEditedTitle}
               />
             )}
 
@@ -118,7 +118,6 @@ export function OwnerVideoView({
               <EditableVideoTitle
                 videoId={video.id}
                 title={title}
-                onSaved={setEditedTitle}
               />
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-[12.5px] text-muted-foreground">
@@ -126,11 +125,11 @@ export function OwnerVideoView({
                   {video.uniqueViews !== undefined &&
                     ` · ${plural(video.uniqueViews, "viewer")}`}
                 </span>
-                <PrivacyBadge privacy={video.privacy} />
+                <PrivacyBadge privacy={currentVideo.privacy} />
               </div>
-              {video.summary && (
+              {currentVideo.summary && (
                 <p className="max-w-[64ch] text-[14.5px] leading-[1.65] text-muted-foreground text-wrap-pretty">
-                  {video.summary}
+                  {currentVideo.summary}
                 </p>
               )}
             </div>
@@ -151,7 +150,7 @@ export function OwnerVideoView({
                 label: "Transcript",
                 content: (
                   <TranscriptPanel
-                    video={video}
+                    video={currentVideo}
                     aiEnabled={aiEnabled}
                     quota={transcriptQuota}
                     activeT={t}
@@ -180,7 +179,11 @@ export function OwnerVideoView({
         }
       />
 
-      <ShareDialog video={video} open={shareOpen} onOpenChange={setShareOpen} />
+      <ShareDialog
+        video={currentVideo}
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+      />
       <DeleteDialog
         videoId={video.id}
         videoTitle={title}

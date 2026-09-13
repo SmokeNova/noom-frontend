@@ -1,7 +1,5 @@
 import { AppShell } from "@/components/app-shell/app-shell";
-import { toAppUser } from "@/lib/auth/app-user";
 import { requireOnboardedUser } from "@/lib/auth/dal";
-import { toLibrarySummary } from "@/lib/library-summary";
 
 export const dynamic = "force-dynamic";
 
@@ -9,9 +7,5 @@ export const dynamic = "force-dynamic";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireOnboardedUser();
 
-  return (
-    <AppShell user={toAppUser(me)} summary={toLibrarySummary(me)}>
-      {children}
-    </AppShell>
-  );
+  return <AppShell initialMe={me}>{children}</AppShell>;
 }

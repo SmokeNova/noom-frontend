@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +11,7 @@ import { initialsOf } from "@/lib/auth/app-user";
 import { AVATAR, AvatarError, prepareAvatar } from "@/lib/media/prepare-avatar";
 import { reportError } from "@/lib/observability/report-error";
 import { messageOf, toastError, toastSuccess } from "@/lib/toast";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 
 /**
  * Settings → Account: the display name, the address, and the profile picture.
@@ -31,9 +31,10 @@ export function AccountSection({
   displayName: string;
   avatarUrl: string | null;
 }) {
-  const router = useRouter();
+  const { me: invalidateMe } = useAppDataInvalidation();
 
   const [name, setName] = useState(displayName);
+  const [savedName, setSavedName] = useState(displayName);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -43,7 +44,7 @@ export function AccountSection({
   const fileInput = useRef<HTMLInputElement>(null);
 
   const shown = pending ?? picture;
-  const dirty = name.trim() !== displayName.trim();
+  const dirty = name.trim() !== savedName.trim();
   const canSave = dirty && name.trim().length > 0 && !saving;
 
   /**
@@ -62,14 +63,11 @@ export function AccountSection({
     if (!canSave) return;
     setSaving(true);
     try {
-      await meApi.updateProfile({ displayName: name.trim() });
+      const me = await meApi.updateProfile({ displayName: name.trim() });
+      setSavedName(me.profile.displayName ?? me.user.name);
       setSaved(true);
-      /**
-       * The name is rendered by the app header and by every watch page, both of
-       * which are server-rendered — so the write is only half done until the
-       * server re-renders with it.
-       */
-      router.refresh();
+      // The shared /me query updates the persistent app header without a route refresh.
+      await invalidateMe();
     } catch (error) {
       toastError(
         "Couldn’t save your name.",
@@ -117,7 +115,7 @@ export function AccountSection({
 
       const me = await meApi.commitAvatar(key);
       setPicture(me.profile.avatarUrl);
-      router.refresh();
+      await invalidateMe();
       toastSuccess("Profile picture updated.");
     } catch (error) {
       setPending(null);
@@ -147,7 +145,7 @@ export function AccountSection({
       const me = await meApi.removeAvatar();
       setPending(null);
       setPicture(me.profile.avatarUrl);
-      router.refresh();
+      await invalidateMe();
       toastSuccess("Profile picture removed.");
     } catch (error) {
       toastError(

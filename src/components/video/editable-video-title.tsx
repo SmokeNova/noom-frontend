@@ -6,17 +6,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { videosApi } from "@/lib/api/client";
 import { messageOf, notify } from "@/lib/toast";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 
 /** An owner-only title that becomes an inline editor on demand. */
 export function EditableVideoTitle({
   videoId,
   title,
-  onSaved,
 }: {
   videoId: string;
   title: string;
-  onSaved: (title: string) => void;
 }) {
+  const { video: invalidateVideo } = useAppDataInvalidation();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(title);
   const [saving, setSaving] = useState(false);
@@ -42,8 +42,8 @@ export function EditableVideoTitle({
 
     setSaving(true);
     try {
-      const updated = await videosApi.update(videoId, { title: nextTitle });
-      onSaved(updated.title);
+      await videosApi.update(videoId, { title: nextTitle });
+      await invalidateVideo(videoId);
       setEditing(false);
       notify.success("Recording title updated.", {
         id: `video-title-updated-${videoId}`,

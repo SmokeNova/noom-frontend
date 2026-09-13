@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Copy, Link2, Lock } from "lucide-react";
 import {
   Dialog,
@@ -21,6 +20,7 @@ import {
   withoutScheme,
 } from "@/lib/share";
 import { notify } from "@/lib/toast";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 import { cn } from "@/lib/utils";
 import type { Video, VideoPrivacy } from "@/lib/types";
 
@@ -49,13 +49,12 @@ export function ShareDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const mounted = useIsClient();
-  const router = useRouter();
+  const { video: invalidateVideo } = useAppDataInvalidation();
   const [privacy, setPrivacy] = useState<VideoPrivacy>(video.privacy);
   const [allowDownload, setAllowDownload] = useState(
     video.allowDownload ?? false,
   );
   const [saving, setSaving] = useState(false);
-  const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -71,7 +70,7 @@ export function ShareDialog({
     setError(null);
     try {
       await videosApi.update(video.id, patch);
-      setDirty(true);
+      await invalidateVideo(video.id);
       notify.success(notification.title, { id: notification.id });
     } catch (cause) {
       setError(
@@ -113,7 +112,6 @@ export function ShareDialog({
 
   function close() {
     onOpenChange(false);
-    if (dirty) router.refresh();
   }
 
   return (
