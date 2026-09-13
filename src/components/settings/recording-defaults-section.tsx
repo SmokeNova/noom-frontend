@@ -7,6 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { meApi } from "@/lib/api/client";
 import { useRecordingDefaultsStore } from "@/lib/stores/recording-defaults-store";
 import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type DefaultVisibility = "private" | "link";
@@ -44,6 +45,12 @@ export function RecordingDefaultsSection({ initialVisibility }: { initialVisibil
     try {
       await meApi.updatePreferences({ defaultVisibility: next });
       await invalidateMe();
+      notify.success(
+        next === "private"
+          ? "New recordings will be private."
+          : "New recordings can be viewed by anyone with the link.",
+        { id: "settings-recording-visibility" },
+      );
     } catch {
       setVisibility(previous);
       setError("Couldn't save that. Try again.");
@@ -68,7 +75,22 @@ export function RecordingDefaultsSection({ initialVisibility }: { initialVisibil
             This setting applies only to this device.
           </span>
         </div>
-        <Switch checked={micOn} aria-label="Microphone on by default" onCheckedChange={toggleMic} />
+        <Switch
+          checked={micOn}
+          aria-label="Microphone on by default"
+          onCheckedChange={(next) => {
+            toggleMic();
+            notify.success(
+              next
+                ? "Microphone default turned on."
+                : "Microphone default turned off.",
+              {
+                description: "This applies on this device.",
+                id: "settings-microphone-default",
+              },
+            );
+          }}
+        />
       </div>
 
       <div className="flex flex-col gap-2.5">

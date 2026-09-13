@@ -6,6 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { QuotaMeter } from "@/components/ui/quota-meter";
 import { meApi } from "@/lib/api/client";
 import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export function AiTranscriptsSection({
@@ -30,6 +31,12 @@ export function AiTranscriptsSection({
     try {
       await meApi.updatePreferences({ transcriptsEnabled: next });
       await invalidateMe();
+      notify.success(
+        next
+          ? "Automatic transcripts turned on."
+          : "Automatic transcripts turned off.",
+        { id: "settings-automatic-transcripts" },
+      );
     } catch {
       setEnabled(!next);
       setError("Couldn't save that. Try again.");

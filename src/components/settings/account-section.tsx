@@ -68,6 +68,7 @@ export function AccountSection({
       setSaved(true);
       // The shared /me query updates the persistent app header without a route refresh.
       await invalidateMe();
+      toastSuccess("Display name updated.");
     } catch (error) {
       toastError(
         "Couldn’t save your name.",
