@@ -13,7 +13,7 @@ describe("uploadErrorMessage", () => {
     );
 
     expect(message).toBe(
-      "That recording is too large to upload. Try a shorter take or a lower quality.",
+      "That recording is too large to upload. Try a shorter recording.",
     );
     expect(message).not.toMatch(/storage|quota|mb/i);
   });

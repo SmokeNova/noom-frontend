@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,10 @@ import { ShareDialog } from "./share-dialog";
 import { DeleteDialog } from "./delete-dialog";
 import { VideoDetailLayout, VideoDetailTabs } from "./video-detail-layout";
 import { VideoDownloadButton } from "./video-download-button";
+import { EditableVideoTitle } from "./editable-video-title";
 import { useTranscript } from "@/lib/transcripts/use-transcript";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
+import { useVideo } from "@/lib/queries/use-video";
 import { toChapters } from "@/lib/transcripts/transcript-status";
 import { useViewTracking } from "@/lib/views/use-view-tracking";
 import type { Video } from "@/lib/types";
@@ -32,6 +35,9 @@ export function OwnerVideoView({
   const [t, setT] = useState(0);
   const [shareOpen, setShareOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const transcriptWasGenerating = useRef(false);
+  const { video: invalidateVideo } = useAppDataInvalidation();
+  const { data: currentVideo = video } = useVideo(video.id, video);
   const tracking = useViewTracking(video.slug, video.status === "ready");
   const { data: transcript } = useTranscript(
     video.id,
@@ -40,6 +46,23 @@ export function OwnerVideoView({
   const chapters = transcript?.transcript
     ? toChapters(transcript.transcript.chapters)
     : [];
+  const title = currentVideo.title;
+
+  /**
+   * Transcript polling already fetched the settled transcript. The video read
+   * owns the derived summary and AI title, so invalidate only that resource
+   * rather than re-rendering the route (which would replace the media player).
+   */
+  useEffect(() => {
+    if (transcript?.status === "generating") {
+      transcriptWasGenerating.current = true;
+      return;
+    }
+    if (transcriptWasGenerating.current) {
+      transcriptWasGenerating.current = false;
+      void invalidateVideo(video.id);
+    }
+  }, [invalidateVideo, transcript?.status, video.id]);
 
   return (
     <>
@@ -83,29 +106,30 @@ export function OwnerVideoView({
               tracking={tracking}
             />
 
-            {video.aiTitleSuggested && (
+            {currentVideo.aiTitleSuggested && (
               <SuggestedTitle
                 videoId={video.id}
-                suggestion={video.aiTitleSuggested}
-                currentTitle={video.title}
+                suggestion={currentVideo.aiTitleSuggested}
+                currentTitle={title}
               />
             )}
 
             <div className="flex flex-col gap-2.5">
-              <h1 className="text-[24px] leading-tight font-extrabold tracking-tight text-wrap-pretty sm:text-[29px]">
-                {video.title}
-              </h1>
+              <EditableVideoTitle
+                videoId={video.id}
+                title={title}
+              />
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-[12.5px] text-muted-foreground">
-                {video.createdAtLabel} · {plural(video.views, "view")}
+                  {video.createdAtLabel} · {plural(video.views, "view")}
                   {video.uniqueViews !== undefined &&
                     ` · ${plural(video.uniqueViews, "viewer")}`}
                 </span>
-                <PrivacyBadge privacy={video.privacy} />
+                <PrivacyBadge privacy={currentVideo.privacy} />
               </div>
-              {video.summary && (
+              {currentVideo.summary && (
                 <p className="max-w-[64ch] text-[14.5px] leading-[1.65] text-muted-foreground text-wrap-pretty">
-                  {video.summary}
+                  {currentVideo.summary}
                 </p>
               )}
             </div>
@@ -126,7 +150,7 @@ export function OwnerVideoView({
                 label: "Transcript",
                 content: (
                   <TranscriptPanel
-                    video={video}
+                    video={currentVideo}
                     aiEnabled={aiEnabled}
                     quota={transcriptQuota}
                     activeT={t}
@@ -155,10 +179,14 @@ export function OwnerVideoView({
         }
       />
 
-      <ShareDialog video={video} open={shareOpen} onOpenChange={setShareOpen} />
+      <ShareDialog
+        video={currentVideo}
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+      />
       <DeleteDialog
         videoId={video.id}
-        videoTitle={video.title}
+        videoTitle={title}
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
       />

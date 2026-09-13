@@ -5,18 +5,21 @@ import { AppHeader } from "@/components/app-shell/app-header";
 import { RecordingLauncherContext } from "@/components/app-shell/new-recording-button";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
 import { RecoveryPrompt } from "@/components/recorder/recovery-prompt";
-import type { AppUser } from "@/lib/auth/app-user";
-import { recordingBlockedReason, type LibrarySummary } from "@/lib/library-summary";
+import { toAppUser } from "@/lib/auth/app-user";
+import type { Me } from "@/lib/auth/dal";
+import { toLibrarySummary, recordingBlockedReason } from "@/lib/library-summary";
+import { useMe } from "@/lib/queries/use-me";
 
 export function AppShell({
-  user,
-  summary,
+  initialMe,
   children,
 }: {
-  user: AppUser;
-  summary: LibrarySummary;
+  initialMe: Me;
   children: React.ReactNode;
 }) {
+  const { data: me = initialMe } = useMe(initialMe);
+  const user = toAppUser(me);
+  const summary = toLibrarySummary(me);
   const [newRecordingOpen, setNewRecordingOpen] = useState(false);
   const launcher = useMemo(
     () => ({
@@ -28,7 +31,7 @@ export function AppShell({
 
   return (
     <RecordingLauncherContext.Provider value={launcher}>
-      <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-background p-2.5 text-foreground sm:p-4">
+      <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-background text-foreground">
         <a
           href="#main-content"
           className="sr-only rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50"
@@ -36,7 +39,7 @@ export function AppShell({
           Skip to content
         </a>
 
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-[0_30px_60px_-40px_rgba(10,10,20,0.35)]">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
           <AppHeader user={user} summary={summary} />
           <main
             id="main-content"

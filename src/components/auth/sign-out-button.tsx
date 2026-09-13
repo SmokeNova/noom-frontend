@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { endSession } from "@/lib/auth/end-session";
 import { SIGN_IN_PATH } from "@/lib/auth/routes";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 
 /**
  * Signing out is a request, not a link: the API has to be told to revoke the
@@ -12,16 +13,16 @@ import { SIGN_IN_PATH } from "@/lib/auth/routes";
  * this replaced — left the session alive and the user signed in on their next
  * visit.
  *
- * `refresh()` drops every RSC payload the router cached while signed in, so
- * nothing from the previous session survives in the client cache for the next
- * person at this browser. It goes before the navigation: called after, it
- * starts a competing navigation for the route being left.
+ * Clearing React Query and refreshing the route removes both client and RSC
+ * data from the previous session. The refresh goes before navigation: called
+ * after, it starts a competing navigation for the route being left.
  */
 export function SignOutButton({
   children = "Sign out",
   ...props
 }: React.ComponentProps<typeof Button>) {
   const router = useRouter();
+  const { clearAll } = useAppDataInvalidation();
   const [signingOut, setSigningOut] = useState(false);
 
   async function onSignOut() {
@@ -30,6 +31,7 @@ export function SignOutButton({
       setSigningOut(false);
       return;
     }
+    clearAll();
     router.refresh();
     router.replace(SIGN_IN_PATH);
   }

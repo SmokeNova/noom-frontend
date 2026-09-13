@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatClock } from "@/lib/format";
-import { VideoThumb } from "@/components/library/video-thumb";
 import type { Chapter } from "@/lib/types";
 
 function isActive(chapter: Chapter, next: Chapter | undefined, t: number) {
@@ -53,7 +52,6 @@ export function ChaptersList({
               active && "border-transparent bg-primary-soft hover:bg-primary-soft"
             )}
           >
-            <VideoThumb code="" className="aspect-video w-[62px] flex-none rounded-[9px]" />
             <div className="flex min-w-0 flex-col gap-0.5">
               <span className="truncate text-[13.5px] font-bold">{chapter.title}</span>
               <span className="font-mono text-[11.5px] text-muted-foreground">

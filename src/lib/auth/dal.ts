@@ -48,6 +48,7 @@ export interface Me {
     videoCount: number;
     maxVideos: number;
     maxVideoDurationSec: number;
+    storageBytes: number;
     /**
      * Generations spent, and the cap. Unlike `videoCount` this is **never
      * given back** — deleting a transcript does not un-call the model — so the

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Copy, Link2, Lock } from "lucide-react";
 import {
   Dialog,
@@ -20,6 +19,8 @@ import {
   shareUrlFor,
   withoutScheme,
 } from "@/lib/share";
+import { notify } from "@/lib/toast";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 import { cn } from "@/lib/utils";
 import type { Video, VideoPrivacy } from "@/lib/types";
 
@@ -48,13 +49,12 @@ export function ShareDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const mounted = useIsClient();
-  const router = useRouter();
+  const { video: invalidateVideo } = useAppDataInvalidation();
   const [privacy, setPrivacy] = useState<VideoPrivacy>(video.privacy);
   const [allowDownload, setAllowDownload] = useState(
     video.allowDownload ?? false,
   );
   const [saving, setSaving] = useState(false);
-  const [dirty, setDirty] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -62,12 +62,16 @@ export function ShareDialog({
     ? shareUrlFor(video.slug)
     : relativeShareUrl(video.slug);
 
-  async function save(patch: Parameters<typeof videosApi.update>[1]) {
+  async function save(
+    patch: Parameters<typeof videosApi.update>[1],
+    notification: { title: string; id: string },
+  ) {
     setSaving(true);
     setError(null);
     try {
       await videosApi.update(video.id, patch);
-      setDirty(true);
+      await invalidateVideo(video.id);
+      notify.success(notification.title, { id: notification.id });
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Couldn't save that change.",
@@ -83,7 +87,16 @@ export function ShareDialog({
     const previous = privacy;
     setPrivacy(next);
     setCopied(false);
-    await save({ visibility: next }).catch(() => setPrivacy(previous));
+    await save(
+      { visibility: next },
+      {
+        title:
+          next === "link"
+            ? "Shared with anyone who has the link."
+            : "Recording is now private.",
+        id: `video-privacy-${video.id}`,
+      },
+    ).catch(() => setPrivacy(previous));
   }
 
   async function copy(value: string) {
@@ -99,7 +112,6 @@ export function ShareDialog({
 
   function close() {
     onOpenChange(false);
-    if (dirty) router.refresh();
   }
 
   return (
@@ -178,9 +190,13 @@ export function ShareDialog({
               disabled={saving}
               onCheckedChange={(next) => {
                 setAllowDownload(next);
-                void save({ allowDownload: next }).catch(() =>
-                  setAllowDownload(!next),
-                );
+                void save(
+                  { allowDownload: next },
+                  {
+                    title: next ? "Downloads enabled." : "Downloads disabled.",
+                    id: `video-downloads-${video.id}`,
+                  },
+                ).catch(() => setAllowDownload(!next));
               }}
             />
           </div>

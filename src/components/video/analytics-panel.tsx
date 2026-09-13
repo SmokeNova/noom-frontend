@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { videosApi, type ApiAnalytics } from "@/lib/api/client";
+import { queryKeys } from "@/lib/queries/keys";
 import { formatClockMs, formatRelativeTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ import { cn } from "@/lib/utils";
  */
 export function AnalyticsPanel({ videoId }: { videoId: string }) {
   const { data, isPending, isError } = useQuery({
-    queryKey: ["analytics", videoId],
+    queryKey: queryKeys.analytics(videoId),
     queryFn: () => videosApi.analytics(videoId),
   });
 

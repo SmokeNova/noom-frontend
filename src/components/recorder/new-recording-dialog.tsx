@@ -30,7 +30,6 @@ import {
 } from "@/lib/recorder/capture";
 import {
   useRecorderStore,
-  type RecordingQuality,
   type RecordingSource,
 } from "@/lib/stores/recorder-store";
 import { useRecordingDefaultsStore } from "@/lib/stores/recording-defaults-store";
@@ -44,21 +43,6 @@ const SOURCES: {
   { value: "screen", label: "Full screen", icon: Monitor },
   { value: "tab", label: "Browser tab", icon: Globe },
   { value: "window", label: "App window", icon: AppWindow },
-];
-
-/**
- * 720p and 1080p, and no 4K.
- *
- * A five-minute take is capped at 150 MB by `maxVideoBytes`, and the bitrate is
- * fixed at 2.5 Mbps regardless of resolution — so asking for 3840×2160 never
- * bought more detail, it spent the same bits over four times the pixels and
- * gave back a softer picture along with four times the encode cost on the one
- * machine that cannot afford it, the user's. A menu item that can only make the
- * result worse is not a choice.
- */
-const QUALITIES: { value: RecordingQuality; label: string }[] = [
-  { value: "720p", label: "720p" },
-  { value: "1080p", label: "1080p" },
 ];
 
 /** Sentinel for "microphone on, but we don't know (or don't need) a specific device" -
@@ -109,8 +93,6 @@ export function NewRecordingDialog({
   const mic = useRecorderStore((s) => s.mic);
   const sysAudio = useRecorderStore((s) => s.sysAudio);
   const setSysAudio = useRecorderStore((s) => s.setSysAudio);
-  const quality = useRecorderStore((s) => s.quality);
-  const setQuality = useRecorderStore((s) => s.setQuality);
   const micPermission = useRecorderStore((s) => s.micPermission);
   const micDevices = useRecorderStore((s) => s.micDevices);
   const micDeviceId = useRecorderStore((s) => s.micDeviceId);
@@ -227,21 +209,24 @@ export function NewRecordingDialog({
       const { stream, resolvedSurface, gotSystemAudio } =
         await getDisplayCapture({
           source,
-          quality,
           systemAudio: sysAudio,
         });
       const s = useRecorderStore.getState();
       /**
-       * A finished take still in the store means this is "Record again", pressed
-       * from `/record/processing`. That is the one place a new recording has to
-       * move the user: the old preview would otherwise stay on screen, under a
-       * banner recording something else. Everywhere else, setting
+       * A finished take still in the store means the user returned to the Library
+       * to start a replacement. Move there before discarding the local preview;
+       * otherwise it could remain on screen beneath a banner recording something
+       * else. Everywhere else, setting
        * `displayStream` is the whole of starting — the banner in the root layout
        * is watching for it, and the user stays on the page they pressed the
        * button from, which is usually the one they are about to record.
        */
       const replacingPreviousTake = s.recordedBlob !== null;
 
+      // A title belongs to one take. Reset only after capture succeeds, so
+      // cancelling the browser picker leaves a still-open processing screen
+      // untouched, while the next completed recording starts as untitled.
+      s.setDraftTitle("Untitled recording");
       s.setDisplayStream(stream);
       s.setResolvedSource(resolvedSurface);
       s.setGotSystemAudio(gotSystemAudio);
@@ -390,30 +375,6 @@ export function NewRecordingDialog({
                     onCheckedChange={setSysAudio}
                     aria-label="Include system audio"
                   />
-                </SettingRow>
-
-                <SettingRow label="Quality" hint="Higher means a bigger file.">
-                  <Select
-                    items={QUALITIES}
-                    value={quality}
-                    onValueChange={(next) =>
-                      setQuality(next as RecordingQuality)
-                    }
-                  >
-                    <SelectTrigger
-                      aria-label="Recording quality"
-                      className={TRIGGER_CLASS}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {QUALITIES.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
                 </SettingRow>
               </div>
 

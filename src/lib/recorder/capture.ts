@@ -1,14 +1,11 @@
-import type { RecordingQuality, RecordingSource } from "@/lib/stores/recorder-store";
+import type { RecordingSource } from "@/lib/stores/recorder-store";
 
 export const RECORDING = {
   maxDurationSec: 300,
   warnAtSec: 270,
   videoBitsPerSecond: 2_500_000,
   audioBitsPerSecond: 128_000,
-  qualityToResolution: {
-    "720p": { width: 1280, height: 720 },
-    "1080p": { width: 1920, height: 1080 },
-  } satisfies Record<RecordingQuality, { width: number; height: number }>,
+  video: { width: 1280, height: 720, frameRate: 30 },
 } as const;
 
 const DISPLAY_SURFACE_HINT: Record<RecordingSource, string> = {
@@ -73,16 +70,20 @@ export interface DisplayCaptureResult {
 
 export async function getDisplayCapture(opts: {
   source: RecordingSource;
-  quality: RecordingQuality;
   systemAudio: boolean;
 }): Promise<DisplayCaptureResult> {
-  const { width, height } = RECORDING.qualityToResolution[opts.quality];
   try {
     const stream = await navigator.mediaDevices.getDisplayMedia({
       video: {
-        frameRate: { ideal: 30, max: 30 },
-        width: { ideal: width },
-        height: { ideal: height },
+        frameRate: {
+          ideal: RECORDING.video.frameRate,
+          max: RECORDING.video.frameRate,
+        },
+        // Display-media constraints are applied after source selection. Max values
+        // keep every capture within the 720p delivery ceiling.
+        width: { ideal: RECORDING.video.width, max: RECORDING.video.width },
+        height: { ideal: RECORDING.video.height, max: RECORDING.video.height },
+        resizeMode: "crop-and-scale",
         displaySurface: DISPLAY_SURFACE_HINT[opts.source],
       },
       // Asking for audio at all is what puts the "share tab/system audio" checkbox in the

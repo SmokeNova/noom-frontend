@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Link2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { meApi } from "@/lib/api/client";
 import { useRecordingDefaultsStore } from "@/lib/stores/recording-defaults-store";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 type DefaultVisibility = "private" | "link";
@@ -27,7 +28,7 @@ const VISIBILITY_OPTIONS = [
 ];
 
 export function RecordingDefaultsSection({ initialVisibility }: { initialVisibility: DefaultVisibility }) {
-  const router = useRouter();
+  const { me: invalidateMe } = useAppDataInvalidation();
   const micOn = useRecordingDefaultsStore((state) => state.micOn);
   const toggleMic = useRecordingDefaultsStore((state) => state.toggleMic);
   const [visibility, setVisibility] = useState(initialVisibility);
@@ -43,7 +44,13 @@ export function RecordingDefaultsSection({ initialVisibility }: { initialVisibil
 
     try {
       await meApi.updatePreferences({ defaultVisibility: next });
-      router.refresh();
+      await invalidateMe();
+      notify.success(
+        next === "private"
+          ? "New recordings will be private."
+          : "New recordings can be viewed by anyone with the link.",
+        { id: "settings-recording-visibility" },
+      );
     } catch {
       setVisibility(previous);
       setError("Couldn't save that. Try again.");
@@ -68,7 +75,22 @@ export function RecordingDefaultsSection({ initialVisibility }: { initialVisibil
             This setting applies only to this device.
           </span>
         </div>
-        <Switch checked={micOn} aria-label="Microphone on by default" onCheckedChange={toggleMic} />
+        <Switch
+          checked={micOn}
+          aria-label="Microphone on by default"
+          onCheckedChange={(next) => {
+            toggleMic();
+            notify.success(
+              next
+                ? "Microphone default turned on."
+                : "Microphone default turned off.",
+              {
+                description: "This applies on this device.",
+                id: "settings-microphone-default",
+              },
+            );
+          }}
+        />
       </div>
 
       <div className="flex flex-col gap-2.5">

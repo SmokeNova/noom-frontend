@@ -38,7 +38,7 @@ export function VideoDetailLayout({
         </div>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5.5 lg:grid-cols-[minmax(0,1fr)_minmax(340px,520px)]">
+      <div className="grid grid-cols-1 items-start gap-5.5 xl:grid-cols-[minmax(55%,1fr)_minmax(340px,520px)]">
         <div className="flex min-w-0 flex-col gap-4">{primary}</div>
         {sidebar}
       </div>

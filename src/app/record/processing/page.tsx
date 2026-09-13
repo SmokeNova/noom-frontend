@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Download, RotateCcw, Upload } from "lucide-react";
+import { Check, Download, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
 import { RecordingPreviewPlayer } from "@/components/recorder/recording-preview-player";
 import { UploadProgress } from "@/components/recorder/upload-progress";
 import { formatClock } from "@/lib/format";
@@ -32,14 +31,13 @@ export default function RecordProcessingPage() {
   const recordedMimeType = useRecorderStore((s) => s.recordedMimeType);
   const draftTitle = useRecorderStore((s) => s.draftTitle);
   const setDraftTitle = useRecorderStore((s) => s.setDraftTitle);
-  const [recordAgainOpen, setRecordAgainOpen] = useState(false);
   const {
     phase,
     transcriptRequested,
+    showsTranscriptStep,
     finalized,
     previewUrl,
     posterUrl,
-    progress,
     step,
     detail,
     error,
@@ -65,7 +63,8 @@ export default function RecordProcessingPage() {
    * row wrong and downloads correct bytes under a `.webm` name that some players
    * then refuse to open.
    */
-  const effectiveMimeType = finalized?.mimeType ?? recordedMimeType ?? "video/webm";
+  const effectiveMimeType =
+    finalized?.mimeType ?? recordedMimeType ?? "video/webm";
   const isMp4 = effectiveMimeType.includes("mp4");
 
   function handleDownload() {
@@ -81,7 +80,8 @@ export default function RecordProcessingPage() {
 
   if (!recordedBlob) return null;
 
-  const busy = phase === "finalizing" || phase === "uploading" || phase === "transcribing";
+  const busy =
+    phase === "finalizing" || phase === "uploading" || phase === "transcribing";
   /**
    * Past the point where the title is still the user's to choose — the create
    * request has gone, so changing it here would be a
@@ -89,7 +89,8 @@ export default function RecordProcessingPage() {
    * seconds, and naming and filing the recording is exactly what there is to do
    * meanwhile.
    */
-  const settled = phase === "uploading" || phase === "transcribing" || phase === "uploaded";
+  const settled =
+    phase === "uploading" || phase === "transcribing" || phase === "uploaded";
   const sizeBytes = finalized?.data.size ?? recordedBlob.size;
   /**
    * The recorder's wall clock stands in until the container has been read.
@@ -124,7 +125,9 @@ export default function RecordProcessingPage() {
         </div>
 
         <div className="overflow-hidden rounded-2xl border border-border bg-black">
-          {previewUrl && <RecordingPreviewPlayer src={previewUrl} poster={posterUrl} />}
+          {previewUrl && (
+            <RecordingPreviewPlayer src={previewUrl} poster={posterUrl} />
+          )}
         </div>
 
         <div className="flex flex-col gap-2.5">
@@ -132,7 +135,7 @@ export default function RecordProcessingPage() {
             value={draftTitle}
             onChange={(e) => setDraftTitle(e.target.value)}
             aria-label="Recording title"
-            className="h-10 flex-1 rounded-full bg-background px-3.5 text-sm font-bold"
+            className="h-12 flex-1 rounded-full bg-background px-4 text-sm font-bold"
             placeholder="Untitled recording"
             // Editable while finalizing on purpose: the remux takes a few seconds
             // and naming the recording is exactly what there is to do meanwhile.
@@ -149,11 +152,17 @@ export default function RecordProcessingPage() {
         </div>
 
         {(busy || phase === "uploaded") && (
-          <UploadProgress step={step} progress={progress} detail={detail} />
+          <UploadProgress
+            step={step}
+            detail={detail}
+            includeTranscript={showsTranscriptStep}
+          />
         )}
 
         {phase === "ready" && detail && (
-          <span className="text-wrap-pretty text-[12px] text-muted-foreground">{detail}</span>
+          <span className="text-wrap-pretty text-[12px] text-muted-foreground">
+            {detail}
+          </span>
         )}
 
         {error && (
@@ -172,25 +181,21 @@ export default function RecordProcessingPage() {
             <>
               <Button
                 size="lg"
-                className="flex-1 gap-2"
+                className="w-full gap-2"
                 nativeButton={false}
                 render={<Link href={`/library/${uploaded.id}`} />}
               >
                 <Check className="size-4" strokeWidth={2.25} />
-                Open recording
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="flex-1 gap-2"
-                onClick={() => setRecordAgainOpen(true)}
-              >
-                <RotateCcw className="size-4" strokeWidth={2.25} />
-                Record again
+                View in library
               </Button>
             </>
           ) : phase === "uploading" ? (
-            <Button variant="outline" size="lg" className="flex-1" onClick={cancel}>
+            <Button
+              variant="outline"
+              size="lg"
+              className="flex-1"
+              onClick={cancel}
+            >
               Cancel upload
             </Button>
           ) : phase === "transcribing" ? (
@@ -232,20 +237,7 @@ export default function RecordProcessingPage() {
             </>
           )}
         </div>
-
-        {phase !== "uploaded" && phase !== "uploading" && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="self-center text-[12.5px] text-muted-foreground"
-            onClick={() => setRecordAgainOpen(true)}
-          >
-            Discard and record again
-          </Button>
-        )}
       </div>
-
-      <NewRecordingDialog open={recordAgainOpen} onOpenChange={setRecordAgainOpen} />
     </div>
   );
 }

@@ -62,8 +62,9 @@ export function RecoveryPrompt() {
      * `recordedBlob` plus a session id. A raw file gets remuxed there like any
      * other; a `.final` one is remuxed a second time, which is wasteful but
      * harmless and keeps recovery from needing a code path of its own.
-     */
+    */
     store.setSessionId(found.sessionId);
+    store.setDraftTitle("Untitled recording");
     store.setRecordedResult(found.file, found.file.type || "video/webm", 0);
     setOpen(false);
     router.push("/record/processing");

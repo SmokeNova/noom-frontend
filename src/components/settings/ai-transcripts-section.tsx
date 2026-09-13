@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { QuotaMeter } from "@/components/ui/quota-meter";
 import { meApi } from "@/lib/api/client";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
+import { notify } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
 export function AiTranscriptsSection({
@@ -17,7 +18,7 @@ export function AiTranscriptsSection({
   initialEnabled: boolean;
   quota: { used: number; total: number };
 }) {
-  const router = useRouter();
+  const { me: invalidateMe } = useAppDataInvalidation();
   const [enabled, setEnabled] = useState(initialEnabled);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -29,7 +30,13 @@ export function AiTranscriptsSection({
 
     try {
       await meApi.updatePreferences({ transcriptsEnabled: next });
-      router.refresh();
+      await invalidateMe();
+      notify.success(
+        next
+          ? "Automatic transcripts turned on."
+          : "Automatic transcripts turned off.",
+        { id: "settings-automatic-transcripts" },
+      );
     } catch {
       setEnabled(!next);
       setError("Couldn't save that. Try again.");
