@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { endSession } from "@/lib/auth/end-session";
 import { SIGN_IN_PATH } from "@/lib/auth/routes";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 import type { AppUser } from "@/lib/auth/app-user";
 import type { LibrarySummary } from "@/lib/library-summary";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,7 @@ export function AppHeader({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { clearAll } = useAppDataInvalidation();
   const [signingOut, setSigningOut] = useState(false);
   const libraryActive = pathname.startsWith("/library");
   const usedPercent = Math.min(
@@ -49,6 +51,7 @@ export function AppHeader({
       setSigningOut(false);
       return;
     }
+    clearAll();
     router.refresh();
     router.replace(SIGN_IN_PATH);
   }

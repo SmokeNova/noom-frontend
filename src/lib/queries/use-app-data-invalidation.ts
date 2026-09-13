@@ -24,5 +24,8 @@ export function useAppDataInvalidation() {
     [queryClient],
   );
 
-  return { me, video };
+  /** A session boundary is the one time every user-scoped result must go. */
+  const clearAll = useCallback(() => queryClient.clear(), [queryClient]);
+
+  return { me, video, clearAll };
 }
