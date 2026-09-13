@@ -3,6 +3,11 @@
 import { createContext, useContext } from "react";
 import { Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface RecordingLauncherValue {
   open: () => void;
@@ -19,7 +24,7 @@ export function NewRecordingButton({
   const launcher = useContext(RecordingLauncherContext);
   const blockedReason = launcher?.blockedReason ?? null;
 
-  return (
+  const button = (
     <Button
       {...props}
       onClick={(event) => {
@@ -27,11 +32,34 @@ export function NewRecordingButton({
         if (!event.defaultPrevented) launcher?.open();
       }}
       disabled={!launcher || blockedReason !== null || props.disabled}
-      title={blockedReason ?? props.title ?? "New recording"}
+      title={props.title ?? "New recording"}
       aria-label={props["aria-label"] ?? "New recording"}
     >
       <Circle className="size-2.5 fill-current" strokeWidth={0} />
       {children}
     </Button>
   );
+
+  // Disabled buttons receive no pointer events, so a real tooltip needs a
+  // focusable wrapper rather than a `title` attached to the button itself.
+  if (blockedReason) {
+    return (
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <span
+              className="inline-flex cursor-not-allowed"
+              tabIndex={0}
+              aria-label={blockedReason}
+            />
+          }
+        >
+          {button}
+        </TooltipTrigger>
+        <TooltipContent>{blockedReason}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return button;
 }

@@ -223,6 +223,10 @@ export function NewRecordingDialog({
        */
       const replacingPreviousTake = s.recordedBlob !== null;
 
+      // A title belongs to one take. Reset only after capture succeeds, so
+      // cancelling the browser picker leaves a still-open processing screen
+      // untouched, while the next completed recording starts as untitled.
+      s.setDraftTitle("Untitled recording");
       s.setDisplayStream(stream);
       s.setResolvedSource(resolvedSurface);
       s.setGotSystemAudio(gotSystemAudio);

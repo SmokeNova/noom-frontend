@@ -5,6 +5,11 @@ import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoadingScreen } from "@/components/ui/spinner";
 import { QuotaMeter } from "@/components/ui/quota-meter";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { plural } from "@/lib/format";
 import { TranscriptList } from "./transcript-list";
 import {
@@ -65,6 +70,7 @@ export function TranscriptPanel({
   const status = data?.status ?? video.transcriptStatus ?? "none";
   const busy = generate.isPending;
   const remaining = Math.max(0, quota.total - quota.used);
+  const regenerationQuotaMessage = `You've used all ${quota.total} transcript generations. Regenerating uses another one.`;
 
   function run() {
     setLocalError(null);
@@ -112,6 +118,24 @@ export function TranscriptPanel({
 
   if (status === "ready" && data?.transcript) {
     const lines = toTranscriptLines(data.transcript.segments);
+    const regenerateButton = (
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={remaining === 0}
+        title={
+          remaining === 0
+            ? undefined
+            : `Regenerating uses another of your ${quota.total}.`
+        }
+        className="h-7 gap-1.5 rounded-full px-2.5 text-[12px] font-bold text-muted-foreground hover:bg-primary-soft hover:text-primary active:bg-primary-soft active:text-primary dark:text-muted-foreground dark:hover:bg-primary-soft dark:hover:text-primary"
+        onClick={() => setConfirmRegeneration(true)}
+      >
+        <Sparkles className="size-3.5" strokeWidth={2.25} />
+        Regenerate
+      </Button>
+    );
+
     return (
       <div className="flex flex-col gap-2">
         <TranscriptList lines={lines} activeT={activeT} onSeek={onSeek} />
@@ -119,23 +143,24 @@ export function TranscriptPanel({
           <span className="font-mono text-[10.5px] text-muted-foreground">
             {plural(lines.length, "line")}
           </span>
-          <div className="flex items-center">
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={remaining === 0}
-              title={
-                remaining === 0
-                  ? "You've used all your transcripts."
-                  : `Regenerating uses another of your ${quota.total}.`
-              }
-              className="h-7 gap-1.5 rounded-full px-2.5 text-[12px] font-bold text-muted-foreground hover:bg-primary-soft hover:text-primary active:bg-primary-soft active:text-primary dark:text-muted-foreground dark:hover:bg-primary-soft dark:hover:text-primary"
-              onClick={() => setConfirmRegeneration(true)}
-            >
-              <Sparkles className="size-3.5" strokeWidth={2.25} />
-              Regenerate
-            </Button>
-          </div>
+          {remaining === 0 ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span
+                    className="inline-flex cursor-not-allowed"
+                    tabIndex={0}
+                    aria-label={regenerationQuotaMessage}
+                  />
+                }
+              >
+                {regenerateButton}
+              </TooltipTrigger>
+              <TooltipContent>{regenerationQuotaMessage}</TooltipContent>
+            </Tooltip>
+          ) : (
+            regenerateButton
+          )}
         </div>
 
         {confirmRegeneration && (
