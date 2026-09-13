@@ -3,7 +3,6 @@ import { stopStream } from "@/lib/recorder/capture";
 import { removeSession, type OpfsRecordingBuffer } from "@/lib/recorder/opfs";
 
 export type RecordingSource = "screen" | "tab" | "window";
-export type RecordingQuality = "720p" | "1080p";
 export type MediaPermissionState = "idle" | "requesting" | "granted" | "denied" | "unsupported";
 export type DisplaySurface = "monitor" | "window" | "browser" | null;
 export type RecorderPhase = "setup" | "recording" | "paused" | "stopped";
@@ -13,7 +12,6 @@ interface RecorderState {
   source: RecordingSource;
   mic: boolean;
   sysAudio: boolean;
-  quality: RecordingQuality;
   draftTitle: string;
 
   // live-session state (in-memory only, carried from the dialog across /record -> /record/processing)
@@ -47,7 +45,6 @@ interface RecorderState {
   setSource: (source: RecordingSource) => void;
   setMic: (mic: boolean) => void;
   setSysAudio: (sysAudio: boolean) => void;
-  setQuality: (quality: RecordingQuality) => void;
   setDraftTitle: (title: string) => void;
 
   setMicPermission: (state: MediaPermissionState) => void;
@@ -84,7 +81,6 @@ const setupDefaults = {
   source: "screen" as RecordingSource,
   mic: true,
   sysAudio: false,
-  quality: "1080p" as RecordingQuality,
   draftTitle: "Untitled recording",
 };
 
@@ -121,7 +117,6 @@ export const useRecorderStore = create<RecorderState>()((set, get) => ({
       return { mic, micStream: null, micPermission: "idle" as MediaPermissionState };
     }),
   setSysAudio: (sysAudio) => set({ sysAudio }),
-  setQuality: (quality) => set({ quality }),
   setDraftTitle: (draftTitle) => set({ draftTitle }),
 
   setMicPermission: (micPermission) => set({ micPermission }),

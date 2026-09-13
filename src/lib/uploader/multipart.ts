@@ -405,7 +405,7 @@ export function uploadErrorMessage(error: unknown): string {
       // cannot leak into the product during a staggered deployment.
       case "quota_storage_exceeded":
       case "video_too_large":
-        return "That recording is too large to upload. Try a shorter take or a lower quality.";
+        return "That recording is too large to upload. Try a shorter recording.";
       case "unsupported_container":
         return "This browser produced a recording format we can't store. Chrome or Edge work best.";
       case "unauthorized":
