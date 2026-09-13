@@ -28,7 +28,7 @@ export function AppShell({
 
   return (
     <RecordingLauncherContext.Provider value={launcher}>
-      <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-background p-2.5 text-foreground sm:p-4">
+      <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-background text-foreground">
         <a
           href="#main-content"
           className="sr-only rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50"
@@ -36,7 +36,7 @@ export function AppShell({
           Skip to content
         </a>
 
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-[0_30px_60px_-40px_rgba(10,10,20,0.35)]">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
           <AppHeader user={user} summary={summary} />
           <main
             id="main-content"
