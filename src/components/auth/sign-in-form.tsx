@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
@@ -90,6 +91,15 @@ export function SignInForm() {
         error={errors.password?.message}
         {...register("password")}
       />
+
+      <div className="flex flex-wrap justify-between gap-3 text-sm">
+        <Link href="/verify-email" className="font-semibold text-primary hover:underline">
+          Need a verification link?
+        </Link>
+        <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+          Forgot password?
+        </Link>
+      </div>
 
       <Button
         type="submit"

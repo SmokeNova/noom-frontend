@@ -8,12 +8,7 @@ import { redirectAuthenticatedUser } from "@/lib/auth/dal";
 export const metadata: Metadata = { title: "Sign in" };
 
 /**
- * Sign-in. There is no "forgot password?" link, deliberately: with no domain
- * there is no transactional email, so a reset token could not be delivered and
- * the link would dead-end (§7.2.1). It arrives the day a mail provider does.
- *
- * `SignInForm` reads `?next=` — the path the proxy bounced this visitor from —
- * so `useSearchParams` inside it needs a Suspense boundary.
+ * `SignInForm` reads `?next=`, so its search-params hook needs Suspense.
  */
 export default async function LoginPage() {
   await redirectAuthenticatedUser();

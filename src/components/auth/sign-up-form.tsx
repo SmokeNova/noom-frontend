@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,6 @@ import { FormError } from "@/components/form/form-error";
 import { TextField } from "@/components/form/text-field";
 import { signUp } from "@/lib/auth/client";
 import { describeAuthError } from "@/lib/auth/errors";
-import { ONBOARDING_START } from "@/lib/auth/routes";
 import {
   PASSWORD_MIN_LENGTH,
   signUpSchema,
@@ -18,8 +17,8 @@ import {
 import { reportError } from "@/lib/observability/report-error";
 
 export function SignUpForm() {
-  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const {
     register,
@@ -39,6 +38,7 @@ export function SignUpForm() {
         name: values.name,
         email: values.email,
         password: values.password,
+        callbackURL: "/email-verified",
       });
     } catch (error) {
       reportError(error, { feature: "auth", operation: "sign_up" });
@@ -53,11 +53,20 @@ export function SignUpForm() {
       return;
     }
 
-    // The API signs the account straight in (`autoSignIn`), so there is a
-    // session by the time this resolves and onboarding is the next thing owed.
-    // `refresh()` first — after the navigation it would supersede it.
-    router.refresh();
-    router.replace(ONBOARDING_START);
+    // Better Auth gives the same response for a new or existing address.
+    // Neither response creates a session before email verification.
+    setSubmitted(true);
+  }
+
+  if (submitted) {
+    return (
+      <div className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
+        <p>Check your inbox for a verification link. If an account can be created with that address, we sent an email.</p>
+        <Button render={<Link href="/verify-email" />} variant="outline" size="xl">
+          Request another link
+        </Button>
+      </div>
+    );
   }
 
   return (

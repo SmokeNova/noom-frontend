@@ -8,9 +8,8 @@
  *    distinguishing them turns the form into an account-enumeration oracle. The
  *    API already answers identically in both cases; this keeps the UI from
  *    undoing that.
- * 2. **No "forgot password?" anywhere.** There is no domain and so no
- *    transactional email, which means no reset link can be delivered (§7.2.1).
- *    Offering the link would send people down a corridor with no door.
+ * 2. Verification and reset failures should explain the next action without
+ *    exposing account existence.
  */
 export interface AuthClientError {
   status?: number;
@@ -43,6 +42,11 @@ export function describeAuthError(error: AuthClientError | null | undefined): st
       return "That password is too short.";
     case "PASSWORD_TOO_LONG":
       return "That password is too long.";
+    case "EMAIL_NOT_VERIFIED":
+      return "Verify your email before signing in. Check your inbox or request a new link.";
+    case "INVALID_TOKEN":
+    case "TOKEN_EXPIRED":
+      return "That link has expired or has already been used. Request a new one.";
     default:
       return error.message ?? GENERIC;
   }

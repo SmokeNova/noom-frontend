@@ -43,6 +43,18 @@ export const signUpSchema = z.object({
   password,
 });
 
+export const emailRequestSchema = z.object({ email });
+
+export const resetPasswordSchema = z
+  .object({
+    password,
+    confirmPassword: z.string().min(1, "Confirm your new password"),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match",
+  });
+
 export const onboardingSchema = z.object({
   defaultVisibility: z.enum(["private", "link"]),
   transcriptsEnabled: z.boolean(),
@@ -50,4 +62,6 @@ export const onboardingSchema = z.object({
 
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
+export type EmailRequestValues = z.infer<typeof emailRequestSchema>;
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type OnboardingValues = z.infer<typeof onboardingSchema>;
