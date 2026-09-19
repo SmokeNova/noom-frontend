@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,11 @@ import {
   type SignUpValues,
 } from "@/lib/auth/schemas";
 import { reportError } from "@/lib/observability/report-error";
+import { rememberPendingVerificationEmail } from "@/lib/auth/verification-email";
 
 export function SignUpForm() {
+  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
 
   const {
     register,
@@ -38,7 +39,6 @@ export function SignUpForm() {
         name: values.name,
         email: values.email,
         password: values.password,
-        callbackURL: "/email-verified",
       });
     } catch (error) {
       reportError(error, { feature: "auth", operation: "sign_up" });
@@ -53,20 +53,11 @@ export function SignUpForm() {
       return;
     }
 
-    // Better Auth gives the same response for a new or existing address.
-    // Neither response creates a session before email verification.
-    setSubmitted(true);
-  }
-
-  if (submitted) {
-    return (
-      <div className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
-        <p>Check your inbox for a verification link. If an account can be created with that address, we sent an email.</p>
-        <Button render={<Link href="/verify-email" />} variant="outline" size="xl">
-          Request another link
-        </Button>
-      </div>
-    );
+    // Better Auth gives the same response for a new or existing address, and
+    // neither response creates a session. Only the non-sensitive address is
+    // carried to the OTP page; the password never leaves this form's state.
+    rememberPendingVerificationEmail(values.email);
+    router.replace("/verify-email");
   }
 
   return (

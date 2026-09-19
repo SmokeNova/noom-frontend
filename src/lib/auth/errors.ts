@@ -19,7 +19,9 @@ export interface AuthClientError {
 
 const GENERIC = "Something went wrong. Try again.";
 
-export function describeAuthError(error: AuthClientError | null | undefined): string {
+export function describeAuthError(
+  error: AuthClientError | null | undefined,
+): string {
   if (!error) return GENERIC;
 
   if (error.status === 429) {
@@ -43,7 +45,13 @@ export function describeAuthError(error: AuthClientError | null | undefined): st
     case "PASSWORD_TOO_LONG":
       return "That password is too long.";
     case "EMAIL_NOT_VERIFIED":
-      return "Verify your email before signing in. Check your inbox or request a new link.";
+      return "Verify your email before signing in. Check your inbox or request a new code.";
+    case "INVALID_OTP":
+      return "That code isn’t correct. Check the email and try again.";
+    case "OTP_EXPIRED":
+      return "That code has expired. Request a new one.";
+    case "TOO_MANY_ATTEMPTS":
+      return "That code can’t be used after too many attempts. Request a new one.";
     case "INVALID_TOKEN":
     case "TOKEN_EXPIRED":
       return "That link has expired or has already been used. Request a new one.";

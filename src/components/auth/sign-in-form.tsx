@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -13,6 +13,11 @@ import { describeAuthError } from "@/lib/auth/errors";
 import { NEXT_PARAM, safeNextPath } from "@/lib/auth/routes";
 import { signInSchema, type SignInValues } from "@/lib/auth/schemas";
 import { reportError } from "@/lib/observability/report-error";
+import {
+  clearVerifiedEmail,
+  rememberPendingVerificationEmail,
+  verifiedEmail,
+} from "@/lib/auth/verification-email";
 
 export function SignInForm() {
   const router = useRouter();
@@ -22,11 +27,17 @@ export function SignInForm() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<SignInValues>({
     resolver: standardSchemaResolver(signInSchema),
     defaultValues: { email: "", password: "" },
   });
+
+  useEffect(() => {
+    const remembered = verifiedEmail();
+    if (remembered) setValue("email", remembered);
+  }, [setValue]);
 
   async function onSubmit(values: SignInValues) {
     setFormError(null);
@@ -46,6 +57,11 @@ export function SignInForm() {
     }
 
     if (result.error) {
+      if (result.error.code === "EMAIL_NOT_VERIFIED") {
+        rememberPendingVerificationEmail(values.email);
+        router.replace("/verify-email");
+        return;
+      }
       setFormError(describeAuthError(result.error));
       return;
     }
@@ -62,6 +78,7 @@ export function SignInForm() {
      * navigation for the route being left, which supersedes the one just
      * requested and leaves the user on the sign-in form.
      */
+    clearVerifiedEmail();
     router.refresh();
     router.replace(safeNextPath(searchParams.get(NEXT_PARAM)));
   }
@@ -72,6 +89,14 @@ export function SignInForm() {
       noValidate
       className="flex flex-col gap-4"
     >
+      {searchParams.get("verified") === "1" && (
+        <div
+          role="status"
+          className="rounded-2xl border border-primary/25 bg-primary-soft px-4 py-3 text-center text-[13.5px] font-semibold text-foreground"
+        >
+          Email verified. Sign in to continue.
+        </div>
+      )}
       <FormError>{formError}</FormError>
 
       <TextField
@@ -93,10 +118,16 @@ export function SignInForm() {
       />
 
       <div className="flex flex-wrap justify-between gap-3 text-sm">
-        <Link href="/verify-email" className="font-semibold text-primary hover:underline">
-          Need a verification link?
+        <Link
+          href="/verify-email"
+          className="font-semibold text-primary hover:underline"
+        >
+          Need a verification code?
         </Link>
-        <Link href="/forgot-password" className="font-semibold text-primary hover:underline">
+        <Link
+          href="/forgot-password"
+          className="font-semibold text-primary hover:underline"
+        >
           Forgot password?
         </Link>
       </div>
