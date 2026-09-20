@@ -845,8 +845,8 @@
     "semantic_hash": ""
   },
   "src/components/auth/email-verification-form.tsx": {
-    "mtime": 1789818141.044487,
-    "ast_hash": "734bd0220bccabc913fa7c47d31274bc",
+    "mtime": 1789921382.0338254,
+    "ast_hash": "389b3938648a3f2b5c88413ab9ef17c7",
     "semantic_hash": ""
   },
   "src/components/auth/password-reset-request-form.tsx": {
@@ -870,13 +870,13 @@
     "semantic_hash": ""
   },
   "src/lib/auth/verification-email.spec.ts": {
-    "mtime": 1789818141.01795,
-    "ast_hash": "9cd6ab678787a9aed15fa1eafac4bfbf",
+    "mtime": 1789921381.6597326,
+    "ast_hash": "96eff579bf8e7b892df5303c4c3664cb",
     "semantic_hash": ""
   },
   "src/lib/auth/verification-email.ts": {
-    "mtime": 1789817832.2174315,
-    "ast_hash": "aa7a90b845189905098c3909874d0f66",
+    "mtime": 1789921381.271258,
+    "ast_hash": "75295ba72f3381fb6f95f6278d752048",
     "semantic_hash": ""
   },
   "src/lib/queries/keys.ts": {

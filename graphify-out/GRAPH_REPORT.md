@@ -1,115 +1,105 @@
 # Graph Report - noom-frontend  (2026-09-20)
 
 ## Corpus Check
-- 183 files · ~60,769 words
+- 183 files · ~61,024 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 838 nodes · 1869 edges · 45 communities (29 shown, 16 thin omitted)
+- 853 nodes · 2047 edges · 35 communities (26 shown, 9 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.65)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `41016f29`
+- Built from commit: `cc45b449`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- library-view.tsx
+- public-video-view.tsx
+- use-recording-upload.ts
 - owner-video-view.tsx
-- account-section.tsx
 - devDependencies
-- routes.ts
-- auth-screen.tsx
+- processing/page.tsx
+- finalize.ts
 - compilerOptions
 - dependencies
-- toast.tsx
+- app/layout.tsx
 - components.json
 - api/client.ts
-- button.tsx
-- analytics-panel.tsx
+- reportError
 - use-transcript.ts
 - { signIn, signUp, signOut }
 - AGENTS.md
-- types.ts
+- videos.ts
 - eslint.config.mjs
 - commit-msg
 - pre-commit
 - next.config.ts
 - postcss.config.mjs
-- Int
 - post-commit
 - Noom frontend
 - post-checkout
-- Bool
 - CLAUDE.md
-- public-video-view.tsx
-- Encodable
-- Path
-- String
 - email-verification-form.tsx
-- video-player.tsx
 - cn
-- Namespace
-- use-recording-upload.ts
+- multipart.ts
 - skeleton.tsx
-- reportError
+- sentry-privacy.ts
 - new-recording-dialog.tsx
-- Int
 - dal.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 110 edges
+1. `cn()` - 125 edges
 2. `reportError()` - 48 edges
-3. `Button()` - 43 edges
-4. `compilerOptions` - 16 edges
-5. `useRecordingUpload()` - 14 edges
-6. `OpfsRecordingBuffer` - 11 edges
-7. `formatClock()` - 11 edges
-8. `requireOnboardedUser()` - 10 edges
-9. `scrubText()` - 10 edges
-10. `removeSession()` - 10 edges
+3. `Button()` - 44 edges
+4. `useAppDataInvalidation()` - 19 edges
+5. `useRecordingUpload()` - 17 edges
+6. `compilerOptions` - 16 edges
+7. `useRecorderStore` - 13 edges
+8. `NewRecordingDialog()` - 11 edges
+9. `formatClock()` - 11 edges
+10. `plural()` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `InputOTPSlot()` --references--> `react`  [EXTRACTED]
   src/components/ui/input-otp.tsx → package.json
+- `OnboardingLayout()` --calls--> `requireOnboardingUser()`  [EXTRACTED]
+  src/app/onboarding/layout.tsx → src/lib/auth/dal.ts
 - `DialogOverlay()` --calls--> `cn()`  [EXTRACTED]
   src/components/ui/dialog.tsx → src/lib/utils.ts
 - `DialogHeader()` --calls--> `cn()`  [EXTRACTED]
   src/components/ui/dialog.tsx → src/lib/utils.ts
 - `DialogFooter()` --calls--> `cn()`  [EXTRACTED]
   src/components/ui/dialog.tsx → src/lib/utils.ts
-- `SelectGroup()` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/select.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (45 total, 16 thin omitted)
+## Communities (35 total, 9 thin omitted)
 
-### Community 0 - "library-view.tsx"
-Cohesion: 0.11
-Nodes (22): metadata, NewRecordingButton(), RecordingLauncherValue, EmptyState(), LibraryControls(), LibraryView(), SelectContent(), SelectGroup() (+14 more)
+### Community 0 - "public-video-view.tsx"
+Cohesion: 0.06
+Nodes (50): metadata, NewRecordingButton(), RecordingLauncherValue, EmptyState(), LibraryControls(), LibraryView(), PrivacyBadge(), STYLES (+42 more)
 
-### Community 1 - "owner-video-view.tsx"
-Cohesion: 0.28
-Nodes (12): DeleteDialog(), OwnerVideoView(), messageFor(), STAGE_LABEL, TranscriptPanel(), plural(), isRetryable(), toChapters() (+4 more)
+### Community 1 - "use-recording-upload.ts"
+Cohesion: 0.27
+Nodes (12): revalidateLibraryAction(), useTranscriptPreference(), ApiVideo, FinalizedRecording, detailFor(), ProcessingPhase, requestTranscript(), surfaceToRecordingMode() (+4 more)
 
-### Community 2 - "account-section.tsx"
-Cohesion: 0.11
-Nodes (20): LoadingScreen(), SIZES, Spinner(), SpinnerSize, SuggestedTitle(), transcriptsApi, AVATAR, AVATAR_ERROR_MESSAGE (+12 more)
+### Community 2 - "owner-video-view.tsx"
+Cohesion: 0.08
+Nodes (37): AiTranscriptsSection(), DefaultVisibility, RecordingDefaultsSection(), VISIBILITY_OPTIONS, QuotaMeter(), Switch(), toast, EditableVideoTitle() (+29 more)
 
 ### Community 3 - "devDependencies"
 Cohesion: 0.05
 Nodes (38): @commitlint/cli, @commitlint/config-conventional, @commitlint/types, eslint, eslint-config-next, husky, devDependencies, @commitlint/cli (+30 more)
 
-### Community 4 - "routes.ts"
-Cohesion: 0.16
-Nodes (15): AUTH_PREFIXES, isAuthPath(), isProtectedPath(), isUnder(), NEXT_PARAM, ONBOARDING_START, PROTECTED_PREFIXES, safeNextPath() (+7 more)
+### Community 4 - "processing/page.tsx"
+Cohesion: 0.21
+Nodes (9): formatBytes(), RecordProcessingPage(), ProcessingStep, STEPS, UploadProgress(), LoadingScreen(), SIZES, Spinner() (+1 more)
 
-### Community 5 - "auth-screen.tsx"
-Cohesion: 0.07
-Nodes (22): metadata, metadata, dynamic, FEATURES, metadata, metadata, SignUpPage(), metadata (+14 more)
+### Community 5 - "finalize.ts"
+Cohesion: 0.31
+Nodes (10): containerOf(), FinalizeOptions, finalizeRecording(), FinalizeStage, posterFrame(), probe(), Probed, remux() (+2 more)
 
 ### Community 6 - "compilerOptions"
 Cohesion: 0.07
@@ -119,33 +109,29 @@ Nodes (29): dom, dom.asynciterable, dom.iterable, esnext, **/*.mts, .next/dev/ty
 Cohesion: 0.05
 Nodes (43): @base-ui/react, better-auth, class-variance-authority, clsx, @hookform/resolvers, input-otp, lucide-react, media-chrome (+35 more)
 
-### Community 8 - "toast.tsx"
-Cohesion: 0.09
-Nodes (9): jetbrainsMono, metadata, plusJakartaSans, QueryProvider(), ThemeProvider(), toast, Toaster(), TooltipContent() (+1 more)
+### Community 8 - "app/layout.tsx"
+Cohesion: 0.22
+Nodes (7): jetbrainsMono, metadata, plusJakartaSans, QueryProvider(), ThemeProvider(), Toaster(), TooltipProvider()
 
 ### Community 10 - "components.json"
 Cohesion: 0.09
 Nodes (21): aliases, components, hooks, lib, ui, utils, iconLibrary, menuAccent (+13 more)
 
 ### Community 11 - "api/client.ts"
-Cohesion: 0.12
-Nodes (14): ApiChapter, ApiError, ApiErrorDetail, ApiMe, ApiTranscriptSegment, CompletedPart, CreateVideoInput, PartUrl (+6 more)
-
-### Community 12 - "button.tsx"
 Cohesion: 0.10
-Nodes (28): NotFound(), signedInUser(), completeOnboarding(), CompleteOnboardingResult, OnboardingLayout(), OnboardingTranscriptsPage(), OnboardingWorkspacePage(), hasSession() (+20 more)
+Nodes (19): AnalyticsPanel(), percent(), RetentionChart(), ApiAnalytics, ApiError, ApiErrorDetail, ApiMe, CompletedPart (+11 more)
 
-### Community 13 - "analytics-panel.tsx"
-Cohesion: 0.23
-Nodes (11): AnalyticsPanel(), percent(), RetentionChart(), isActive(), TranscriptList(), ApiAnalytics, videosApi, formatClock() (+3 more)
+### Community 12 - "reportError"
+Cohesion: 0.06
+Nodes (43): AppError(), RootError(), GlobalError(), NotFound(), signedInUser(), completeOnboarding(), CompleteOnboardingResult, OnboardingTranscriptsPage() (+35 more)
 
 ### Community 14 - "use-transcript.ts"
-Cohesion: 0.19
-Nodes (12): ApiTranscript, watchTranscriptApi, extractAudio(), ExtractAudioError, ExtractAudioFailure, ExtractAudioOptions, MAX_AUDIO_BYTES, withTimeout() (+4 more)
+Cohesion: 0.17
+Nodes (13): ApiTranscript, transcriptsApi, watchTranscriptApi, extractAudio(), ExtractAudioError, ExtractAudioFailure, ExtractAudioOptions, MAX_AUDIO_BYTES (+5 more)
 
-### Community 17 - "types.ts"
-Cohesion: 0.24
-Nodes (9): PrivacyBadge(), STYLES, VideoCard(), LABELS, VideoStatusBadge(), TranscriptStatus, Video, VideoPrivacy (+1 more)
+### Community 17 - "videos.ts"
+Cohesion: 0.08
+Nodes (28): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+20 more)
 
 ### Community 25 - "post-commit"
 Cohesion: 0.40
@@ -159,57 +145,49 @@ Nodes (8): Architecture, Errors and user feedback, Key implementation choices, L
 Cohesion: 0.50
 Nodes (3): post-checkout script, GRAPHIFY_REBUILD_LOG, PYTHONHASHSEED
 
-### Community 30 - "public-video-view.tsx"
-Cohesion: 0.27
-Nodes (6): VideoThumb(), ChaptersList(), isActive(), VideoDownloadButton(), VideoDownloadButtonProps, notify
-
 ### Community 34 - "email-verification-form.tsx"
-Cohesion: 0.10
-Nodes (34): react, react, EmailVerificationForm(), FormError(), TextField, TextFieldProps, Input(), InputOTP() (+26 more)
-
-### Community 35 - "video-player.tsx"
-Cohesion: 0.27
-Nodes (6): RecordingPreviewPlayer(), MediaChromePlayer(), PLAYBACK_RATES, PLACEHOLDER_BY_STATUS, VideoPlayer(), Chapter
+Cohesion: 0.07
+Nodes (47): react, react, metadata, metadata, metadata, AuthScreen(), EmailVerificationForm(), ForgotPasswordScreen() (+39 more)
 
 ### Community 36 - "cn"
-Cohesion: 0.06
-Nodes (56): ThemeToggle(), ProcessingStep, STEPS, UploadProgress(), AccountSection(), AiTranscriptsSection(), DefaultVisibility, RecordingDefaultsSection() (+48 more)
+Cohesion: 0.05
+Nodes (61): dynamic, OnboardingLayout(), AppHeader(), BrandMark(), BrandWordmark(), TextFieldProps, VideoThumb(), PILLS (+53 more)
 
-### Community 40 - "use-recording-upload.ts"
-Cohesion: 0.10
-Nodes (35): revalidateLibraryAction(), ApiVideo, containerOf(), FinalizedRecording, FinalizeOptions, finalizeRecording(), FinalizeStage, posterFrame() (+27 more)
+### Community 40 - "multipart.ts"
+Cohesion: 0.20
+Nodes (14): assertSliceMatches(), delay(), putPart(), putPartWithRetry(), sliceFor(), throwIfAborted(), uploadAllParts(), UploadAllPartsArgs (+6 more)
 
-### Community 45 - "reportError"
-Cohesion: 0.07
-Nodes (40): DELETE, dynamic, GET, handler(), HEAD, HOP_BY_HOP, OPTIONS, PATCH (+32 more)
+### Community 45 - "sentry-privacy.ts"
+Cohesion: 0.21
+Nodes (14): onRouterTransitionStart, onRequestError, register(), sampleRate(), sentryRuntimeOptions(), sanitizeOperationPath(), sanitizePath(), sanitizeRouteText() (+6 more)
 
 ### Community 47 - "new-recording-dialog.tsx"
-Cohesion: 0.06
-Nodes (51): formatBytes(), RecordProcessingPage(), NewRecordingDialog(), QUALITIES, SOURCES, LiveBar(), RecordingBanner(), SURFACE_LABEL (+43 more)
+Cohesion: 0.05
+Nodes (54): ThemeToggle(), NewRecordingDialog(), SOURCES, LiveBar(), RecordingBanner(), SURFACE_LABEL, formatBytes(), RecoveryPrompt() (+46 more)
 
 ### Community 50 - "dal.ts"
 Cohesion: 0.05
-Nodes (45): AppLayout(), dynamic, deleteVideoAction(), generateMetadata(), OwnerVideoPage(), metadata, SettingsPage(), dynamic (+37 more)
+Nodes (51): AppLayout(), dynamic, generateMetadata(), OwnerVideoPage(), metadata, SettingsPage(), LoginPage(), metadata (+43 more)
 
 ## Knowledge Gaps
-- **195 isolated node(s):** `metadata`, `metadata`, `metadata`, `name`, `version` (+190 more)
+- **194 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+189 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **16 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `cn()` connect `cn` to `public-video-view.tsx`, `email-verification-form.tsx`, `owner-video-view.tsx`, `processing/page.tsx`, `skeleton.tsx`, `api/client.ts`, `reportError`, `new-recording-dialog.tsx`, `dal.ts`?**
+  _High betweenness centrality (0.244) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `email-verification-form.tsx`, `devDependencies`?**
-  _High betweenness centrality (0.160) - this node is a cross-community bridge._
-- **Why does `cn()` connect `cn` to `library-view.tsx`, `email-verification-form.tsx`, `account-section.tsx`, `video-player.tsx`, `auth-screen.tsx`, `toast.tsx`, `skeleton.tsx`, `button.tsx`, `analytics-panel.tsx`, `new-recording-dialog.tsx`, `types.ts`, `dal.ts`, `public-video-view.tsx`?**
-  _High betweenness centrality (0.157) - this node is a cross-community bridge._
-- **What connects `metadata`, `metadata`, `metadata` to the rest of the system?**
-  _195 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `library-view.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11494252873563218 - nodes in this community are weakly interconnected._
-- **Should `account-section.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11076923076923077 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.159) - this node is a cross-community bridge._
+- **Why does `InputOTPSlot()` connect `email-verification-form.tsx` to `cn`?**
+  _High betweenness centrality (0.158) - this node is a cross-community bridge._
+- **What connects `$schema`, `style`, `rsc` to the rest of the system?**
+  _194 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `public-video-view.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.06054054054054054 - nodes in this community are weakly interconnected._
+- **Should `owner-video-view.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.08295625942684766 - nodes in this community are weakly interconnected._
 - **Should `devDependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
-- **Should `auth-screen.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.07307692307692308 - nodes in this community are weakly interconnected._
