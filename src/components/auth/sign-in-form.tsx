@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { FormError } from "@/components/form/form-error";
 import { TextField } from "@/components/form/text-field";
 import { signIn } from "@/lib/auth/client";
 import { describeAuthError } from "@/lib/auth/errors";
-import { NEXT_PARAM, safeNextPath } from "@/lib/auth/routes";
+import { safeNextPath } from "@/lib/auth/routes";
 import { signInSchema, type SignInValues } from "@/lib/auth/schemas";
 import { reportError } from "@/lib/observability/report-error";
 import {
@@ -19,9 +19,14 @@ import {
   verifiedEmail,
 } from "@/lib/auth/verification-email";
 
-export function SignInForm() {
+export function SignInForm({
+  nextPath,
+  emailVerified = false,
+}: {
+  nextPath?: string;
+  emailVerified?: boolean;
+}) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -80,7 +85,7 @@ export function SignInForm() {
      */
     clearVerifiedEmail();
     router.refresh();
-    router.replace(safeNextPath(searchParams.get(NEXT_PARAM)));
+    router.replace(safeNextPath(nextPath));
   }
 
   return (
@@ -89,7 +94,7 @@ export function SignInForm() {
       noValidate
       className="flex flex-col gap-4"
     >
-      {searchParams.get("verified") === "1" && (
+      {emailVerified && (
         <div
           role="status"
           className="rounded-2xl border border-primary/25 bg-primary-soft px-4 py-3 text-center text-[13.5px] font-semibold text-foreground"
@@ -117,13 +122,7 @@ export function SignInForm() {
         {...register("password")}
       />
 
-      <div className="flex flex-wrap justify-between gap-3 text-sm">
-        <Link
-          href="/verify-email"
-          className="font-semibold text-primary hover:underline"
-        >
-          Need a verification code?
-        </Link>
+      <div className="flex justify-end text-sm">
         <Link
           href="/forgot-password"
           className="font-semibold text-primary hover:underline"

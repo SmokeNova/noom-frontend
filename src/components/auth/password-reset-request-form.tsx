@@ -14,9 +14,8 @@ import {
 } from "@/lib/auth/schemas";
 import { reportError } from "@/lib/observability/report-error";
 
-export function PasswordResetRequestForm() {
+export function PasswordResetRequestForm({ onSent }: { onSent: () => void }) {
   const [formError, setFormError] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
   const {
     register,
     handleSubmit,
@@ -38,7 +37,7 @@ export function PasswordResetRequestForm() {
         return;
       }
       // The endpoint deliberately gives the same response for an unknown email.
-      setSent(true);
+      onSent();
     } catch (error) {
       reportError(error, {
         feature: "auth",
@@ -48,18 +47,6 @@ export function PasswordResetRequestForm() {
         "We couldn’t reach Noom. Check your connection and try again.",
       );
     }
-  }
-
-  if (sent) {
-    return (
-      <p
-        role="status"
-        className="text-center text-sm leading-6 text-muted-foreground"
-      >
-        If that address has an account, we sent a secure reset link. Check your
-        inbox and spam folder.
-      </p>
-    );
   }
 
   return (

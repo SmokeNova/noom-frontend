@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { Button } from "@/components/ui/button";
@@ -10,15 +8,21 @@ import { FormError } from "@/components/form/form-error";
 import { TextField } from "@/components/form/text-field";
 import { authClient } from "@/lib/auth/client";
 import { describeAuthError } from "@/lib/auth/errors";
-import { PASSWORD_MIN_LENGTH, resetPasswordSchema, type ResetPasswordValues } from "@/lib/auth/schemas";
+import {
+  PASSWORD_MIN_LENGTH,
+  resetPasswordSchema,
+  type ResetPasswordValues,
+} from "@/lib/auth/schemas";
 import { reportError } from "@/lib/observability/report-error";
 
-export function ResetPasswordForm() {
-  const searchParams = useSearchParams();
-  const [token] = useState(() => searchParams.get("token"));
-  const [linkError] = useState(() => searchParams.get("error"));
+export function ResetPasswordForm({
+  token,
+  onDone,
+}: {
+  token: string;
+  onDone: () => void;
+}) {
   const [formError, setFormError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
   const {
     register,
     handleSubmit,
@@ -28,49 +32,32 @@ export function ResetPasswordForm() {
     defaultValues: { password: "", confirmPassword: "" },
   });
 
-  useEffect(() => {
-    if (token || linkError) {
-      // The token is single-use; keep it out of subsequent navigations and logs.
-      window.history.replaceState(window.history.state, "", "/reset-password");
-    }
-  }, [token, linkError]);
-
   async function onSubmit(values: ResetPasswordValues) {
-    if (!token) return;
     setFormError(null);
     try {
-      const result = await authClient.resetPassword({ newPassword: values.password, token });
+      const result = await authClient.resetPassword({
+        newPassword: values.password,
+        token,
+      });
       if (result.error) {
         setFormError(describeAuthError(result.error));
         return;
       }
-      setDone(true);
+      onDone();
     } catch (error) {
       reportError(error, { feature: "auth", operation: "reset_password" });
-      setFormError("We couldn’t reach Noom. Check your connection and try again.");
+      setFormError(
+        "We couldn’t reach Noom. Check your connection and try again.",
+      );
     }
   }
 
-  if (done) {
-    return (
-      <div role="status" className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
-        <p>Your password has been changed. Sign in with your new password.</p>
-        <Button render={<Link href="/login" />} size="xl">Sign in</Button>
-      </div>
-    );
-  }
-
-  if (!token || linkError) {
-    return (
-      <div className="flex flex-col gap-4 text-center text-sm text-muted-foreground">
-        <p>This reset link is invalid or has expired.</p>
-        <Button render={<Link href="/forgot-password" />} size="xl">Request a new link</Button>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex flex-col gap-4"
+    >
       <FormError>{formError}</FormError>
       <TextField
         label="New password"

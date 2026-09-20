@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { NewRecordingButton } from "@/components/app-shell/new-recording-button";
+import { Spinner } from "@/components/ui/spinner";
 import { getMyVideos } from "@/lib/api/videos";
 import { isLibraryFilter, isLibrarySort, SORT_OPTIONS } from "@/lib/library-filters";
 import { plural } from "@/lib/format";
@@ -42,7 +43,13 @@ export async function LibraryView({
         <NewRecordingButton size="lg" />
       </div>
 
-      <Suspense fallback={null}>
+      <Suspense
+        fallback={
+          <div className="flex min-h-10 items-center justify-center">
+            <Spinner size="sm" label="Loading library controls" />
+          </div>
+        }
+      >
         <LibraryControls />
       </Suspense>
 

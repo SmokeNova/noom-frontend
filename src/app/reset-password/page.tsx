@@ -1,28 +1,23 @@
-import { Suspense } from "react";
-import Link from "next/link";
 import type { Metadata } from "next";
-import { AuthScreen } from "@/components/auth/auth-screen";
-import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { ResetPasswordScreen } from "@/components/auth/reset-password-screen";
 
 export const metadata: Metadata = {
   title: "Set a new password",
   referrer: "no-referrer",
 };
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string | string[]; error?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const token = typeof params.token === "string" ? params.token : undefined;
+
   return (
-    <AuthScreen
-      title="Set a new password"
-      subtitle="Choose a password for your Noom account."
-      footer={
-        <Link href="/login" className="font-bold text-primary hover:underline">
-          Back to sign in
-        </Link>
-      }
-    >
-      <Suspense fallback={null}>
-        <ResetPasswordForm />
-      </Suspense>
-    </AuthScreen>
+    <ResetPasswordScreen
+      token={token}
+      hasLinkError={typeof params.error === "string"}
+    />
   );
 }

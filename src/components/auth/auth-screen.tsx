@@ -1,24 +1,26 @@
 import Link from "next/link";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
+import { cn } from "@/lib/utils";
 
 /**
  * The focused authentication shell shared by sign-in and sign-up.
  *
- * A server component with the interactive form passed in as `children`, so
- * `/login` and `/signup` stay two ordinary routes rather than one page with a
- * mode flag — the URLs are meaningfully different, they are linked to from
- * different places, and each deserves its own title.
+ * The page owns the current title and supporting copy. That matters for
+ * multi-step auth flows: once an action succeeds, the shell should describe
+ * the success state rather than leaving the form's old instructions above it.
  */
 export function AuthScreen({
   title,
   subtitle,
   children,
   footer,
+  titleClassName,
 }: {
   title: React.ReactNode;
-  subtitle: string;
+  subtitle?: React.ReactNode;
   children: React.ReactNode;
-  footer: React.ReactNode;
+  footer?: React.ReactNode;
+  titleClassName?: string;
 }) {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/25 px-6 py-10 sm:px-8 sm:py-12">
@@ -29,19 +31,28 @@ export function AuthScreen({
         </Link>
 
         <div className="flex flex-col items-center gap-3 text-center">
-          <h1 className="text-[34px] leading-[1.08] font-extrabold tracking-tight text-wrap-pretty sm:text-[40px]">
+          <h1
+            className={cn(
+              "text-[34px] leading-[1.08] font-extrabold tracking-tight text-wrap-pretty sm:text-[40px]",
+              titleClassName,
+            )}
+          >
             {title}
           </h1>
-          <p className="max-w-[38ch] text-[15px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-            {subtitle}
-          </p>
+          {subtitle && (
+            <p className="max-w-[38ch] text-[15px] leading-[1.6] text-muted-foreground text-wrap-pretty">
+              {subtitle}
+            </p>
+          )}
         </div>
 
         <div className="flex w-full flex-col gap-5">
           {children}
-          <span className="text-center text-[13px] text-muted-foreground">
-            {footer}
-          </span>
+          {footer && (
+            <span className="text-center text-[13px] text-muted-foreground">
+              {footer}
+            </span>
+          )}
         </div>
       </div>
     </main>
