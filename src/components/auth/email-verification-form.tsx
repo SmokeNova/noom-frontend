@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Button } from "@/components/ui/button";
@@ -43,6 +43,8 @@ export function EmailVerificationForm() {
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+  const actionInFlight = useRef(false);
+  const busy = isSending || isVerifying;
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -66,6 +68,8 @@ export function EmailVerificationForm() {
   }, [cooldown]);
 
   async function sendCode(rawEmail: string) {
+    if (actionInFlight.current) return;
+
     const parsed = emailRequestSchema.safeParse({ email: rawEmail });
     if (!parsed.success) {
       setFormError(
@@ -77,6 +81,7 @@ export function EmailVerificationForm() {
     const target = normaliseAuthEmail(parsed.data.email);
     setFormError(null);
     setStatus(null);
+    actionInFlight.current = true;
     setIsSending(true);
     try {
       const result = await authClient.emailOtp.sendVerificationOtp({
@@ -105,12 +110,14 @@ export function EmailVerificationForm() {
         "We couldn’t reach Noom. Check your connection and try again.",
       );
     } finally {
+      actionInFlight.current = false;
       setIsSending(false);
     }
   }
 
   async function verifyCode(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (actionInFlight.current) return;
     if (otp.length !== CODE_LENGTH) {
       setFormError("Enter the complete six-digit code.");
       return;
@@ -118,6 +125,7 @@ export function EmailVerificationForm() {
 
     setFormError(null);
     setStatus(null);
+    actionInFlight.current = true;
     setIsVerifying(true);
     try {
       const result = await authClient.emailOtp.verifyEmail({ email, otp });
@@ -134,11 +142,13 @@ export function EmailVerificationForm() {
         "We couldn’t reach Noom. Check your connection and try again.",
       );
     } finally {
+      actionInFlight.current = false;
       setIsVerifying(false);
     }
   }
 
   function useDifferentEmail() {
+    if (actionInFlight.current) return;
     forgetPendingVerificationEmail();
     setEmail("");
     setOtp("");
@@ -177,12 +187,13 @@ export function EmailVerificationForm() {
           placeholder="you@example.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          disabled={busy}
         />
         <Button
           type="submit"
           size="xl"
           className="mt-1 justify-center"
-          disabled={isSending}
+          disabled={busy}
         >
           {isSending ? "Sending code…" : "Send verification code"}
         </Button>
@@ -215,7 +226,7 @@ export function EmailVerificationForm() {
           autoComplete="one-time-code"
           value={otp}
           onChange={setOtp}
-          disabled={isVerifying}
+          disabled={busy}
           aria-invalid={formError ? true : undefined}
           aria-describedby={hintId}
           containerClassName="justify-center"
@@ -263,7 +274,7 @@ export function EmailVerificationForm() {
         type="submit"
         size="xl"
         className="justify-center"
-        disabled={isVerifying}
+        disabled={busy}
       >
         {isVerifying ? "Verifying…" : "Verify email"}
       </Button>
@@ -275,7 +286,7 @@ export function EmailVerificationForm() {
           variant="link"
           size="sm"
           className="h-auto px-1 py-1"
-          disabled={isSending || cooldown > 0}
+          disabled={busy || cooldown > 0}
           onClick={() => void sendCode(email)}
         >
           {isSending
@@ -290,6 +301,7 @@ export function EmailVerificationForm() {
           variant="link"
           size="sm"
           className="h-auto px-1 py-1"
+          disabled={busy}
           onClick={useDifferentEmail}
         >
           Change email
