@@ -70,8 +70,8 @@
     "semantic_hash": ""
   },
   "src/app/login/page.tsx": {
-    "mtime": 1789375452.463738,
-    "ast_hash": "a7b48def26056ad36adda5fd98d80ac5",
+    "mtime": 1789914445.190343,
+    "ast_hash": "5d61ef0024728f0397bc4b8084d55837",
     "semantic_hash": ""
   },
   "src/app/onboarding/layout.tsx": {
@@ -130,8 +130,8 @@
     "semantic_hash": ""
   },
   "src/components/library/library-view.tsx": {
-    "mtime": 1789225000.7204647,
-    "ast_hash": "0a3343b2a59c296bdfd078ec974fbcd7",
+    "mtime": 1789914564.863722,
+    "ast_hash": "726c01e2411b37466a0a0b6fcea26ef3",
     "semantic_hash": ""
   },
   "src/components/library/privacy-badge.tsx": {
@@ -355,13 +355,13 @@
     "semantic_hash": ""
   },
   "src/components/auth/auth-screen.tsx": {
-    "mtime": 1789225000.7174647,
-    "ast_hash": "d72569facc45d2d0aba62d5c47a890c0",
+    "mtime": 1789914445.1743793,
+    "ast_hash": "f4908a551498dfb8e9323ccbfc630a85",
     "semantic_hash": ""
   },
   "src/components/auth/sign-in-form.tsx": {
-    "mtime": 1789818141.0700524,
-    "ast_hash": "ac3ebe4ddd065bd671eed2a1666db895",
+    "mtime": 1789914445.187816,
+    "ast_hash": "3305c7944d3f01d1a78c59d70a01a81f",
     "semantic_hash": ""
   },
   "src/components/auth/sign-out-button.tsx": {
@@ -830,13 +830,13 @@
     "semantic_hash": ""
   },
   "src/app/forgot-password/page.tsx": {
-    "mtime": 1789818141.0871892,
-    "ast_hash": "2fbcee1a010783f11eed1f8081f57729",
+    "mtime": 1789914445.1822543,
+    "ast_hash": "31d6a862b11119e702a50f805722cfde",
     "semantic_hash": ""
   },
   "src/app/reset-password/page.tsx": {
-    "mtime": 1789818141.1030455,
-    "ast_hash": "1f2ce3f6a6efd0e5837625f1fb98c22c",
+    "mtime": 1789914445.186811,
+    "ast_hash": "94a73f45b10b856d27fc608eac3bbea4",
     "semantic_hash": ""
   },
   "src/app/verify-email/page.tsx": {
@@ -850,13 +850,13 @@
     "semantic_hash": ""
   },
   "src/components/auth/password-reset-request-form.tsx": {
-    "mtime": 1789818141.07654,
-    "ast_hash": "43249aff0123641319b0b93c7e785bf0",
+    "mtime": 1789914445.178255,
+    "ast_hash": "3c37bf60e65e50b4d08a37df28736f2a",
     "semantic_hash": ""
   },
   "src/components/auth/reset-password-form.tsx": {
-    "mtime": 1789375362.7797148,
-    "ast_hash": "6bf72b5de736c3dfe2ce03ba1eafdee1",
+    "mtime": 1789914564.8657408,
+    "ast_hash": "921f49216fc16972de53749fbfd23cfc",
     "semantic_hash": ""
   },
   "src/components/ui/input-otp.tsx": {
@@ -922,6 +922,16 @@
   "src/lib/videos/to-video.ts": {
     "mtime": 1789335469.4483738,
     "ast_hash": "5a92323212951141fc5a8a209a706215",
+    "semantic_hash": ""
+  },
+  "src/components/auth/forgot-password-screen.tsx": {
+    "mtime": 1789914445.1792538,
+    "ast_hash": "f090c4023774861e2d9f91447ba389da",
+    "semantic_hash": ""
+  },
+  "src/components/auth/reset-password-screen.tsx": {
+    "mtime": 1789914445.1846797,
+    "ast_hash": "f789b64581e47c222b97b21a438d4921",
     "semantic_hash": ""
   }
 }
