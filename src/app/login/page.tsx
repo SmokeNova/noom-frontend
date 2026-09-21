@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { AuthScreen } from "@/components/auth/auth-screen";
@@ -7,16 +6,17 @@ import { redirectAuthenticatedUser } from "@/lib/auth/dal";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-/**
- * Sign-in. There is no "forgot password?" link, deliberately: with no domain
- * there is no transactional email, so a reset token could not be delivered and
- * the link would dead-end (§7.2.1). It arrives the day a mail provider does.
- *
- * `SignInForm` reads `?next=` — the path the proxy bounced this visitor from —
- * so `useSearchParams` inside it needs a Suspense boundary.
- */
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    next?: string | string[];
+    verified?: string | string[];
+  }>;
+}) {
   await redirectAuthenticatedUser();
+  const params = await searchParams;
+  const nextPath = typeof params.next === "string" ? params.next : undefined;
 
   return (
     <AuthScreen
@@ -31,9 +31,10 @@ export default async function LoginPage() {
         </>
       }
     >
-      <Suspense fallback={null}>
-        <SignInForm />
-      </Suspense>
+      <SignInForm
+        nextPath={nextPath}
+        emailVerified={params.verified === "1"}
+      />
     </AuthScreen>
   );
 }

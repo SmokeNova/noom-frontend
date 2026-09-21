@@ -1,6 +1,7 @@
 "use client";
 
 import { createAuthClient } from "better-auth/react";
+import { emailOTPClient } from "better-auth/client/plugins";
 
 /**
  * The browser's half of auth.
@@ -23,6 +24,7 @@ import { createAuthClient } from "better-auth/react";
  */
 export const authClient = createAuthClient({
   basePath: "/api/auth",
+  plugins: [emailOTPClient()],
 });
 
 export const { signIn, signUp, signOut } = authClient;

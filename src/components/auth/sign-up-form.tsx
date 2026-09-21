@@ -9,13 +9,13 @@ import { FormError } from "@/components/form/form-error";
 import { TextField } from "@/components/form/text-field";
 import { signUp } from "@/lib/auth/client";
 import { describeAuthError } from "@/lib/auth/errors";
-import { ONBOARDING_START } from "@/lib/auth/routes";
 import {
   PASSWORD_MIN_LENGTH,
   signUpSchema,
   type SignUpValues,
 } from "@/lib/auth/schemas";
 import { reportError } from "@/lib/observability/report-error";
+import { rememberPendingVerificationEmail } from "@/lib/auth/verification-email";
 
 export function SignUpForm() {
   const router = useRouter();
@@ -53,11 +53,11 @@ export function SignUpForm() {
       return;
     }
 
-    // The API signs the account straight in (`autoSignIn`), so there is a
-    // session by the time this resolves and onboarding is the next thing owed.
-    // `refresh()` first — after the navigation it would supersede it.
-    router.refresh();
-    router.replace(ONBOARDING_START);
+    // Better Auth gives the same response for a new or existing address, and
+    // neither response creates a session. Only the non-sensitive address is
+    // carried to the OTP page; the password never leaves this form's state.
+    rememberPendingVerificationEmail(values.email);
+    router.replace("/verify-email");
   }
 
   return (

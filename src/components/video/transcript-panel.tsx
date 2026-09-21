@@ -39,12 +39,13 @@ const STAGE_LABEL: Record<string, string> = {
  * summary and a suggested title — so this panel and `ChaptersPanel` next door
  * read one query rather than two.
  *
- * The generate path costs the user a **download of their own recording**, and
- * the copy says so. That is not an oversight in the design: audio extraction
+ * The generate path may download the user's recording because audio extraction
  * needs the media, the browser is where mediabunny lives, and a server-side
  * extraction would mean pulling ~95 MB through a 512 MB instance on a bucket
- * with a finite egress budget. Recording with transcripts switched on avoids it
- * entirely — the audio is extracted from the copy already in the tab.
+ * with a finite egress budget. That implementation detail is intentionally not
+ * shown in the failure state; the user only needs the actionable retry outcome.
+ * Recording with transcripts switched on avoids the extra download entirely —
+ * the audio is extracted from the copy already in the tab.
  */
 export function TranscriptPanel({
   video,
@@ -247,12 +248,6 @@ export function TranscriptPanel({
         <Button size="sm" onClick={run} disabled={isPending}>
           {failed ? "Try again" : "Generate transcript"}
         </Button>
-      )}
-      {canRetry && (
-        <span className="max-w-[36ch] text-wrap-pretty text-[11.5px] text-muted-foreground">
-          Generating a transcript may download the recording again to prepare
-          its audio.
-        </span>
       )}
       {/*
         The meter lives on the empty state rather than beside a finished
