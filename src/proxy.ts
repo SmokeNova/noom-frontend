@@ -6,6 +6,8 @@ import {
   isProtectedPath,
 } from "@/lib/auth/routes";
 import { contentSecurityPolicy, generateNonce } from "@/lib/security/csp";
+import { getMaintenanceStatus } from "@/lib/maintenance/server";
+import { maintenanceDestination } from "@/lib/maintenance/routing";
 
 /**
  * Optimistic route protection. (Next.js 16 renamed Middleware to Proxy; same
@@ -30,8 +32,20 @@ import { contentSecurityPolicy, generateNonce } from "@/lib/security/csp";
  * it from `/login` to `/library` would make the protected layout send it back
  * again forever. Those pages resolve the session against the API instead.
  */
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const maintenanceTarget = maintenanceDestination(
+    pathname,
+    await getMaintenanceStatus(),
+  );
+
+  if (maintenanceTarget) {
+    return withSecurityHeaders(
+      NextResponse.redirect(new URL(maintenanceTarget, req.nextUrl)),
+      null,
+    );
+  }
+
   const hasSessionCookie = SESSION_COOKIE_NAMES.some((name) => req.cookies.has(name));
 
   if (isProtectedPath(pathname) && !hasSessionCookie) {

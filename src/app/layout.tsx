@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { QueryProvider } from "@/components/query-provider";
+import { MaintenanceWatcher } from "@/components/maintenance-watcher";
 import { RecordingBanner } from "@/components/recorder/recording-banner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Toaster>
               <QueryProvider>{children}</QueryProvider>
               <RecordingBanner />
+              <MaintenanceWatcher />
             </Toaster>
           </TooltipProvider>
         </ThemeProvider>
