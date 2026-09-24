@@ -75,6 +75,7 @@ so a toast never duplicates the message already beside the control that needs at
 | `/settings`               | Account, appearance, and recording defaults |
 | `/record/processing`      | Finalize and upload a completed capture     |
 | `/v/:slug`                | Public-by-link watch page                   |
+| `/maintenance`            | Branded emergency-maintenance status        |
 
 Private, deleted, and unknown public links intentionally return the same not-found experience. A
 viewer should not be able to use response details to discover whether a private slug exists.
@@ -131,5 +132,8 @@ Next.js route types, Server/Client Component boundaries, and the complete TypeSc
   closes.
 - The status pages use a small CSS illustration rather than raster artwork, keeping them sharp,
   responsive, and correctly themed in both light and dark modes.
+- Maintenance is backend-authoritative. Next.js checks the API before rendering and redirects with
+  a server response; an SSE listener reloads already-open documents when the backend flag changes.
+  The browser never receives an Upstash URL or token.
 
 Noom is a portfolio project and is not affiliated with Loom.

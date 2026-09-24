@@ -44,6 +44,8 @@ async function handler(
   const { INTERNAL_API_URL, PROXY_SHARED_SECRET } = serverEnv();
   const { path } = await ctx.params;
   const url = `${INTERNAL_API_URL}/${path.join("/")}${req.nextUrl.search}`;
+  const isMaintenanceStream =
+    req.method === "GET" && path.join("/") === "maintenance/events";
 
   const headers = new Headers();
   req.headers.forEach((value, key) => {
@@ -68,7 +70,11 @@ async function handler(
       duplex: "half",
       redirect: "manual",
       cache: "no-store",
-      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      // An SSE response is intentionally long-lived. Tie it to the browser
+      // request instead of aborting it with the ordinary API timeout.
+      signal: isMaintenanceStream
+        ? req.signal
+        : AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     } as RequestInit & { duplex: "half" });
   } catch (error) {
     const timedOut =
@@ -93,6 +99,7 @@ async function handler(
   }
 
   const responseHeaders = new Headers(upstream.headers);
+  for (const header of HOP_BY_HOP) responseHeaders.delete(header);
 
   /**
    * The line that makes auth work. `Headers.get('set-cookie')` joins multiple
