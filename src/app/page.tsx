@@ -1,9 +1,15 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowDown, ArrowRight, BarChart3, Link2, ScreenShare, Search } from "lucide-react";
 import { ThemeToggle } from "@/components/app-shell/theme-toggle";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { ProductShowcase } from "@/components/marketing/product-showcase";
 import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  twitter: { card: "summary_large_image", images: ["/noom-hero.png"] },
+};
 
 const WORKFLOW = [
   {

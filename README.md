@@ -123,6 +123,20 @@ npm run build
 The app uses Vitest for pure logic and security-policy tests. A production build also validates
 Next.js route types, Server/Client Component boundaries, and the complete TypeScript graph.
 
+## Production release on Vercel
+
+Import this repository as a Next.js project, use the `main` branch, and set the production
+environment variables `INTERNAL_API_URL` (the Render HTTPS origin), `PROXY_SHARED_SECRET`
+(identical to Render), and `SITE_URL` (the final HTTPS frontend origin). Keep the API URL and
+proxy secret server-side. The package pins Vercel to Node 22; check that the project's Node.js
+setting also shows 22.x. Add and verify the custom domain in Vercel, then create the DNS record
+Vercel requests at the domain registrar. Set the backend's `PUBLIC_ORIGIN` and Backblaze CORS
+to that exact frontend origin, with no trailing path.
+
+The home page is the only sitemap entry. `robots.txt` excludes account, app, API, and unlisted
+watch routes; authenticated and onboarding pages also emit `noindex`. Verify metadata and social
+previews on the final domain before public launch.
+
 ## Key implementation choices
 
 - The app shell authenticates once and passes small serializable user/quota DTOs into the header.

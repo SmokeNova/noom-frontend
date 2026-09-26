@@ -1,8 +1,10 @@
+import type { Metadata } from "next";
 import { BrandMark, BrandWordmark } from "@/components/brand-mark";
 import { OnboardingProgress } from "@/components/onboarding/onboarding-progress";
 import { requireOnboardingUser } from "@/lib/auth/dal";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const me = await requireOnboardingUser();

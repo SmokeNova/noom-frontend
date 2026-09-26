@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { requireOnboardedUser } from "@/lib/auth/dal";
 import { TranscriptPreferenceProvider } from "@/components/recorder/transcript-preference";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Authenticated, focused save flow after capture finishes. */
 export default async function RecordLayout({ children }: { children: React.ReactNode }) {
