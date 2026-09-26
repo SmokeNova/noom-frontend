@@ -19,7 +19,7 @@ import { reportError } from "@/lib/observability/report-error";
  */
 export async function deleteVideoAction(
   videoId: string,
-): Promise<{ ok: true } | { ok: false; message: string }> {
+): Promise<{ ok: true; pending: boolean } | { ok: false; message: string }> {
   let response: Response;
   try {
     response = await apiFetch(`/videos/${videoId}`, { method: "DELETE" });
@@ -39,7 +39,7 @@ export async function deleteVideoAction(
   }
 
   revalidatePath("/library", "layout");
-  return { ok: true };
+  return { ok: true, pending: response.status === 202 };
 }
 
 /**

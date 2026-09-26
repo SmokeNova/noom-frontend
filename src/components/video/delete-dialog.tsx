@@ -63,7 +63,14 @@ export function DeleteDialog({
     }
 
     onOpenChange(false);
-    notify.success("Recording deleted.", { id: `video-deleted-${videoId}` });
+    if (result.pending) {
+      notify.info("Deletion in progress.", {
+        description: "The recording is unavailable. Its slot returns when storage cleanup finishes.",
+        id: `video-deleted-${videoId}`,
+      });
+    } else {
+      notify.success("Recording deleted.", { id: `video-deleted-${videoId}` });
+    }
     // The server action refreshes the route cache; the persistent app shell also
     // needs its /me query refreshed so the recording limit updates immediately.
     await invalidateMe();

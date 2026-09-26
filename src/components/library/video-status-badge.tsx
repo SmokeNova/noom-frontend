@@ -18,6 +18,7 @@ const LABELS: Partial<Record<VideoStatus, { label: string; tone: string }>> = {
   uploading: { label: "Uploading", tone: "bg-primary-soft text-primary" },
   processing: { label: "Processing", tone: "bg-primary-soft text-primary" },
   failed: { label: "Upload failed", tone: "bg-destructive/10 text-destructive" },
+  deleted: { label: "Deleting", tone: "bg-muted text-muted-foreground" },
 };
 
 export function VideoStatusBadge({
