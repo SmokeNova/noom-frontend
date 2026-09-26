@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import { completeOnboarding } from "@/app/onboarding/actions";
 import { OnboardingBackLink } from "@/components/onboarding/onboarding-nav";
+import { TranscriptPrivacyNote } from "@/components/transcript-privacy-note";
 import { FormError } from "@/components/form/form-error";
 import { Button } from "@/components/ui/button";
 import type { OnboardingVisibility } from "@/lib/onboarding";
@@ -71,6 +72,8 @@ export function OnboardingTranscriptsStep({
             ))}
           </div>
         </div>
+
+        <TranscriptPrivacyNote />
 
         <FormError>{error}</FormError>
       </div>

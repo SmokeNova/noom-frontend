@@ -4,10 +4,10 @@ import { Library, LockKeyhole } from "lucide-react";
 export function ProductShowcase() {
   return (
     <figure className="w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="relative aspect-[8/5] w-full overflow-hidden bg-card">
+      <div className="relative aspect-[1919/960] w-full overflow-hidden bg-card">
         <Image
-          src="/product-library.png"
-          alt="Noom library showing private and shared recordings"
+          src="/noom-hero.png"
+          alt="Noom library showing a searchable shared recording"
           fill
           preload
           sizes="(min-width: 1024px) 55vw, calc(100vw - 40px)"
@@ -21,7 +21,7 @@ export function ProductShowcase() {
         </span>
         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
           <LockKeyhole className="size-3.5" aria-hidden="true" />
-          Private until you share
+          Private or shared by link
         </span>
       </figcaption>
     </figure>
