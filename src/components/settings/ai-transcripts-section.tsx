@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { QuotaMeter } from "@/components/ui/quota-meter";
+import { TranscriptPrivacyNote } from "@/components/transcript-privacy-note";
 import { meApi } from "@/lib/api/client";
 import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 import { notify } from "@/lib/toast";
@@ -85,6 +86,8 @@ export function AiTranscriptsSection({
         />
       </div>
 
+      <TranscriptPrivacyNote />
+
       {error && <p className="text-[12.5px] font-semibold text-destructive">{error}</p>}
 
       <QuotaMeter
@@ -94,11 +97,6 @@ export function AiTranscriptsSection({
         hint="Each successful generation counts once. Regenerating a transcript counts again."
         tone="plain"
       />
-
-      <p className="text-[12.5px] leading-[1.6] text-muted-foreground text-wrap-pretty">
-        When you generate a transcript, Noom sends only the recording&apos;s audio to Google Gemini for
-        processing.
-      </p>
     </section>
   );
 }

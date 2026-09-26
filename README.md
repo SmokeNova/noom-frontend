@@ -14,6 +14,8 @@ brand colours are deliberately outside the product scope.
 
 ## Product surfaces
 
+- A public landing page with a Library preview, light/dark themes, and the app header's responsive
+  horizontal spacing.
 - A compact persistent header with Library, light/dark mode, and account settings.
 - A searchable and sortable Library with a focused grid layout and visibility filters.
 - Browser recording for a full screen, window, or browser tab, with optional microphone and

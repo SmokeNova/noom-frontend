@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { deleteVideoAction } from "@/app/(app)/library/actions";
 import { reportError } from "@/lib/observability/report-error";
+import { useAppDataInvalidation } from "@/lib/queries/use-app-data-invalidation";
 import { notify } from "@/lib/toast";
 
 export function DeleteDialog({
@@ -26,6 +27,7 @@ export function DeleteDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
+  const { me: invalidateMe } = useAppDataInvalidation();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +64,9 @@ export function DeleteDialog({
 
     onOpenChange(false);
     notify.success("Recording deleted.", { id: `video-deleted-${videoId}` });
+    // The server action refreshes the route cache; the persistent app shell also
+    // needs its /me query refreshed so the recording limit updates immediately.
+    await invalidateMe();
     router.replace("/library");
   }
 

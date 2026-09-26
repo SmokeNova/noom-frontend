@@ -1,41 +1,29 @@
 import Image from "next/image";
-
-import { cn } from "@/lib/utils";
-
-const PILLS = [
-  { label: "Automatic transcripts", filled: true },
-  { label: "Chapters", filled: false },
-  { label: "Private or shared", filled: false },
-];
+import { Library, LockKeyhole } from "lucide-react";
 
 export function ProductShowcase() {
   return (
-    <div className="flex w-full max-w-[460px] flex-col gap-3.5">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[22px] border border-border bg-card">
+    <figure className="w-full min-w-0 overflow-hidden rounded-[4px] border border-foreground/15 bg-card">
+      <div className="relative aspect-[1919/960] w-full overflow-hidden bg-card">
         <Image
-          src="/product-library.png"
-          alt="Noom library showing private and shared recordings"
+          src="/noom-hero.png"
+          alt="Noom library showing a searchable shared recording"
           fill
           preload
-          sizes="(min-width: 1024px) 460px, calc(100vw - 48px)"
+          sizes="(min-width: 1024px) 55vw, (min-width: 640px) calc(100vw - 40px), calc(100vw - 24px)"
           className="object-cover"
         />
       </div>
-      <div className="flex flex-wrap gap-2.5">
-        {PILLS.map((pill) => (
-          <span
-            key={pill.label}
-            className={cn(
-              "rounded-full px-4 py-2.5 text-[13px] font-bold",
-              pill.filled
-                ? "bg-primary-soft text-primary"
-                : "border border-border bg-card"
-            )}
-          >
-            {pill.label}
-          </span>
-        ))}
-      </div>
-    </div>
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-4 py-3.5 text-[12px] sm:px-5">
+        <span className="inline-flex items-center gap-2 font-bold text-foreground">
+          <Library className="size-4 text-primary" aria-hidden="true" />
+          One home for every recording
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+          <LockKeyhole className="size-3.5" aria-hidden="true" />
+          Private or shared by link
+        </span>
+      </figcaption>
+    </figure>
   );
 }
