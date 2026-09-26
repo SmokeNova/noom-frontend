@@ -36,7 +36,7 @@ export default function LandingPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-border">
-        <div className="flex h-16 w-full items-center justify-between gap-4 px-5 sm:px-7 lg:px-10 2xl:px-14">
+        <div className="flex h-16 w-full items-center justify-between gap-4 px-3 sm:px-5">
           <Link
             href="/"
             aria-label="Noom home"
@@ -70,8 +70,18 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="px-5 py-14 sm:px-7 sm:py-18 lg:px-10 lg:py-20 2xl:px-14">
-          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 xl:gap-16">
+        <section className="relative isolate overflow-hidden px-3 py-14 sm:px-5 sm:py-18 lg:py-20">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-20 top-10 size-56 rounded-full blur-2xl"
+            style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--brand-primary) 20%, transparent), transparent 70%)" }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 top-0 size-56 rounded-full blur-2xl"
+            style={{ background: "radial-gradient(circle, color-mix(in oklab, var(--brand-primary) 20%, transparent), transparent 70%)" }}
+          />
+          <div className="relative grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 xl:gap-16">
             <div className="max-w-[570px]">
               <h1 className="text-[39px] leading-[1.11] font-extrabold tracking-[-0.03em] text-balance sm:text-[46px] xl:text-[52px]">
                 Record it once.
@@ -104,7 +114,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="border-t border-border bg-card/60 px-5 py-16 sm:px-7 sm:py-20 lg:px-10 2xl:px-14">
+        <section id="how-it-works" className="border-t border-border bg-card/60 px-3 py-16 sm:px-5 sm:py-20">
           <div className="mb-10 flex flex-col gap-3 sm:mb-12 sm:flex-row sm:items-end sm:justify-between sm:gap-10">
             <h2 className="max-w-[650px] text-[31px] leading-[1.2] font-extrabold tracking-[-0.025em] text-balance sm:text-[38px]">
               From the first take to the final view.
@@ -134,7 +144,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="px-5 py-12 sm:px-7 lg:px-10 2xl:px-14">
+        <section className="px-3 py-12 sm:px-5">
           <div className="flex flex-col gap-6 rounded-2xl bg-primary-soft px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-9">
             <div>
               <h2 className="text-[23px] font-extrabold tracking-tight sm:text-[26px]">
@@ -153,7 +163,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-border">
-        <div className="flex w-full flex-col gap-3 px-5 py-7 text-[12.5px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-7 lg:px-10 2xl:px-14">
+        <div className="flex w-full flex-col gap-3 px-3 py-7 text-[12.5px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>© {new Date().getFullYear()} Noom. Independent portfolio project.</span>
           <Button size="xs" variant="link" nativeButton={false} render={<Link href="/login" />}>
             Sign in

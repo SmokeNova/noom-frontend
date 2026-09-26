@@ -3,14 +3,14 @@ import { Library, LockKeyhole } from "lucide-react";
 
 export function ProductShowcase() {
   return (
-    <figure className="w-full min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
+    <figure className="w-full min-w-0 overflow-hidden rounded-[4px] border border-foreground/15 bg-card">
       <div className="relative aspect-[1919/960] w-full overflow-hidden bg-card">
         <Image
           src="/noom-hero.png"
           alt="Noom library showing a searchable shared recording"
           fill
           preload
-          sizes="(min-width: 1024px) 55vw, calc(100vw - 40px)"
+          sizes="(min-width: 1024px) 55vw, (min-width: 640px) calc(100vw - 40px), calc(100vw - 24px)"
           className="object-cover"
         />
       </div>
