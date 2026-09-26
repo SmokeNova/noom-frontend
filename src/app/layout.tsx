@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
+import { siteUrl } from "@/lib/site-url";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -22,11 +23,17 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: {
     default: "Noom — Record it once. Send the link.",
     template: "%s · Noom",
   },
   description: "Screen recordings with searchable transcripts and chapters. No meeting required.",
+  openGraph: {
+    title: "Noom — Record it once. Send the link.",
+    description: "Screen recordings with searchable transcripts and chapters. No meeting required.",
+    images: ["/noom-hero.png"],
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
