@@ -29,6 +29,11 @@ const HOP_BY_HOP = new Set([
   "content-length",
 ]);
 
+// Node fetch transparently decompresses upstream responses. Forwarding the
+// upstream encoding or validator with those decoded bytes makes the browser
+// attempt to decompress JSON again (ERR_CONTENT_DECODING_FAILED).
+const DECODED_RESPONSE_HEADERS = ["content-encoding", "etag"];
+
 /**
  * Long enough for a cold Render instance to be worth waiting for, short enough
  * to fail before the platform's own function limit does. A free instance that
@@ -100,6 +105,7 @@ async function handler(
 
   const responseHeaders = new Headers(upstream.headers);
   for (const header of HOP_BY_HOP) responseHeaders.delete(header);
+  for (const header of DECODED_RESPONSE_HEADERS) responseHeaders.delete(header);
 
   /**
    * The line that makes auth work. `Headers.get('set-cookie')` joins multiple
