@@ -64,10 +64,9 @@ export function DeleteDialog({
 
     onOpenChange(false);
     notify.success("Recording deleted.", { id: `video-deleted-${videoId}` });
-    // The server action refreshes the route cache; the persistent app shell also
-    // needs its /me query refreshed so the recording limit updates immediately.
-    await invalidateMe();
     router.replace("/library");
+    // The persistent shell reads the user's allowance from a client query.
+    void invalidateMe();
   }
 
   return (
