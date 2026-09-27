@@ -1,19 +1,13 @@
-name: PR Pipeline
+name: PR Build Check
 
 on:
   pull_request:
     branches:
       - main
 
-permissions:
-  contents: read
-
-concurrency:
-  group: pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  lint-and-test:
+  build:
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -31,5 +25,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Test
         run: npm test
+
+      - name: Build
+        run: npm run build
