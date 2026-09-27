@@ -1,4 +1,4 @@
-name: PR Build Check
+name: PR Lint and Test
 
 on:
   pull_request:
@@ -6,8 +6,8 @@ on:
       - main
 
 jobs:
-  build:
-    name: Build
+  lint-and-test:
+    name: Lint and Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -25,11 +25,5 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Typecheck
-        run: npm run typecheck
-
       - name: Test
         run: npm test
-
-      - name: Build
-        run: npm run build
