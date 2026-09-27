@@ -139,11 +139,10 @@ previews on the final domain before public launch.
 
 GitHub Actions owns production release ordering: the PR pipeline runs lint and tests, and pushes to
 `main` run tests, build the Vercel production artifact, then release it. The `main` Git deployment
-is disabled in `vercel.json`; branch and pull-request previews remain enabled. Add `VERCEL_TOKEN`,
-`VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` as GitHub Actions repository secrets. The token must be
-scoped to the Vercel team that owns the project; Vercel CLI currently cannot use a project-scoped
-token for `vercel pull`. The workflow stages each production artifact without assigning the domain,
-then promotes it only if its commit is still the latest on `main`.
+is disabled in `vercel.json`; branch and pull-request previews remain enabled. Add `VERCEL_TOKEN` as
+a GitHub Actions repository secret, and add `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as repository
+variables. The workflow stages each production artifact without assigning the domain, then promotes
+it only if its commit is still the latest on `main`.
 
 ## Key implementation choices
 

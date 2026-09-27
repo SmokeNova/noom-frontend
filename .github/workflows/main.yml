@@ -34,21 +34,12 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Check Vercel repository secrets
-        run: |
-          for name in VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_TOKEN; do
-            if [ -z "${!name}" ]; then
-              echo "::error::$name is missing from repository secrets."
-              exit 1
-            fi
-          done
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -60,10 +51,10 @@ jobs:
         run: npm install --global vercel@latest
 
       - name: Pull production settings and environment
-        run: vercel pull --yes --environment=production
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
       - name: Build production artifact
-        run: vercel build --prod
+        run: vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Save Vercel build output
         uses: actions/upload-artifact@v4
@@ -77,21 +68,12 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
     steps:
       - uses: actions/checkout@v4
-
-      - name: Check Vercel repository secrets
-        run: |
-          for name in VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_TOKEN; do
-            if [ -z "${!name}" ]; then
-              echo "::error::$name is missing from repository secrets."
-              exit 1
-            fi
-          done
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -103,7 +85,7 @@ jobs:
         run: npm install --global vercel@latest
 
       - name: Pull production project settings
-        run: vercel pull --yes --environment=production
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
 
       - name: Download production artifact
         uses: actions/download-artifact@v4
@@ -114,11 +96,11 @@ jobs:
       - name: Stage production deployment without assigning the domain
         id: deploy
         run: |
-          deployment_url=$(vercel deploy --prebuilt --prod --skip-domain --yes)
+          deployment_url=$(vercel deploy --prebuilt --prod --skip-domain --yes --token="$VERCEL_TOKEN")
           echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
 
       - name: Wait for staged deployment to become ready
-        run: vercel inspect "${{ steps.deploy.outputs.deployment_url }}" --wait
+        run: vercel inspect "${{ steps.deploy.outputs.deployment_url }}" --wait --token="$VERCEL_TOKEN"
 
       - name: Promote only if this is still the latest main commit
         run: |
@@ -129,4 +111,4 @@ jobs:
             exit 0
           fi
 
-          vercel promote "${{ steps.deploy.outputs.deployment_url }}" --yes
+          vercel promote "${{ steps.deploy.outputs.deployment_url }}" --yes --token="$VERCEL_TOKEN"
