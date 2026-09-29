@@ -20,7 +20,11 @@ export function toLibrarySummary(me: Me): LibrarySummary {
  * Checked before media capture begins. The API enforces the same limits, but
  * discovering a full quota after recording a take would be needlessly cruel.
  */
-export function recordingBlockedReason(summary: LibrarySummary | null): string | null {
+export function recordingBlockedReason(
+  summary: LibrarySummary | null,
+  hasActiveRecording = false,
+): string | null {
+  if (hasActiveRecording) return "A recording is already in progress.";
   if (!summary) return null;
   if (!summary.uploadsEnabled) {
     return "Storage is full — new recordings are paused. Playback and sharing still work.";

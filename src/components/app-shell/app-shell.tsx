@@ -9,6 +9,7 @@ import { toAppUser } from "@/lib/auth/app-user";
 import type { Me } from "@/lib/auth/dal";
 import { toLibrarySummary, recordingBlockedReason } from "@/lib/library-summary";
 import { useMe } from "@/lib/queries/use-me";
+import { useRecorderStore } from "@/lib/stores/recorder-store";
 
 export function AppShell({
   initialMe,
@@ -20,13 +21,19 @@ export function AppShell({
   const { data: me = initialMe } = useMe(initialMe);
   const user = toAppUser(me);
   const summary = toLibrarySummary(me);
+  const hasActiveRecording = useRecorderStore(
+    (state) =>
+      state.phase === "recording" ||
+      state.phase === "paused" ||
+      state.displayStream !== null,
+  );
   const [newRecordingOpen, setNewRecordingOpen] = useState(false);
   const launcher = useMemo(
     () => ({
       open: () => setNewRecordingOpen(true),
-      blockedReason: recordingBlockedReason(summary),
+      blockedReason: recordingBlockedReason(summary, hasActiveRecording),
     }),
-    [summary],
+    [summary, hasActiveRecording],
   );
 
   return (
