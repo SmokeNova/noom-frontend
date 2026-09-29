@@ -20,6 +20,18 @@ describe("recordingBlockedReason", () => {
     expect(recordingBlockedReason(toLibrarySummary(me()))).toBeNull();
   });
 
+  it("blocks another recording while one is in progress", () => {
+    expect(recordingBlockedReason(toLibrarySummary(me()), true)).toBe(
+      "A recording is already in progress.",
+    );
+  });
+
+  it("prioritizes an active recording over other recording limits", () => {
+    expect(
+      recordingBlockedReason(toLibrarySummary(me({ videoCount: 10 }, false)), true),
+    ).toBe("A recording is already in progress.");
+  });
+
   it("reports the kill switch before quota", () => {
     expect(recordingBlockedReason(toLibrarySummary(me({ videoCount: 10 }, false)))).toMatch(/paused/i);
   });
