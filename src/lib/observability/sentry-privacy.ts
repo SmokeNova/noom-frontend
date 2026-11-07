@@ -69,6 +69,7 @@ export function scrubText(value: string | undefined): string | undefined {
   if (!value) return value;
 
   return value
+    .replace(/(\/support\/sign-in)#[^\s"']+/gi, "$1#[redacted]")
     .replace(/\bBearer\s+[A-Za-z0-9._~+\/-]+=*/gi, "Bearer [redacted]")
     .replace(/\bBasic\s+[A-Za-z0-9+/=]+/gi, "Basic [redacted]")
     .replace(/([a-z][a-z\d+.-]*:\/\/)[^\s/@:]+:[^\s/@]+@/gi, "$1[redacted]@")

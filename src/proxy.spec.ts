@@ -36,6 +36,19 @@ describe("maintenance routing in Next Proxy", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
+  it("keeps support links on the handoff page with stricter headers", async () => {
+    getMaintenanceStatus.mockResolvedValue("enabled");
+
+    const response = await proxy(
+      new NextRequest("https://noom.example/support/sign-in"),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
   it("redirects the maintenance page home after service is restored", async () => {
     getMaintenanceStatus.mockResolvedValue("disabled");
 

@@ -5,6 +5,10 @@ import { AppHeader } from "@/components/app-shell/app-header";
 import { RecordingLauncherContext } from "@/components/app-shell/new-recording-button";
 import { NewRecordingDialog } from "@/components/recorder/new-recording-dialog";
 import { RecoveryPrompt } from "@/components/recorder/recovery-prompt";
+import {
+  SupportSessionBanner,
+  SupportSessionContext,
+} from "@/components/auth/support-session-banner";
 import { toAppUser } from "@/lib/auth/app-user";
 import type { Me } from "@/lib/auth/dal";
 import { toLibrarySummary, recordingBlockedReason } from "@/lib/library-summary";
@@ -20,6 +24,7 @@ export function AppShell({
 }) {
   const { data: me = initialMe } = useMe(initialMe);
   const user = toAppUser(me);
+  const supportSession = initialMe.supportSession;
   const summary = toLibrarySummary(me);
   const hasActiveRecording = useRecorderStore(
     (state) =>
@@ -46,19 +51,28 @@ export function AppShell({
           Skip to content
         </a>
 
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-          <AppHeader user={user} summary={summary} />
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overflow-x-hidden outline-none"
-          >
-            {children}
-          </main>
-        </div>
+        <SupportSessionContext.Provider value={Boolean(supportSession)}>
+          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+            {supportSession && (
+              <SupportSessionBanner name={user.name} session={supportSession} />
+            )}
+            <AppHeader user={user} summary={summary} />
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overflow-x-hidden outline-none"
+            >
+              {children}
+            </main>
+          </div>
+        </SupportSessionContext.Provider>
 
-        <NewRecordingDialog open={newRecordingOpen} onOpenChange={setNewRecordingOpen} />
-        <RecoveryPrompt />
+        {!supportSession && (
+          <>
+            <NewRecordingDialog open={newRecordingOpen} onOpenChange={setNewRecordingOpen} />
+            <RecoveryPrompt />
+          </>
+        )}
       </div>
     </RecordingLauncherContext.Provider>
   );

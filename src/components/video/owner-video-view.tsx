@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Share2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSupportSession } from "@/components/auth/support-session-banner";
 import { PrivacyBadge } from "@/components/library/privacy-badge";
 import { VideoPlayer } from "./video-player";
 import { AnalyticsPanel } from "./analytics-panel";
@@ -32,13 +33,14 @@ export function OwnerVideoView({
   aiEnabled: boolean;
   transcriptQuota: { used: number; total: number };
 }) {
+  const supportSession = useSupportSession();
   const [t, setT] = useState(0);
   const [shareOpen, setShareOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const transcriptWasGenerating = useRef(false);
   const { video: invalidateVideo } = useAppDataInvalidation();
   const { data: currentVideo = video } = useVideo(video.id, video);
-  const tracking = useViewTracking(video.slug, video.status === "ready");
+  const tracking = useViewTracking(video.slug, !supportSession && video.status === "ready");
   const { data: transcript } = useTranscript(
     video.id,
     video.status === "ready",
@@ -78,19 +80,21 @@ export function OwnerVideoView({
           </Button>
         }
         actions={
-          <>
-            <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
-              <Trash2 className="size-4" strokeWidth={2.25} />
-              Delete
-            </Button>
-            {video.playbackUrl && (
-              <VideoDownloadButton slug={video.slug} variant="outline" />
-            )}
-            <Button onClick={() => setShareOpen(true)}>
-              <Share2 className="size-4" strokeWidth={2.25} />
-              Share
-            </Button>
-          </>
+          supportSession ? null : (
+            <>
+              <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
+                <Trash2 className="size-4" strokeWidth={2.25} />
+                Delete
+              </Button>
+              {video.playbackUrl && (
+                <VideoDownloadButton slug={video.slug} variant="outline" />
+              )}
+              <Button onClick={() => setShareOpen(true)}>
+                <Share2 className="size-4" strokeWidth={2.25} />
+                Share
+              </Button>
+            </>
+          )
         }
         primary={
           <>
@@ -106,7 +110,7 @@ export function OwnerVideoView({
               tracking={tracking}
             />
 
-            {currentVideo.aiTitleSuggested && (
+            {!supportSession && currentVideo.aiTitleSuggested && (
               <SuggestedTitle
                 videoId={video.id}
                 suggestion={currentVideo.aiTitleSuggested}
@@ -115,10 +119,11 @@ export function OwnerVideoView({
             )}
 
             <div className="flex flex-col gap-2.5">
-              <EditableVideoTitle
-                videoId={video.id}
-                title={title}
-              />
+              {supportSession ? (
+                <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
+              ) : (
+                <EditableVideoTitle videoId={video.id} title={title} />
+              )}
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-mono text-[12.5px] text-muted-foreground">
                   {video.createdAtLabel} · {plural(video.views, "view")}
@@ -152,6 +157,7 @@ export function OwnerVideoView({
                   <TranscriptPanel
                     video={currentVideo}
                     aiEnabled={aiEnabled}
+                    readOnly={supportSession}
                     quota={transcriptQuota}
                     activeT={t}
                     onSeek={setT}
@@ -170,7 +176,9 @@ export function OwnerVideoView({
                     />
                   ) : (
                     <div className="px-4 py-10 text-center text-[13px] text-muted-foreground text-wrap-pretty">
-                      Generate a transcript to create chapters.
+                      {supportSession
+                        ? "This recording has no chapters."
+                        : "Generate a transcript to create chapters."}
                     </div>
                   ),
               },
@@ -179,17 +187,17 @@ export function OwnerVideoView({
         }
       />
 
-      <ShareDialog
-        video={currentVideo}
-        open={shareOpen}
-        onOpenChange={setShareOpen}
-      />
-      <DeleteDialog
-        videoId={video.id}
-        videoTitle={title}
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-      />
+      {!supportSession && (
+        <>
+          <ShareDialog video={currentVideo} open={shareOpen} onOpenChange={setShareOpen} />
+          <DeleteDialog
+            videoId={video.id}
+            videoTitle={title}
+            open={deleteOpen}
+            onOpenChange={setDeleteOpen}
+          />
+        </>
+      )}
     </>
   );
 }
