@@ -3,6 +3,7 @@
 import { useState, type ComponentProps } from "react";
 import { Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSupportSession } from "@/components/auth/support-session-banner";
 import { watchApi } from "@/lib/api/client";
 import { messageOf, notify } from "@/lib/toast";
 
@@ -23,6 +24,8 @@ export function VideoDownloadButton({
   ...buttonProps
 }: VideoDownloadButtonProps) {
   const [downloading, setDownloading] = useState(false);
+  const supportSession = useSupportSession();
+  if (supportSession) return null;
 
   async function download() {
     setDownloading(true);

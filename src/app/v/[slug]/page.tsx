@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getWatchVideo } from "@/lib/api/watch";
 import { getMe } from "@/lib/auth/dal";
 import { PublicVideoView } from "@/components/video/public-video-view";
+import { SupportSessionBanner } from "@/components/auth/support-session-banner";
 
 export async function generateMetadata({
   params,
@@ -24,5 +25,19 @@ export default async function PublicVideoPage({ params }: { params: Promise<{ sl
   if (result.state === "not_found") notFound();
 
   const me = await getMe();
-  return <PublicVideoView video={result.video} signedIn={me !== null} />;
+  return (
+    <>
+      {me?.supportSession && (
+        <SupportSessionBanner
+          name={me.profile.displayName ?? me.user.name}
+          session={me.supportSession}
+        />
+      )}
+      <PublicVideoView
+        video={result.video}
+        signedIn={me !== null}
+        supportSession={Boolean(me?.supportSession)}
+      />
+    </>
+  );
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { requireOnboardedUser } from "@/lib/auth/dal";
+import { SIGNED_IN_HOME } from "@/lib/auth/routes";
 import { SettingsView } from "@/components/settings/settings-view";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -14,6 +16,7 @@ export const metadata: Metadata = { title: "Settings" };
  */
 export default async function SettingsPage() {
   const me = await requireOnboardedUser();
+  if (me.supportSession) redirect(SIGNED_IN_HOME);
 
   return (
     <SettingsView

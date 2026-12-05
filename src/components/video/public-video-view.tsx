@@ -23,13 +23,15 @@ import type { ApiWatchVideo } from "@/lib/api/client";
 export function PublicVideoView({
   video,
   signedIn,
+  supportSession = false,
 }: {
   video: ApiWatchVideo;
   signedIn: boolean;
+  supportSession?: boolean;
 }) {
   const [t, setT] = useState(0);
   const [copied, setCopied] = useState(false);
-  const tracking = useViewTracking(video.slug, true);
+  const tracking = useViewTracking(video.slug, !supportSession);
   const {
     data: transcript,
     isPending: transcriptPending,
@@ -98,7 +100,7 @@ export function PublicVideoView({
               <Button onClick={() => void copyLink()}>
                 {copied ? "Copied" : "Copy link"}
               </Button>
-              {video.allowDownload && video.playbackUrl && (
+              {!supportSession && video.allowDownload && video.playbackUrl && (
                 <VideoDownloadButton slug={video.slug} variant="outline" />
               )}
             </>

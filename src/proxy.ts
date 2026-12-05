@@ -3,6 +3,7 @@ import {
   NEXT_PARAM,
   SESSION_COOKIE_NAMES,
   SIGN_IN_PATH,
+  SUPPORT_SIGN_IN_PATH,
   isProtectedPath,
 } from "@/lib/auth/routes";
 import { contentSecurityPolicy, generateNonce } from "@/lib/security/csp";
@@ -34,10 +35,12 @@ import { maintenanceDestination } from "@/lib/maintenance/routing";
  */
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const maintenanceTarget = maintenanceDestination(
-    pathname,
-    await getMaintenanceStatus(),
-  );
+  const supportSignIn = pathname === SUPPORT_SIGN_IN_PATH;
+  // Keep the fragment on the isolated handoff screen even during maintenance.
+  // The backend still gates the redemption request.
+  const maintenanceTarget = supportSignIn
+    ? null
+    : maintenanceDestination(pathname, await getMaintenanceStatus());
 
   if (maintenanceTarget) {
     return withSecurityHeaders(
@@ -79,10 +82,15 @@ export async function proxy(req: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  return withSecurityHeaders(
+  const response = withSecurityHeaders(
     NextResponse.next({ request: { headers: requestHeaders } }),
     csp,
   );
+  if (supportSignIn) {
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+  }
+  return response;
 }
 
 /**

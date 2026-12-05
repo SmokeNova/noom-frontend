@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import { Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSupportSession } from "@/components/auth/support-session-banner";
 import {
   Tooltip,
   TooltipContent,
@@ -22,7 +23,9 @@ export function NewRecordingButton({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const launcher = useContext(RecordingLauncherContext);
+  const supportSession = useSupportSession();
   const blockedReason = launcher?.blockedReason ?? null;
+  if (supportSession) return null;
 
   const button = (
     <Button

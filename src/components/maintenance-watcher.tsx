@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { SUPPORT_SIGN_IN_PATH } from "@/lib/auth/routes";
 import { shouldReloadForMaintenanceEvent } from "@/lib/maintenance/routing";
 
 interface MaintenanceEvent {
@@ -14,6 +15,7 @@ interface MaintenanceEvent {
  */
 export function MaintenanceWatcher() {
   useEffect(() => {
+    if (window.location.pathname === SUPPORT_SIGN_IN_PATH) return;
     const events = new EventSource("/api/maintenance/events");
     let previous: boolean | undefined;
 

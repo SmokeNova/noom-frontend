@@ -53,6 +53,7 @@ export function TranscriptPanel({
   quota,
   activeT,
   onSeek,
+  readOnly = false,
 }: {
   video: Video;
   aiEnabled: boolean;
@@ -60,6 +61,7 @@ export function TranscriptPanel({
   quota: { used: number; total: number };
   activeT: number;
   onSeek: (t: number) => void;
+  readOnly?: boolean;
 }) {
   const [stage, setStage] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -84,6 +86,27 @@ export function TranscriptPanel({
         onSettled: () => setStage(null),
         onError: (error) => setLocalError(messageFor(error)),
       },
+    );
+  }
+
+  if (readOnly) {
+    if (data?.transcript) {
+      return (
+        <TranscriptList
+          lines={toTranscriptLines(data.transcript.segments)}
+          activeT={activeT}
+          onSeek={onSeek}
+        />
+      );
+    }
+    return (
+      <Empty
+        text={
+          isPending && video.status === "ready"
+            ? "Loading transcript…"
+            : "This recording has no transcript yet."
+        }
+      />
     );
   }
 

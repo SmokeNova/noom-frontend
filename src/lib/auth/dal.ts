@@ -22,6 +22,7 @@ import {
 
 /** The `GET /me` payload. Mirrors `MeResponse` in the API's `users.service.ts`. */
 export interface Me {
+  supportSession?: { expiresAt: string; remainingMs: number };
   user: {
     id: string;
     email: string;
