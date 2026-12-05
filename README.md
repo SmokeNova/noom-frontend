@@ -1,155 +1,94 @@
-# Noom frontend
+<div align="center">
+  <img src="public/noom-mark.svg" alt="Noom logo" width="64" />
+  <h1>Noom</h1>
+  <p>Record your screen in the browser, share it with a link, and get an AI transcript and chapters.</p>
 
-The Next.js frontend for Noom, a focused Loom-style portfolio project. It records a screen, tab,
-or window in the browser, uploads directly to object storage through signed URLs, and presents a
-small recording library with AI transcripts, chapters, analytics, and simple link sharing.
+<a href="https://noom.maazimran.dev/"><strong>Live demo</strong></a> ·
+<a href="https://github.com/SmokeNova/noom-backend">Backend repo</a> ·
+<a href="#running-locally">Run locally</a>
 
-This is intentionally not a SaaS dashboard. The product has two recording access states:
+</div>
 
-- `private` — only the owner can open the recording;
-- `link` — anyone holding the unlisted URL can watch it.
+<br />
 
-Folders, comments, email-specific grants, recording passwords, expiring links, and user-selectable
-brand colours are deliberately outside the product scope.
+![The Noom recording library](public/noom-hero.png)
 
-## Product surfaces
+## About
 
-- A public landing page with a Library preview, light/dark themes, and the app header's responsive
-  horizontal spacing.
-- A compact persistent header with Library, light/dark mode, and account settings.
-- A searchable and sortable Library with a focused grid layout and visibility filters.
-- Browser recording for a full screen, window, or browser tab, with optional microphone and
-  system audio.
-- An owner recording page with Media Chrome playback controls, transcript, chapters, title suggestion,
-  and analytics. A native video element remains the media engine underneath those controls.
-- A public watch page for recordings shared by link.
-- Onboarding for default visibility, plus an automatic-transcript step only when AI is available.
-- Settings for account details, avatar, light/dark mode, microphone default, default visibility,
-  and automatic transcripts.
+Noom is a focused, Loom-style screen recorder I built as a portfolio project. This repository is
+the **Next.js frontend**. The API lives in [noom-backend](https://github.com/SmokeNova/noom-backend).
 
-## Architecture
+It is intentionally small: a recording is either **private** (owner only) or shared by
+**unlisted link**. Most of the interesting work is in the recording pipeline, the upload path,
+and keeping the API private behind the frontend.
 
-The browser talks only to same-origin `/api/*` URLs. The catch-all route handler forwards those
-requests to the NestJS API using `INTERNAL_API_URL` and `PROXY_SHARED_SECRET`. This keeps the API
-host private, avoids CORS in the browser, and makes the authentication cookie first-party.
+## Features
 
-Server Components perform authenticated reads for the library, owner pages, settings, and access
-gates. Client Components own interactive state such as the recorder, player, dialogs, transcript
-polling, and optimistic preference updates.
+- **Browser recording** of a full screen, window or tab, with optional microphone and system audio.
+- **Direct-to-storage uploads.** Videos go straight to object storage in multipart chunks through
+  signed URLs, never through the app servers.
+- **AI transcripts and chapters** with Google Gemini, plus a suggested title. Only a small
+  extracted audio track is sent for transcription.
+- **Library** with search, sorting and visibility filters.
+- **Playback** with Media Chrome controls, transcript, chapters and view analytics.
+- **Link sharing** with a public watch page. Private, deleted and unknown links return the same
+  not-found page, so a link can't be probed.
+- Light and dark themes, onboarding, account settings and a maintenance mode.
 
-Large video bytes do not pass through Next.js or NestJS. The frontend:
+## Tech stack
 
-1. creates the video row;
-2. asks the API for multipart signed URLs;
-3. uploads parts directly to object storage;
-4. commits the upload through the API;
-5. optionally extracts audio locally and submits only that smaller audio blob for transcription.
+| Area      | Choice                                                |
+| --------- | ----------------------------------------------------- |
+| Framework | Next.js 16 (App Router), React 19, TypeScript         |
+| Styling   | Tailwind CSS v4, shadcn/ui on Base UI, `next-themes`  |
+| Media     | Screen Capture and MediaRecorder APIs, Media Chrome   |
+| Auth      | Better Auth (sessions issued by the backend)          |
+| Errors    | Sentry, with a privacy scrubber on every runtime      |
+| Quality   | Vitest, ESLint, Husky, commitlint, GitHub Actions     |
 
-The canonical Noom blue is centralized as `--brand-primary` in `src/app/globals.css`. Components
-consume semantic CSS variables, so the brand colour can be changed later without rewriting
-component styles. Light and dark themes remain supported through `next-themes`.
+## How it works
 
-## Errors and user feedback
+```
+Browser ──▶ Next.js /api/* ──(shared secret)──▶ NestJS API ──▶ Postgres
+   │                                                │
+   └──── multipart upload via signed URLs ──────────┴──▶ Object storage (Backblaze B2)
+```
 
-Sentry is optional and production-only. Browser, Node, and edge runtimes share the same privacy
-scrubber: request bodies, cookies, authorization headers, emails, recording copy, transcript text,
-signed URLs, and storage keys are removed before an event is sent. Session Replay is not enabled.
-Performance tracing defaults to a 5% sample.
+The browser only ever calls same-origin `/api/*`. A catch-all route handler forwards those
+requests to the API, which keeps the API host private, avoids CORS and makes the auth cookie
+first-party. Server Components do the authenticated reads; Client Components own the recorder,
+player and other interactive state.
 
-Set `NEXT_PUBLIC_SENTRY_DSN` to collect browser errors and optionally `SENTRY_DSN` as the server
-override. Production source maps require `SENTRY_ORG`, `SENTRY_PROJECT`, and the server-only
-`SENTRY_AUTH_TOKEN` during the build; builds without that token do not emit or upload them.
+More detail, including routes, error reporting and deployment, is in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-User feedback goes through `src/lib/toast.ts`. Error notifications remain until dismissed;
-warnings, information, and success confirmations expire. Forms and page regions keep inline errors
-so a toast never duplicates the message already beside the control that needs attention.
+## Running locally
 
-## Routes
-
-| Route                     | Purpose                                     |
-| ------------------------- | ------------------------------------------- |
-| `/`                       | Public product page                         |
-| `/login`, `/signup`       | Account authentication                      |
-| `/onboarding/workspace`   | Default private/link choice                 |
-| `/onboarding/transcripts` | Automatic transcript choice                 |
-| `/library`                | Recording library                           |
-| `/library/:videoId`       | Owner playback, AI, sharing, and analytics  |
-| `/settings`               | Account, appearance, and recording defaults |
-| `/record/processing`      | Finalize and upload a completed capture     |
-| `/v/:slug`                | Public-by-link watch page                   |
-| `/maintenance`            | Branded emergency-maintenance status        |
-
-Private, deleted, and unknown public links intentionally return the same not-found experience. A
-viewer should not be able to use response details to discover whether a private slug exists.
-
-## Local development
-
-Requirements:
-
-- Node.js 20 or newer;
-- the Noom backend running locally on port 4000 by default.
-
-Install and configure:
+Requires Node.js 22 and the [backend](https://github.com/SmokeNova/noom-backend) running locally
+(port 4000 by default).
 
 ```bash
 npm ci
 cp .env.example .env.local
-```
-
-Set:
-
-```dotenv
-INTERNAL_API_URL=http://localhost:4000
-PROXY_SHARED_SECRET=<the same value used by the backend>
-```
-
-Then run:
-
-```bash
 npm run dev
 ```
 
-The frontend is available at `http://localhost:3000`.
-
-## Verification
+In `.env.local`, set `INTERNAL_API_URL` to the backend's URL and `PROXY_SHARED_SECRET` to the same
+value the backend uses. The app runs at `http://localhost:3000`.
 
 ```bash
 npm run typecheck
 npm run lint
 npm test
-npm run build
 ```
 
-The app uses Vitest for pure logic and security-policy tests. A production build also validates
-Next.js route types, Server/Client Component boundaries, and the complete TypeScript graph.
+## License
 
-## Production release on Vercel
-
-Import this repository as a Next.js project, use the `main` branch, and set the production
-environment variables `INTERNAL_API_URL` (the Render HTTPS origin), `PROXY_SHARED_SECRET`
-(identical to Render), and `SITE_URL` (the final HTTPS frontend origin). Keep the API URL and
-proxy secret server-side. The package pins Vercel to Node 22; check that the project's Node.js
-setting also shows 22.x. Add and verify the custom domain in Vercel, then create the DNS record
-Vercel requests at the domain registrar. Set the backend's `PUBLIC_ORIGIN` and Backblaze CORS
-to that exact frontend origin, with no trailing path.
-
-The home page is the only sitemap entry. `robots.txt` excludes account, app, API, and unlisted
-watch routes; authenticated and onboarding pages also emit `noindex`. Verify metadata and social
-previews on the final domain before public launch.
-
-## Key implementation choices
-
-- The app shell authenticates once and passes small serializable user/quota DTOs into the header.
-- Recording limits are checked before capture starts and enforced again by the API.
-- Transcript generation is server-owned; its default is stored on the user profile and therefore
-  follows the account across devices.
-- Microphone-on is device-owned and remains in local storage because hardware differs per device.
-- Sharing changes save immediately and refresh the server-rendered owner view once the dialog
-  closes.
-- The status pages use a small CSS illustration rather than raster artwork, keeping them sharp,
-  responsive, and correctly themed in both light and dark modes.
-- Maintenance is backend-authoritative. Next.js checks the API before rendering and redirects with
-  a server response; an SSE listener reloads already-open documents when the backend flag changes.
-  The browser never receives an Upstash URL or token.
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may read, run and
+modify the code for non-commercial purposes. Commercial use is not permitted.
 
 Noom is a portfolio project and is not affiliated with Loom.
+
+## Contact
+
+Built by **Maaz Imran**. [Portfolio](https://maazimran.dev) · [LinkedIn](https://www.linkedin.com/in/maaz-imran-b15897323/)
