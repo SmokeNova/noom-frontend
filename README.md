@@ -27,8 +27,9 @@ and keeping the API private behind the frontend.
 - **Browser recording** of a full screen, window or tab, with optional microphone and system audio.
 - **Direct-to-storage uploads.** Videos go straight to object storage in multipart chunks through
   signed URLs, never through the app servers.
-- **AI transcripts and chapters** with Google Gemini, plus a suggested title. Only a small
-  extracted audio track is sent for transcription.
+- **AI transcripts and chapters** from third-party AI providers, plus a suggested title. Only a
+  small extracted audio track is sent for transcription. The providers may store the audio and
+  transcript and use them to train their AI models.
 - **Library** with search, sorting and visibility filters.
 - **Playback** with Media Chrome controls, transcript, chapters and view analytics.
 - **Link sharing** with a public watch page. Private, deleted and unknown links return the same
